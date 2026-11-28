@@ -47,3 +47,6 @@ The calculations and limitations are documented for auditability. Verify with re
 - Neutral industrial palette, grouped inputs, tabular numerical comparison, zero-baseline bar graph and three-point tariff sensitivity (±20%).
 - Invalid inputs immediately clear results and disable export/print. CSV text beginning with spreadsheet formula indicators is escaped. Financial annuity calculation uses log1p/expm1 for small discount rates.
 - Public browser QA: [GitHub Actions](https://github.com/trustNOpeps/trustNOpeps/actions/workflows/pumpops-ci.yml), with Chromium desktop/tablet/mobile viewports, download inspection, print handler, and portfolio link verification. Check run status before claiming acceptance.
+
+## Revision 2.1 — typography and responsive polish
+System fonts for prose; tabular monospaced numerical results; aligned field labels; consistent English number grouping and explicit IDR/year units; a readable vertical energy-flow diagram on phones; single-column inputs on very small screens; mobile jump link to results. The underlying calculation model is unchanged. Browser tests cover 1440, 1024, 768, 390 and 320 px viewports.

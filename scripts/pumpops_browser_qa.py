@@ -5,16 +5,16 @@ base=sys.argv[1].rstrip("/")+"/"
 with sync_playwright() as p:
     chrome=shutil.which("google-chrome") or shutil.which("chromium")
     browser=p.chromium.launch(headless=True,executable_path=chrome) if chrome else p.chromium.launch(headless=True)
-    for width,height in [(1440,900),(1024,768),(768,1024),(390,844),(320,700)]:
+    for width,height in [(1920,1080),(1649,927),(1440,900),(1366,768),(1024,768),(768,1024),(390,844),(320,700)]:
         context=browser.new_context(viewport={"width":width,"height":height},accept_downloads=True)
         page=context.new_page()
         errors=[]
         page.on("pageerror",lambda error:errors.append(str(error)))
         for attempt in range(12):
             try:
-                response=page.goto(base+"apps/pumpops/?qa=rev21",wait_until="domcontentloaded",timeout=20000)
+                response=page.goto(base+"apps/pumpops/?qa=rev22",wait_until="domcontentloaded",timeout=20000)
                 assert response and response.ok
-                expect(page.locator(".tag")).to_contain_text("REV 2.1",timeout=3000)
+                expect(page.locator(".tag")).to_contain_text("REV 2.2",timeout=3000)
                 break
             except Exception:
                 if attempt==11: raise
@@ -39,6 +39,8 @@ with sync_playwright() as p:
             assert page.url.endswith("#analysis-results")
         else:
             expect(page.locator(".schematic svg")).to_be_visible()
+            # Assert SVG glyph bounds against the actual rendered pump and flow paths.
+            assert page.locator(".schematic svg").evaluate("""svg=>{const b=id=>svg.querySelector("#"+id).getBBox();const labels=[\"diagram-input-label\",\"diagram-pump-label\",\"diagram-pump-efficiency\",\"diagram-duty-label\",\"diagram-flow-label\"].map(b);const pump=b("diagram-pump"), motor=b("diagram-motor"), outlet=b("diagram-outlet"), inlet=b("diagram-inlet");const gap=8;const within=t=>t.x>=8&&t.y>=8&&t.x+t.width<=612&&t.y+t.height<=186;return labels.every(within)&&labels[1].y>=pump.y+pump.height+gap&&labels[2].y>=labels[1].y+labels[1].height+2&&labels[3].y+labels[3].height+2<=labels[4].y&&labels[4].y+labels[4].height+gap<=outlet.y&&labels[0].y+labels[0].height+gap<=inlet.y&&labels[0].x+labels[0].width+gap<=motor.x}"""), f"SVG labels overlap or clip at {width}"
         if width >= 1100:
             assert abs(page.locator("#flow").bounding_box()["y"]-page.locator("#head").bounding_box()["y"])<=1
             assert abs(page.locator("#saving").bounding_box()["y"]-page.locator("#payback").bounding_box()["y"])<=1

@@ -5,16 +5,16 @@ base=sys.argv[1].rstrip("/")+"/"
 with sync_playwright() as p:
     chrome=shutil.which("google-chrome") or shutil.which("chromium")
     browser=p.chromium.launch(headless=True,executable_path=chrome) if chrome else p.chromium.launch(headless=True)
-    for width,height in [(1440,900),(768,1024),(390,844),(320,700)]:
+    for width,height in [(1440,900),(1024,768),(768,1024),(390,844),(320,700)]:
         context=browser.new_context(viewport={"width":width,"height":height},accept_downloads=True)
         page=context.new_page()
         errors=[]
         page.on("pageerror",lambda error:errors.append(str(error)))
         for attempt in range(12):
             try:
-                response=page.goto(base+"apps/pumpops/?qa=rev2",wait_until="domcontentloaded",timeout=20000)
+                response=page.goto(base+"apps/pumpops/?qa=rev21",wait_until="domcontentloaded",timeout=20000)
                 assert response and response.ok
-                expect(page.locator(".tag")).to_contain_text("REV 2.0",timeout=3000)
+                expect(page.locator(".tag")).to_contain_text("REV 2.1",timeout=3000)
                 break
             except Exception:
                 if attempt==11: raise
@@ -23,6 +23,27 @@ with sync_playwright() as p:
         expect(page.locator("#comparison tr")).to_have_count(4)
         expect(page.locator("#sensitivity tr")).to_have_count(3)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),f"Horizontal overflow at {width}"
+        # Verify responsive typography and alignment in the actual Chromium DOM.
+        assert page.locator("h1").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 27
+        assert page.locator("label[for=flow]").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 12
+        assert page.locator("#saving").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 16
+        assert page.locator("#flow").evaluate("(el)=>el.getBoundingClientRect().height") >= 44
+        assert page.locator("#saving").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        assert page.locator("#npv").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        if width <= 540:
+            expect(page.locator(".mobile-flow")).to_be_visible()
+            expect(page.locator(".schematic svg")).to_be_hidden()
+            assert page.locator("#flow").evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 16
+            expect(page.locator(".jump-results")).to_be_visible()
+            page.locator(".jump-results").click()
+            assert page.url.endswith("#analysis-results")
+        else:
+            expect(page.locator(".schematic svg")).to_be_visible()
+        if width >= 1100:
+            assert abs(page.locator("#flow").bounding_box()["y"]-page.locator("#head").bounding_box()["y"])<=1
+            assert abs(page.locator("#saving").bounding_box()["y"]-page.locator("#payback").bounding_box()["y"])<=1
+        if width <= 350:
+            assert page.locator("#head").bounding_box()["y"] > page.locator("#flow").bounding_box()["y"]
         page.locator("#flow").fill("")
         expect(page.locator("#saving")).to_have_text("—")
         expect(page.locator("#csv")).to_be_disabled()
@@ -50,6 +71,6 @@ with sync_playwright() as p:
         expect(page.locator("#project-pumpops")).to_be_visible(timeout=15000)
         href=page.locator("#project-pumpops .entry-actions a").first.get_attribute("href")
         assert href and "apps/pumpops/" in href
-        print(f"PASS Chromium {width}x{height}: HTTP, UI, input, reset, CSV, print, sensitivity, no overflow, portfolio card")
+        print(f"PASS Chromium {width}x{height}: HTTP, UI, input, reset, CSV, print, sensitivity, no overflow, typography, responsive flow and alignment, portfolio card")
         context.close()
     browser.close()

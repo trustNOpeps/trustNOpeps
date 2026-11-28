@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-27",
+  "updated": "2026-11-28",
   "portfolio": "https://trustnopeps.github.io/trustNOpeps/",
   "projects": [
     {
@@ -32,6 +32,12 @@
       "url": "https://trustnopeps.github.io/trustNOpeps/apps/fabframe/",
       "source": "trustNOpeps/trustNOpeps:apps/fabframe",
       "status": "preliminary CAD"
+    },
+    {
+      "id": "pumpops",
+      "url": "https://trustnopeps.github.io/trustNOpeps/apps/pumpops/",
+      "source": "trustNOpeps/trustNOpeps:apps/pumpops",
+      "status": "preliminary energy assessment"
     },
     {
       "id": "mech-os-shaft",

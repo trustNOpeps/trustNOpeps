@@ -1,0 +1,35 @@
+name: FABFRAME live verification
+on:
+  pull_request:
+    paths: ['.github/workflows/fabframe-live.yml', 'projects/fabframe.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public Pages assets against canonical source
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base='https://trustnopeps.github.io/trustNOpeps/apps/fabframe/'
+          names=['index.html','app.js','studio.js','style.css','engineering.js','cad-export.js','direct-export.js','pro.js']
+          for attempt in range(12):
+              try:
+                  for name in names:
+                      req=urllib.request.Request(base+name+'?verification='+str(int(time.time())),headers={'Cache-Control':'no-cache','User-Agent':'FABFRAME-release-check'})
+                      with urllib.request.urlopen(req,timeout=15) as res:
+                          assert res.status==200
+                          remote=res.read()
+                      local=pathlib.Path('apps/fabframe',name).read_bytes()
+                      assert hashlib.sha256(remote).digest()==hashlib.sha256(local).digest(),name+' does not match'
+                      print('PASS public asset',name,hashlib.sha256(remote).hexdigest(),flush=True)
+                  print('PASS public Pages deployment',flush=True)
+                  break
+              except Exception as e:
+                  print('Attempt',attempt+1,str(e),flush=True)
+                  if attempt==11: raise
+                  time.sleep(10)
+          PY

@@ -1,0 +1,26 @@
+name: FABFRAME release acceptance
+on:
+  pull_request:
+    paths: ['apps/fabframe/**', '.github/workflows/fabframe-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in apps/fabframe/*.js; do node --check "$f"; done
+          node --test apps/fabframe/tests/check.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install cadquery==2.8.0 ezdxf==1.4.4 playwright==1.57.0
+      - run: |
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROMIUM_PATH" ]; then python -m playwright install --with-deps chromium; fi
+          python apps/fabframe/tests/acceptance.py

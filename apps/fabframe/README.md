@@ -1,16 +1,15 @@
-# FABFRAME
-Browser-local parametric hollow-section frame generator. Open index.html or serve this folder with any static HTTP server. No dependencies, accounts or remote processing.
+# FABFRAME 3.0 — Preliminary CAD & fabrication automation
 
-## Outputs
-FreeCAD Python macro, plan DXF (mm), orthographic SVG, cut-list CSV and JSON configuration. Macro generates FCStd and STEP in the user's selected folder. Geometry uses full-height corner legs and rails fitted between them. Lower rails start at 100 mm. No structural rating, weld allowance or corner radius modeling.
+Browser-local, dependency-free rectangular SHS frame studio. Three rail layouts (8/12/16 components), direct AP214 STEP solid export, top-plan DXF, orthographic SVG with principal dimensions, editable FreeCAD macro, CSV cut schedule, quotation, versioned JSON and manufacturing ZIP. No account or API key.
 
-## Validation
-The current JavaScript regression suite can be run with `node tests/check.cjs`. Earlier v2 documentation records a FreeCAD kernel test; this is not a fresh runtime verification. Review generated CAD before fabrication. Nominal mass uses hollow-section area times total tube length and material density. Stock packing is first-fit decreasing with kerf per cut and no end trim.
+## Engineering scope
+- Ideal sharp-corner hollow sections; butt joints; optional lower and intermediate rails. No weld geometry, fabrication tolerances, global frame stability, buckling, fatigue or design certification.
+- Stock optimizer minimizes purchased bar count if bounded search proves optimum; otherwise reports feasible fallback. Kerf per cut, trim per end; identical stock lengths.
+- Isolated simply supported rail, central static point load: elastic bending and deflection only. Fillet weld: uniform direct shear only. Material properties and allowable stress are user-entered assumptions; not recommendations. Quotation is illustrative user-supplied cost, markup and tax.
+- STEP contains separate solids, not native feature history; DXF is a 2D top plan, not CNC instructions. Verify imported geometry, tolerances and joints independently.
 
-## v2 studio
-Adds local autosave, validated versioned JSON import/export, orthographic views, cut-stock bars, explicit formula substitution, material/labour estimate, browser print/PDF and Indonesian learning exercises. Reference links are included in the app.
+## Run / QA
+Open index.html or serve with a static HTTP server. Run node --test tests/check.cjs. Browser/CAD acceptance procedure: tests/acceptance.py. GitHub Actions runs these checks on PR. Proprietary CAD application imports require a separate licensed installation and are not certified by open-kernel tests.
 
-Previously documented validation: generated Python syntax; FreeCAD kernel checked 12 valid hollow solids and nominal volume 1,415,680 mm³, and exported STEP/FCStd. Desktop browser parameter/view changes verified. GUI folder dialog and downstream commercial CAD imports not yet tested. Export macro contains editable Part::Box / Part::Cut construction; it is not a fully constrained sketch assembly.
-
-
-Live: https://trustnopeps.github.io/trustNOpeps/apps/fabframe/
+## Deployment
+Canonical main/apps/fabframe; gh-pages/apps/fabframe publishes static assets. https://trustnopeps.github.io/trustNOpeps/apps/fabframe/

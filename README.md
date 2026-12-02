@@ -20,7 +20,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 - **[APPLY.OS](https://apply-os-career.vercel.app/)** — local career workspace and optional [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). Manual eligibility and submission decisions. [Case study](projects/apply-os.md); private source.
 - **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** — interactive Bali travel planning and illustrative budgets. Portfolio prototype, not a booking service. [Source](https://github.com/trustNOpeps/bourn).
 - **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision atlas with weighted comparisons and sensitivity. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
-- **ARAH Supplies** — procurement RFQ case study; email, attachment verification and handover pending. [Case study](projects/procurement-website.md).
+- **[B2B Procurement Platform](projects/procurement-website.md)** — product catalogue, quotation-request workflow and responsive interface design. Anonymized case study; production handover not yet verified.
 
 <details>
 <summary>Additional work — engineering learning, creative & editorial</summary>

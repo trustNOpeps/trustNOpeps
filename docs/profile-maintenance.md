@@ -6,7 +6,7 @@ Updated 2 December 2026. Account: **trustNOpeps**. Public identity: **haammkaki*
 
 Original animated wordmark, introduction, portfolio and LinkedIn links, four flagship engineering projects, four applied AI and digital products, expandable additional work and tools and a short contact line. The public repository snapshot is no longer embedded in the README; GitHub provides its own activity section.
 
-Prioritize FABFRAME, PumpOps, MECH.OS and MachineScope; retain BOURN, APPLY.OS, ELSEWHERE and ARAH as selected digital work. Keep other projects accessible in expandable additional work and the website. Prototype and pilot labels must stay accurate. Do not publish private Tamuform code, credentials or customer data. No proficiency scores, fake achievements or synthetic contributions are included.
+Prioritize FABFRAME, PumpOps, MECH.OS and MachineScope; retain BOURN, APPLY.OS, ELSEWHERE and the anonymized B2B Procurement Platform as selected digital work. Keep other projects accessible in expandable additional work and the website. Keep the procurement company's name, brand assets, live domain and private source out of public-facing case studies. Prototype and pilot labels must stay accurate. Do not publish private Tamuform code, credentials or customer data. No proficiency scores, fake achievements or synthetic contributions are included.
 
 ## Evidence behind the stack
 

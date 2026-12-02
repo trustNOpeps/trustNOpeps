@@ -37,7 +37,7 @@
       "id": "pumpops",
       "url": "https://trustnopeps.github.io/trustNOpeps/apps/pumpops/",
       "source": "trustNOpeps/trustNOpeps:apps/pumpops",
-      "status": "preliminary energy assessment"
+      "status": "local-first fixed-duty and pump curve/VFD engineering screening"
     },
     {
       "id": "mech-os-shaft",

@@ -1,44 +1,38 @@
 name: PumpOps engineering and browser QA
 on:
   push:
-    branches: [main]
-    paths:
-      - 'apps/pumpops/**'
-      - 'tests/pumpops.test.cjs'
-      - 'scripts/pumpops_browser_qa.py'
-      - '.github/workflows/pumpops-ci.yml'
+    branches: [main, 'feature/pumpops-curve-v3']
+    paths: ['apps/pumpops/**','tests/pumpops*.cjs','scripts/pumpops*_qa.py','.github/workflows/pumpops-ci.yml']
   pull_request:
-    paths:
-      - 'apps/pumpops/**'
-      - 'tests/pumpops.test.cjs'
-      - 'scripts/pumpops_browser_qa.py'
-      - '.github/workflows/pumpops-ci.yml'
+    paths: ['apps/pumpops/**','tests/pumpops*.cjs','scripts/pumpops*_qa.py','.github/workflows/pumpops-ci.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/pumpops.test.cjs
-  live-browser:
-    if: github.event_name != 'pull_request'
+      - run: node tests/pumpops.test.cjs && node --test tests/pumpops-curve.test.cjs && node --check apps/pumpops/curve-app.js
+  browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - run: pip install playwright==1.56.0
       - run: |
-          python -m pip install --disable-pip-version-check playwright==1.56.0
           if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
             python -m playwright install --with-deps chromium
           fi
-      - run: python scripts/pumpops_browser_qa.py https://trustnopeps.github.io/trustNOpeps/
+      - run: |
+          python -m http.server 8000 --directory apps/pumpops &
+          python scripts/pumpops_v3_qa.py http://127.0.0.1:8000/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pumpops-browser-evidence
-          path: pumpops-*.png
+          name: pumpops-v3-browser-evidence
+          path: |
+            pumpops-v3-*.png
+            pumpops-v3-report.pdf

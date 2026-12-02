@@ -1,52 +1,37 @@
-# PumpOps — pump energy and retrofit decision studio
+# PumpOps V3 — Industrial Energy & Retrofit Assessment Studio
 
-**Status:** public engineering screening prototype (not certified for plant design).
+[Live engineering workbench](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) · [Canonical source](../apps/pumpops/)
 
-**Live demo:** https://trustnopeps.github.io/trustNOpeps/apps/pumpops/
+## Problem and scope
+Facility engineers and students need to compare pumping energy at a comparable service duty before committing to a field assessment. PumpOps is a browser-local preliminary calculation, not a pump selector or monitoring system.
 
-## Problem and customers
-Facility engineers, maintenance contractors, energy auditors and small industrial operators need to compare pumping electricity costs and approximate payback before commissioning a formal field survey. Deliverable is a lightweight, offline-capable browser calculation (after page loads), not a remote monitoring solution.
+## Two independent workspaces
+- Fixed-duty calculator (retained from V2.2): identical Q, H and hours, user pump and motor efficiencies, annual electricity cost, tariff sensitivity, NPV and simple payback.
+- Curve/VFD assessment: baseline and retrofit reference curves, units (m³/h, L/s, US gpm; m or ft), optional efficiency column, explicit provenance and synthetic/user data classification. Up to 200 curve points; up to 24 duty profiles with combined hours ≤8,760.
 
-## Inputs and calculations
-Inputs: flow Q (m³/h), head H (m), density ρ (kg/m³), current and proposed pump and motor efficiency, annual hours, energy tariff in IDR/kWh, capital cost, optional incremental yearly O&M saving, discount rate, analysis horizon.
+## Engineering method
+- Piecewise-linear interpolation of non-increasing head versus strictly increasing flow. No extrapolation. An intersection is sought only in the scaled pump's supplied flow domain; out-of-domain and ambiguous flat/coincident cases are rejected. Nonmonotonic curves are not supported.
+- System head = static head + (Ksystem + Kthrottle) Q² with Q in m³/h and K in m/(m³/h)². Profiles use a common useful system curve and independently entered baseline/retrofit throttle losses. The model assumes a single centrifugal pump, steady incompressible flow, fixed fluid density, and quadratic friction.
+- At speed ratio s, reference pump Q scales by s, H by s². Pump efficiency is interpolated at the homologous point or uses a declared constant fallback; unchanged homologous efficiency is an approximation. Motor and drive efficiencies are user-supplied constants. Actual electrical kW = ρgQH / (1000 × ηpump × ηmotor × ηdrive), with Q converted to m³/s. No speed-cubed savings shortcut.
+- A profile is comparable only when both predicted flows are within the chosen 0.1–2% tolerance of required flow and of each other (relative to required flow). The common system curve represents service head; additional throttle losses are not useful service. If any profile fails, annual savings, NPV and payback are withheld; duty results remain visible. The tolerance is an analytical convention, not an engineering acceptance standard.
+- Annual energy sums kW × hours over profiles; cost sums energy × tariff. Annual net saving includes user-entered net O&M. NPV uses constant annual end-of-year cash flows; payback only for positive savings, undiscounted lifetime ROI only for positive CAPEX. Tariff sensitivity ±20%; optional user-supplied kg CO₂e/kWh factor (zero means not applied).
 
-- Convert flow: Q_si = Q / 3600 in m³/s.
-- Hydraulic power (kW) = ρ × 9.80665 × Q_si × H / 1000.
-- Electric input kW = hydraulic power / (η_pump × η_motor).
-- Annual electricity = electric kW × operating hours.
-- Annual net saving = (baseline kWh − proposed kWh) × tariff + incremental O&M saving.
-- Simple payback = capex / annual net saving, **only if annual net saving is positive**.
-- NPV = −capex + sum of annual net savings / (1 + discount rate)^year for each year. Implemented as the mathematically equivalent level-payment annuity factor.
+## Reproducible synthetic example
+Same illustrative reference pump: (Q m³/h, H m, η %) = (0,60,45), (100,40,78), (200,0,50). The normal-demand profile has static head 12.8 m and Ksystem 0.002; baseline 100% speed, Kthrottle 0.002875; retrofit 80% speed without throttle. Both intersections are Q=80 m³/h; baseline pump head 44 m and retrofit pump head 25.6 m. The second profile uses 64% speed at 64 m³/h. These are synthetic equations, not manufacturer's curves or field measurements.
 
-The comparison **holds flow, total dynamic head and annual hours fixed**. It does not assume variable-speed affinity-law savings. It omits the effects of pump curves, throttling, static vs friction head, changing duty points, VFD efficiency, O&M uncertainty, taxes, inflation, future electricity prices, performance decay and financing. No generated result should be treated as a measured saving or equipment selection.
+## Workflow
+Edit or import each curve CSV with header flow,head or flow,head,eff_pct; select units and describe provenance. Download the profile template; enter explicit hours, tariff, static head, K, required flow and speeds. Calculate; inspect curves, duty table and comparable-service gate. Export CSV, native XLSX workbook (assessment, inputs, both curves and sensitivity), JSON report, print/PDF and project backup/restore. The old fixed-duty calculator has its own CSV/print. Local processing, no account or API. No automatic persistence: export before leaving. Excel library SheetJS CE 0.20.3 is bundled under Apache-2.0 with notice and license.
 
-## Example verification
-For water density 1000 kg/m³, flow 36 m³/h (0.01 m³/s), head 10 m, hydraulic power = 0.980665 kW. With pump and motor both 100% efficiency, motor input = 0.980665 kW. For 1000 h/y at 1000 IDR/kWh, annual cost = 980665 IDR. This is an equation unit check, not a validated pump operating point.
+## Validation and limits
+Analytical tests cover curve interpolation, conversions, operating intersection and boundaries, no/ambiguous intersection, speed scaling, static-head barrier, efficiency interpolation, equal-service gate, annual hours, financial calculations, backup and CSV safety. Automated Chromium tests cover 320/390/768/1440, fixed-duty regression, imports, exports, restore and print. See [CI](https://github.com/trustNOpeps/trustNOpeps/actions/workflows/pumpops-ci.yml) and [live QA](https://github.com/trustNOpeps/trustNOpeps/actions/workflows/pumpops-live.yml); check exact run conclusions.
 
-## Features
-- Real-time, range-checked inputs and scenario comparisons
-- Annual energy, electricity cost, retrofit savings, NPV and simple payback
-- Mobile-first responsive interface, keyboard accessible labels, local CSV download and print-to-PDF
-- No account, cookies or external data submission; data stays in browser memory
-- Asset notes and review warnings for counterproductive and high-efficiency scenarios
+No NPSH/cavitation, minimum flow, BEP/allowable operating region, motor loading, pump control dynamics, transients, parallel pumps, uncertainty, taxes, inflation, financing, deterioration or site validation. Confirm manufacturer speed limits and performance, measured flow/head/kW, service requirements and equipment constraints before decisions. No commercial adoption, certified design or measured savings claimed.
 
-## Business hypothesis (unvalidated)
-Potential users: pump maintenance SMEs, energy consultants and engineering students. Packaging: free screening tool, paid branded audits with verified field measurements, or white-label assessment interface. **No paying customers, sales, or verified savings are claimed.** Commercial deployment requires detailed pump curves, measurement uncertainty, field validation, and licensing/compliance review.
+## References
+- [Hydraulic Institute: pump system operating point](https://datatool.pumps.org/pump-fundamentals/combined)
+- [Hydraulic Institute: system curves](https://datatool.pumps.org/pump-fundamentals/sys-curves)
+- [Hydraulic Institute: pump curves](https://datatool.pumps.org/pump-fundamentals/pump-curves.html)
+- [U.S. DOE: pump systems](https://www.energy.gov/cmei/ito/pump-systems)
+- [ORNL MEASUR pumping system assessments](https://industrialresources.ornl.gov/measur/suite/docs/group__pumping__system__assessments)
 
-## Sources
-- U.S. Department of Energy, [Pump Systems](https://www.energy.gov/cmei/ito/pump-systems).
-- U.S. DOE, [Improving Pumping System Performance: A Sourcebook for Industry](https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf).
-- Oak Ridge National Laboratory, [MEASUR pumping system assessments](https://industrialresources.ornl.gov/measur/suite/docs/group__pumping__system__assessments) (workflow reference, not a claim of equivalent performance).
-- International Society of Automation, [High-Performance HMI](https://www-prod.isa.org/web/acom/article/the-high-performance-hmi) (neutral hierarchy and meaningful color; no ISA compliance claimed).
-
-## QA
-The calculations and limitations are documented for auditability. Verify with representative measured motor kW before using the results in a client proposal. The public demo is educational / preliminary and should not be used for pump selection or life-safety decisions.
-
-## Revision 2 — engineering workbench
-- Original HTML/CSS and SVG schematic; no generated images, third-party UI templates or copied source.
-- Neutral industrial palette, grouped inputs, tabular numerical comparison, zero-baseline bar graph and three-point tariff sensitivity (±20%).
-- Invalid inputs immediately clear results and disable export/print. CSV text beginning with spreadsheet formula indicators is escaped. Financial annuity calculation uses log1p/expm1 for small discount rates.
-- Public browser QA: [GitHub Actions](https://github.com/trustNOpeps/trustNOpeps/actions/workflows/pumpops-ci.yml), with Chromium desktop/tablet/mobile viewports, download inspection, print handler, and portfolio link verification. Check run status before claiming acceptance.
-
-## Revision 2.1 — typography and responsive polish
-System fonts for prose; tabular monospaced numerical results; aligned field labels; consistent English number grouping and explicit IDR/year units; a readable vertical energy-flow diagram on phones; single-column inputs on very small screens; mobile jump link to results. The underlying calculation model is unchanged. Browser tests cover 1440, 1024, 768, 390 and 320 px viewports.
+Canonical main/apps/pumpops; deployed unchanged in gh-pages/apps/pumpops. No hosting migration.

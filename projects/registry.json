@@ -43,7 +43,7 @@
       "id": "mech-os-shaft",
       "url": "https://mech-os-shaft-studio-preview.vercel.app/",
       "source": "trustNOpeps/Mechlabs:experiments/mech-os",
-      "status": "preliminary design"
+      "status": "local-first multi-plane shaft and fatigue screening; not design approval"
     },
     {
       "id": "apply-os",

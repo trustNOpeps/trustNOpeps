@@ -1,9 +1,23 @@
-# MECH.OS — Shaft Studio
+# MECH.OS — Shaft Studio V1
 
-[Live application](https://mech-os-shaft-studio-preview.vercel.app/) · [Source and engineering methods](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os)
+[Public workbench](https://mech-os-shaft-studio-preview.vercel.app/) · [Canonical source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os)
 
-An educational preliminary design workspace for uniform solid round shafts, combining simply supported beam bending, torque, von Mises stress, static yield factor of safety and optional deflection checks. The rotatable mesh is not precision CAD. Studies are stored in the browser; CSV, JSON, STL and print exports are available.
+## Problem and workflow
+Preliminary mechanical shaft design needs reviewable loads, reactions, stresses and displacement before detailed analysis. The legacy central-load workspace provides a rotatable nominal cylindrical mesh, material estimate, saved studies and baseline comparison. The independent advanced workspace accepts up to 30 signed transverse point loads in two orthogonal planes, uniform solid circular geometry, material data, constant end-to-end torque, supplied concentration factors and serviceability limits.
 
-Assumptions: central transverse load, constant simultaneous torque, linear elasticity and isotropic material. No fatigue, keyway, stress concentration, bearing loads, critical speed or manufacturing tolerance assessment. A passing calculation is not design certification.
+## Method
+Support reactions follow static equilibrium. Piecewise bending moments and Euler–Bernoulli displacements use exact superposition with zero displacement at both supports. Resultant bending maximum occurs at load positions or supports; displacement maxima are located by stationary-root isolation of the piecewise cubic components. The plots are sampled, not the extrema solver. Static von Mises combines maximum bending (with Kt) and constant torsional shear (with Kts); required diameter uses strength and optional displacement scaling. Diameter sensitivity holds loads and other inputs constant. Fatigue is an independent critical-section screening with explicit alternating/mean moments and torque, corrected endurance/ultimate/yield strength, Kf/Kfs and modified Goodman or Soderberg; static peak uses theoretical concentration factors. It does not infer the fatigue cycle from static forces.
 
-Verification evidence: [MechLabs Actions](https://github.com/trustNOpeps/Mechlabs/actions). Vercel production metadata was READY during the 27 November audit; deployed commit and latest source should be compared before release. No new browser or physical validation is asserted here.
+References: [Beam deflection](https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/11%3A_Beam_Deflection), [Applied Mechanics fatigue](https://mechanics.ju.se/SolidMechanics/Fatigue.html).
+
+## Reproducible check
+A 1,000 N point load at 100 mm in a 400 mm span yields opposing reactions 750 N and 250 N and maximum bending moment 75 N·m. Center-loaded fixtures reproduce the legacy formulas; two-plane superposition, displacement extrema, static and fatigue checks are tested.
+
+## Data and reports
+No account or external runtime calls. Legacy studies are browser-local. Advanced workspace uses JSON backup and restore, CSV input, CSV/JSON reports, nominal STL and print/PDF. STL has no explicit unit metadata; intended mm; not a CAD solid or manufacturing drawing. The advanced study has no autosave.
+
+## Evidence
+Merged source `57029f86b0105363ad4ddc18d51385ff44f2d92a` ([PR #4](https://github.com/trustNOpeps/Mechlabs/pull/4)). [Main CI](https://github.com/trustNOpeps/Mechlabs/actions/runs/46812945826) passed parent app build/tests, 25 numerical tests, standalone build, 12 browser tests. Production Vercel deployment `dpl_3jhttdGNaFRc6mfUrcUvFtUZuMmj` READY, existing alias. [Live acceptance](https://github.com/trustNOpeps/Mechlabs/actions/runs/46813107377) verified six runtime byte hashes and four Chromium viewports 320, 390, 768, 1440, including legacy, reactions, fatigue, JSON/CSV/STL, restore and responsive layout; screenshots and PDF were generated. This is automated evidence, not manual visual or certified engineering approval.
+
+## Boundaries
+Uniform simply supported shaft, linear elasticity and small displacements, no distributed loads/overhang, axial or thermal loading, critical speed, dynamic solver, bearing life or selection, keyways or notch geometry, fatigue life, physical validation, or certification. Stress factors and material data supplied by user. Manual Vercel deployment of canonical source; previous Git linking requires account-level GitHub login connection.

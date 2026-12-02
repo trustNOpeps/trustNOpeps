@@ -1,61 +1,21 @@
-![request-desk original project cover](../../assets/request-desk-cover.svg)
+# Request Desk V2 — Procurement & Quotation Workspace
 
-[Live demo on GitHub Pages](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)
+[Live demo](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/) · Independent local-first product by haammkaki.
 
-# Request Desk
+## Workflow
+1. Set project, company, RFQ reference, currency and notes.
+2. Add or import up to 100 request lines from CSV or XLSX. Use the exported template; XLSX first sheet must use the four columns and values only.
+3. Add up to 50 suppliers. Record one quotation per supplier with item unit prices, discount, shipping, tax, lead days and manually assessed quality and responsiveness.
+4. Compare complete, responsive quotes using adjustable cost/lead/quality weights. A human selects the supplier and records status.
+5. Print RFQ or evaluation to PDF; export evaluation CSV or native XLSX workbook (RFQ, comparison, quoted items, method), email/WhatsApp draft and versioned JSON backup. Restore v1 or v2 JSON. Data auto-saves locally where storage is available.
 
-A browser workspace for turning a list of procurement needs into a structured request for quotation.
+## Calculation contract
+All quotes in one explicitly selected currency; changing currency while quotes exist is blocked. No FX conversion. IDR uses whole rupiah; USD/EUR/SGD/AUD/GBP two decimal places. Quantity accepts up to three decimals. Unit prices use integer minor units; round line extensions half-up, calculate discount on subtotal, then tax on discounted subtotal plus shipping; percentages are in basis points. Totals above safe integer limits are rejected. Blank price means incomplete; zero means explicit zero. No tax-law or financial approval claim.
 
-**Status:** functional learning application · HTML / CSS / JavaScript · no runtime dependencies
+Score = normalized weighted mean of cost, lead time and manual quality (0–100). Cost and lead scores are 100 × eligible minimum / supplier value; zero receives 100 (positive values score zero when minimum is zero). Only complete responsive quotes are ranked; weights need not sum to 100. Set criteria before evaluation. No auto award. Reference: [World Bank rated criteria](https://www.worldbank.org/ext/en/what-we-do/project-procurement/rated-criteria), inspiration only, not compliance.
 
-## Problem and approach
+## Privacy and limits
+Browser localStorage is not encrypted; export backups. One active workspace; use named JSON backups for separate projects. Changing RFQ items clears quotes after confirmation. Cloud sync, inventory, approvals, live tax/FX, supplier portal and automatic sending are not implemented. SheetJS CE 0.20.3 is bundled locally for native XLSX (reused byte-identically from Tensile Desk). Imports are limited to 1 MB, one worksheet, 100 rows, and a 10-second worker timeout; formula/error cells are rejected. Use CSV if worker execution is unavailable on file://. User text uses DOM textContent; CSV formula-like cells are prefixed with an apostrophe (see [OWASP CSV Injection](https://community.owasp.org/attacks/CSV_Injection)); treat exports as untrusted and review in spreadsheet software. No client brand/data. Synthetic example only.
 
-A supplier needs quantity, units, and specifications before providing a useful quotation. Request Desk collects those details without inventing catalogue prices or implying that an order has been placed.
-
-## Features
-
-- Add, edit, and remove up to 100 line items.
-- Validate names, positive quantities, units, and text lengths.
-- Preview a supplier-facing Indonesian request summary.
-- Export quoted UTF-8 CSV or versioned JSON.
-- Print the draft or use the browser's Save as PDF option.
-- Count line items and distinct units without adding incompatible quantities.
-
-## Data and security decisions
-
-Text is inserted through `textContent`, not HTML interpolation. CSV cells are quoted and formula-like text is prefixed with an apostrophe to reduce spreadsheet formula injection. JSON uses schema version 1. There is no account, tracking, database, or automatic transmission. Drafts are held in memory; export before closing the tab.
-
-## Boundaries
-
-This is a local draft builder, not a supplier catalogue, checkout, email service, or procurement approval system. It does not manage stock, pricing, tax, delivery, or signed quotations. There is no JSON import or persistent draft storage in this version.
-
-## Run locally
-
-Download this repository with **Code → Download ZIP**, extract it, and open this folder's `index.html` in a modern browser. No installation, API key, backend, or build step is needed. GitHub's file viewer displays source code rather than running the app.
-
-Alternatively, clone the repository:
-
-```sh
-git clone https://github.com/trustNOpeps/trustNOpeps.git
-cd haammkaki
-```
-
-Run all calculation and export tests with Node.js 20 or later:
-
-```sh
-npm test
-```
-
-## Structure
-
-- `index.html` — semantic interface and Indonesian labels.
-- `styles.css` — responsive layout, focus states, and print styles.
-- `core.js` — pure logic shared by the browser and Node tests.
-- `app.js` — DOM interactions and downloads.
-- `core.test.cjs` — dependency-free unit tests.
-
-## Provenance
-
-An independent learning project created for the **haammkaki** portfolio with AI-assisted implementation and documentation. This is not a commissioned client system, proof of professional engineering credentials, or evidence of commercial use.
-
-[Back to portfolio](../../README.md)
+## Run/test
+No external runtime calls or build step. Vendored SheetJS is Apache-2.0; see vendor/LICENSE and vendor/SHEETJS-NOTICE.txt. Serve this directory with python3 -m http.server 8000. Run node --test core.test.cjs, node --check app.js and node --check core.js. Browser acceptance workflow uses Playwright and exercises XLSX export/reimport. Source canonical here; portfolio mirrors must be synchronized before publication.

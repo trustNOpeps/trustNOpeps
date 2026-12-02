@@ -20,6 +20,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 - **[APPLY.OS](https://apply-os-career.vercel.app/)** — local career workspace and optional [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). Manual eligibility and submission decisions. [Case study](projects/apply-os.md); private source.
 - **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** — interactive Bali travel planning and illustrative budgets. Portfolio prototype, not a booking service. [Source](https://github.com/trustNOpeps/bourn).
 - **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision atlas with weighted comparisons and sensitivity. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
+- **[Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)** — local-first RFQ, supplier quotations, weighted evaluation and XLSX/CSV/print reports. [Source & method](https://github.com/trustNOpeps/Request-Desk).
 - **[B2B Procurement Platform](projects/procurement-website.md)** — product catalogue, quotation-request workflow and responsive interface design. Anonymized case study; production handover not yet verified.
 
 <details>
@@ -28,7 +29,6 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 - [MechLabs](https://mechlabs-engineering.lovable.app/) · [Source](https://github.com/trustNOpeps/Mechlabs) — educational workbench; source snapshot.
 - [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) · [Source](https://github.com/trustNOpeps/Tensile-Desk) — local-first tensile-data research workbench with explicit CSV/XLSX mapping, selectable modulus regression/R², comparison, and reviewable exports. Educational; not ASTM/ISO-certified.
 - [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) — virtual Arduino simulation; physical hardware not validated.
-- [Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/) — local RFQ draft utility.
 - [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) · [Case study](projects/tamuform-studio.md) — fictional CRM preview; live production authentication unverified.
 - [VI Fieldnotes](https://vi-fieldnotes.pages.dev/) · [Source](https://github.com/trustNOpeps/vi-fieldnotes) — independent editorial publication.
 - [Pixel Pad](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/) · [Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/) — creative tools and scripted office simulation.

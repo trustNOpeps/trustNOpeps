@@ -1,0 +1,19 @@
+name: Request Desk live acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['apps/request-desk/**','scripts/request_desk_live_qa.py','.github/workflows/request-desk-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright==1.56.0
+      - run: |
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            python -m playwright install --with-deps chromium
+          fi
+      - run: python scripts/request_desk_live_qa.py

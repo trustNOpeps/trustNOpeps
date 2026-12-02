@@ -55,7 +55,7 @@
       "id": "elsewhere",
       "url": "https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/",
       "source": "trustNOpeps/trustNOpeps:apps/elsewhere",
-      "status": "static mirror"
+      "status": "local-first decision workspace; static Pages deployment"
     },
     {
       "id": "bourn",

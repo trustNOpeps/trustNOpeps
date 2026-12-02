@@ -32,6 +32,14 @@ The copy was guided by [GOV.UK's UI writing guidance](https://www.gov.uk/service
 - No backend, account, analytics, AI prediction, or cross-device synchronization
 - Browser data can be deleted by clearing local storage; users should export backups
 
+## v5: Decision Intelligence additions
+
+The workspace now makes the modeling choices visible instead of presenting a generic scorecard. A criterion can be an explicit 0–10 rating, or an observed benefit/cost value normalized across the active alternatives. Empty values are visibly warned, rather than converted to zero. The matrix states that this min–max normalization is relative to the available alternatives, so a changed option set can alter rank order.
+
+Pairwise AHP comparisons are available as a separate weight-review tool. It enforces reciprocal comparisons, reports the consistency ratio, and warns when CR exceeds the 10% review guideline; it does not overwrite a user’s matrix or approve a decision. The scenario lab distinguishes no clear leader, a changed leader, and an ordering change under altered weights. Sensitivity results retain ties separately and are explicitly not success probabilities.
+
+Decision journal entries can now be complemented with option pros/cons, an ordinal likelihood × impact risk register, a small local change history, per-decision JSON, full-library backup/restore, CSV score reports, and a printable report. The risk product is presented only as a prioritization aid, not as probability or expected loss.
+
 ## Validation
 
 Nine Node unit tests passed. Playwright bilingual smoke checks passed on 1440, 390 and 320 CSS-pixel wide Chromium viewports: language switching, local storage preservation, creating decisions, journaling, no page errors, and no horizontal overflow. Browser test coverage is not a guarantee of all devices and assistive technology compatibility.

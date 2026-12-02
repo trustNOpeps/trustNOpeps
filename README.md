@@ -19,7 +19,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 
 - **[APPLY.OS](https://apply-os-career.vercel.app/)** — local career workspace and optional [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). Manual eligibility and submission decisions. [Case study](projects/apply-os.md); private source.
 - **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** — interactive Bali travel planning and illustrative budgets. Portfolio prototype, not a booking service. [Source](https://github.com/trustNOpeps/bourn).
-- **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision atlas with weighted comparisons and sensitivity. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
+- **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision workspace with transparent MCDA, AHP consistency review, sensitivity, risks and portable reports; not a predictive or certified decision system. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
 - **[Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)** — local-first RFQ, supplier quotations, weighted evaluation and XLSX/CSV/print reports. [Source & method](https://github.com/trustNOpeps/Request-Desk).
 - **[B2B Procurement Platform](projects/procurement-website.md)** — product catalogue, quotation-request workflow and responsive interface design. Anonymized case study; production handover not yet verified.
 

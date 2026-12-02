@@ -1,7 +1,7 @@
 {
   "name": "elsewhere-decision-studio",
   "private": true,
-  "version": "4.0.0",
+  "version": "5.0.0",
   "type": "module",
   "description": "A local-first interactive decision studio — transparent tradeoffs, scenario experiments, and journals.",
   "scripts": {

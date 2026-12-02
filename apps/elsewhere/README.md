@@ -1,4 +1,4 @@
-# ELSEWHERE / Decision Atlas 4.0
+# ELSEWHERE / Decision Atlas 5.0
 
 **One choice. Many roads.** A thoughtful, local-first decision studio for comparing different paths, understanding tradeoffs, and challenging your own assumptions.
 
@@ -11,13 +11,16 @@ ELSEWHERE is not an AI oracle. It doesn't pretend to know your future. Instead, 
 - **Decision overview:** An editorial route atlas with your options, relative fit scores, leading score gap, and current priorities.
 - **Easy mobile scoring:** Rate one option at a time using accessible sliders, while desktop offers a full comparison matrix.
 - **Editable comparison matrix:** Create, rename and remove options and criteria; assign ratings from 0–10; adjust importance weights; inspect how the ranking changes.
+- **Transparent MCDA inputs:** Criteria can use explicit 0–10 ratings or observed benefit/cost values with visible min–max normalization. Blank values are flagged and never silently changed to zero.
+- **AHP review:** Reciprocal pairwise comparisons produce provisional AHP priorities and a consistency ratio. A high ratio prompts review; no result is auto-approved.
 - **Scenario lab:** Experiment with alternate priority weights using sliders and presets; compare baseline and adjusted rankings; save up to 15 local perspectives.
 - **Assumption stress test:** Explore 121 deterministic variations in the weights within a chosen ±0–50% range. These are *hypothetical model variations*, **not success probabilities**.
+- **Trade-offs and risks:** Keep option-level pros/cons plus a local likelihood × impact risk register. The ordinal product only helps prioritize discussion.
 - **Decision journal:** Record personal context, unanswered questions, and what could change your mind.
 - **Multiple saved decisions:** Create, switch between, and remove up to 30 private decisions in the device library. Migrates existing v1 local decision without intentionally replacing it.
 - **Local-first:** Saves in browser localStorage. No sign-up, backend, analytics, tracking, or secret keys.
-- **Portable data:** JSON export/import, plus a printable journal summary.
-- **Four starting examples:** Weekend plans, career paths, laptop choices, and living arrangements. All sample ratings are illustrative.
+- **Portable data:** Per-decision JSON import/export, full-library backup/restore, score-report CSV export, and a printable report.
+- **Six starting examples:** Personal, career, device, living, engineering and business decisions. All sample ratings are illustrative.
 
 ## Quick start
 
@@ -52,15 +55,19 @@ Or serve the folder using any static HTTP server. Deploy the repository to Verce
 
 This app is intentionally small and **does not require Next.js, a database, React, or an AI API**. That makes it fast to inspect, deploy, and keep private. The architecture can be migrated to React or Next.js if user accounts, collaborative decisions or backend integrations are justified later.
 
-### Calculation
+### Calculation and normalization
 
-All criteria are modeled as **benefits**: `0` is least desirable and `10` is most desirable. For a cost criterion, a more affordable option should receive a *higher* desirability rating.
+An explicit-rating criterion is always a **benefit**: `0` is least desirable and `10` is most desirable. For observed values, ELSEWHERE applies min–max normalization over the current alternatives: benefit `10 × (x − min)/(max − min)` and cost `10 × (max − x)/(max − min)`. Equal observed values receive equal normalized ratings because they do not distinguish alternatives. This normalization can change when an alternative changes, so the interface exposes it and Scenario Lab reports ordering changes.
 
 For each option:
 
 `Weighted fit (0–100) = 10 × [Σ (rating_i × weight_i)] / [Σ weight_i]`
 
-Weights are non-negative values from 0 to 100 and are interpreted **relative to each other**; they do not need to sum to 100. If all are zero, equal emphasis is used as a graceful fallback. Tied scores are displayed as tied in the UI. The stable original order is retained only for deterministic sorting. In the sensitivity test, tied outcomes are counted separately instead of being credited to the first option.
+Weights are non-negative values from 0 to 100 and are interpreted **relative to each other**; they do not need to sum to 100. If all are zero, equal emphasis is used as a graceful fallback. A blank input is excluded from that option's denominator and visibly warned; complete the matrix before relying on it. Tied scores are displayed as tied in the UI. The stable original order is retained only for deterministic sorting. In the sensitivity test, tied outcomes are counted separately instead of being credited to the first option.
+
+### AHP and risk guardrails
+
+The AHP panel uses row geometric means on a positive reciprocal matrix. It reports λmax, CI and Saaty's consistency ratio (CR); CR ≤ 0.10 is a review guideline, not certification or approval, and it never overwrites matrix weights. The risk register shows likelihood (1–5) × impact (1–5) only as an ordinal discussion aid—not a probability, expected loss, or ratio-scale measurement.
 
 ### Sensitivity test
 
@@ -94,6 +101,7 @@ See [`DESIGN_NOTES.md`](DESIGN_NOTES.md) for rationale and references.
 
 - A local library of up to 30 saved decisions is supported. It is limited to one browser profile and is not automatically synchronized across devices.
 - Scores and weights are subjectively supplied, not objectively measured or independently verified.
+- Min–max normalization is relative to active alternatives and weighted scoring is compensatory; results can change with the option set or scale. Review ties and ordering changes rather than treating them as recommendations.
 - Sensitivity explores **only criterion weights**, not uncertain input ratings or real-world causal effects.
 - Equal intervals between 0–10 ratings are assumed for calculation; that might be inappropriate for some decisions.
 - Not intended to replace medical, legal, financial, or safety-critical professional advice.
@@ -117,6 +125,9 @@ The clearer microcopy and language design follow:
 - [Nielsen Norman Group — UX Writing FAQs](https://www.nngroup.com/articles/ux-writing-faqs/) (clear labels for mixed audiences)
 - [W3C WAI — Language of page](https://www.w3.org/WAI/WCAG22/Techniques/html/H57) (correct HTML `lang` metadata)
 - [Microsoft Globalization — Software internationalization](https://learn.microsoft.com/en-us/globalization/methodology/software-internationalization) (separation of text resources from application state)
+- [T. L. Saaty, *How to Make a Decision: The Analytic Hierarchy Process*](https://par.cse.nsysu.edu.tw/resource/paper/2017/170214/How%20to%20make%20a%20decision_The%20Analytic%20Hierarchy%20Process.pdf) (reciprocal matrices, consistency index and CR guideline)
+- [UK Government Analysis Function — introductory MCDA guide](https://analysisfunction.civilservice.gov.uk/policy-store/an-introductory-guide-to-mcda/) (normalized weights and transparent multi-criteria assessment)
+- [ISO 31000 overview](https://www.iso.org/iso-31000-risk-management.html) (risk-management principles; the app does not claim ISO conformity)
 
 Implementation uses native browser APIs and Node.js standard libraries. Documentation and optional future exploration: [Next.js](https://nextjs.org/docs/app), [React Flow](https://reactflow.dev/), [Vercel Git deployment](https://vercel.com/docs/git). These are references, not dependencies of this release.
 

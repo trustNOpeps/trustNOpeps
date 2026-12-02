@@ -4,7 +4,7 @@ Six browser projects from **trustNOpeps**. Several are also maintained as standa
 
 | Project | Focus | Live demo |
 |---|---|---|
-| [ELSEWHERE](elsewhere/) | Interactive decision atlas with editorial route maps, transparent weighted comparisons, sensitivity experiments, and personal notes | [Open ELSEWHERE](https://elsewhere-decision-studio.vercel.app/) |
+| [ELSEWHERE](elsewhere/) | Bilingual local-first decision workspace with transparent MCDA, AHP consistency review, sensitivity, risk register, local journal and portable reports | [Open ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/) |
 | [MechLabs](https://github.com/trustNOpeps/mechlabs) | React/TypeScript engineering workbench with unit tests and CI | [Open MechLabs](https://mechlabs-engineering.lovable.app/) |
 | [Little World](https://github.com/trustNOpeps/little-world) | Isometric creative internet café, scripted coworker routines, local tasks and saved progress | [Explore Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/) |
 | [Pixel Desk](https://github.com/trustNOpeps/pixel-desk) | Retro project explorer, 16 × 16 pixel pad and PNG export | [Open Pixel Desk](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/) |

@@ -1,20 +1,25 @@
-/* Pure calculation layer: browser + Node, no dependencies. */
-(function(root){
-'use strict';
-function analyse(csv,area,length){
- if(!Number.isFinite(area)||area<=0||!Number.isFinite(length)||length<=0)throw Error('Luas dan panjang awal harus lebih besar dari nol.');
- const lines=String(csv).trim().split(/\r?\n/);
- if(lines.shift().trim()!=='force_N,extension_mm')throw Error('Header harus force_N,extension_mm. Gunakan titik untuk desimal.');
- if(!lines.length||lines.length>2000)throw Error('Masukkan 1–2000 baris data.');
- return lines.map((line,i)=>{
-  const cells=line.split(',');
-  if(cells.length!==2||cells.some(v=>!v.trim()))throw Error(`Baris ${i+2}: dua angka wajib diisi.`);
-  const [force,extension]=cells.map(Number);
-  if(!Number.isFinite(force)||!Number.isFinite(extension)||force<0||extension<0)throw Error(`Baris ${i+2}: gunakan angka nonnegatif yang valid.`);
-  const stress=force/area,strain=extension/length;
-  if(!Number.isFinite(stress)||!Number.isFinite(strain)||!Number.isFinite(strain*100))throw Error('Hasil melebihi rentang numerik. Periksa satuan dan input.');
-  return {force,extension,stress,strain};
- });
-}
-const api={analyse};if(typeof module==='object')module.exports=api;else root.Tensile=api;
+/* Tensile Desk calculation layer. Browser + Node; no DOM or network access. */
+(function (root) {
+  'use strict';
+  const UNITS = { force: { N: 1, kN: 1000, lbf: 4.4482216152605 }, length: { mm: 1, cm: 10, m: 1000, in: 25.4 }, area: { mm2: 1, cm2: 100, m2: 1000000, in2: 645.16 } };
+  const finite = (value, label) => { const n = Number(value); if (!Number.isFinite(n)) throw Error(`${label} harus berupa angka terbatas.`); return n; };
+  function factor(group, unit) { if (!UNITS[group] || !Object.hasOwn(UNITS[group], unit)) throw Error(`Satuan ${group} tidak didukung: ${unit}.`); return UNITS[group][unit]; }
+  function toBase(value, group, unit, label) { return finite(value, label) * factor(group, unit); }
+  function parseDelimited(text) {
+    const source = String(text || '').replace(/^\uFEFF/, '').trim(); if (!source) throw Error('Berkas atau data tempel kosong.');
+    const first = source.split(/\r?\n/, 1)[0]; const delimiter = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ','); const rows = []; let row = [], cell = '', quoted = false;
+    for (let i = 0; i < source.length; i += 1) { const char = source[i]; if (char === '"') { if (quoted && source[i + 1] === '"') { cell += '"'; i += 1; } else quoted = !quoted; } else if (char === delimiter && !quoted) { row.push(cell.trim()); cell = ''; } else if ((char === '\n' || char === '\r') && !quoted) { if (char === '\r' && source[i + 1] === '\n') i += 1; row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; } else cell += char; }
+    if (quoted) throw Error('CSV memiliki tanda kutip yang belum ditutup.'); row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); if (rows.length < 2) throw Error('Sediakan satu header dan setidaknya satu baris pengukuran.');
+    const headers = rows.shift().map((h, i) => h || `kolom_${i + 1}`); if (new Set(headers.map(h => h.toLowerCase())).size !== headers.length) throw Error('Header kolom harus unik.'); return { headers, rows };
+  }
+  function mappedRecords(headers, rows, mapping, units) {
+    const forceIndex = headers.indexOf(mapping.force), extensionIndex = headers.indexOf(mapping.extension); if (forceIndex < 0 || extensionIndex < 0 || forceIndex === extensionIndex) throw Error('Pilih kolom gaya dan pertambahan panjang yang berbeda.'); if (!Array.isArray(rows) || !rows.length || rows.length > 5000) throw Error('Masukkan 1–5.000 titik data.');
+    return rows.map((row, index) => { const f = row[forceIndex], e = row[extensionIndex]; if (f === undefined || e === undefined || String(f).trim() === '' || String(e).trim() === '') throw Error(`Baris ${index + 2}: gaya dan pertambahan panjang wajib diisi.`); const force = toBase(f, 'force', units.force, `Baris ${index + 2}, gaya`), extension = toBase(e, 'length', units.extension, `Baris ${index + 2}, pertambahan panjang`); if (force < 0 || extension < 0) throw Error(`Baris ${index + 2}: nilai negatif tidak didukung untuk workbench ini.`); return { force, extension, sourceIndex: index + 1 }; });
+  }
+  function analyseRecords(records, geometry) { const area = toBase(geometry.area, 'area', geometry.areaUnit, 'Luas awal'), length = toBase(geometry.length, 'length', geometry.lengthUnit, 'Panjang ukur awal'); if (area <= 0 || length <= 0) throw Error('Luas dan panjang ukur awal harus lebih besar dari nol.'); if (!Array.isArray(records) || !records.length) throw Error('Tidak ada data untuk dihitung.'); return records.map((record, index) => { const force = finite(record.force, `Titik ${index + 1}, gaya`), extension = finite(record.extension, `Titik ${index + 1}, pertambahan panjang`); if (force < 0 || extension < 0) throw Error(`Titik ${index + 1}: nilai negatif tidak didukung.`); const stress = force / area, strain = extension / length; if (!Number.isFinite(stress) || !Number.isFinite(strain)) throw Error('Hasil berada di luar rentang numerik. Periksa data dan satuan.'); return { ...record, force, extension, stress, strain, strainPercent: strain * 100 }; }); }
+  function regression(points, start, end) { const subset = points.slice(Number(start), Number(end) + 1); if (subset.length < 2) throw Error('Rentang modulus membutuhkan sedikitnya dua titik.'); const n = subset.length, meanX = subset.reduce((s, p) => s + p.strain, 0) / n, meanY = subset.reduce((s, p) => s + p.stress, 0) / n, sxx = subset.reduce((s, p) => s + (p.strain - meanX) ** 2, 0), sxy = subset.reduce((s, p) => s + (p.strain - meanX) * (p.stress - meanY), 0); if (sxx === 0) throw Error('Regangan dalam rentang terpilih sama semua; regresi tidak dapat dihitung.'); const slope = sxy / sxx, intercept = meanY - slope * meanX, sst = subset.reduce((s, p) => s + (p.stress - meanY) ** 2, 0), sse = subset.reduce((s, p) => s + (p.stress - (slope * p.strain + intercept)) ** 2, 0); return { start: Number(start), end: Number(end), n, slope, intercept, r2: sst === 0 ? 1 : 1 - sse / sst }; }
+  function specimenSummary(points, fit) { const uts = points.reduce((best, point) => point.stress > best.stress ? point : best, points[0]); return { points: points.length, utsMPa: uts.stress, utsIndex: points.indexOf(uts), maxStrainPercent: Math.max(...points.map(p => p.strainPercent)), modulusMPa: fit ? fit.slope : null, r2: fit ? fit.r2 : null }; }
+  function sampleStats(values) { const clean = values.filter(Number.isFinite); if (!clean.length) return { n: 0, mean: null, sampleSd: null }; const mean = clean.reduce((sum, value) => sum + value, 0) / clean.length; const sampleSd = clean.length < 2 ? null : Math.sqrt(clean.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (clean.length - 1)); return { n: clean.length, mean, sampleSd }; }
+  function analyse(csv, area, length) { const parsed = parseDelimited(csv); return analyseRecords(mappedRecords(parsed.headers, parsed.rows, { force: 'force_N', extension: 'extension_mm' }, { force: 'N', extension: 'mm' }), { area, areaUnit: 'mm2', length, lengthUnit: 'mm' }); }
+  const api = { UNITS, parseDelimited, mappedRecords, analyseRecords, regression, specimenSummary, sampleStats, analyse }; if (typeof module === 'object') module.exports = api; else root.Tensile = api;
 })(globalThis);

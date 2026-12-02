@@ -1,81 +1,79 @@
-![tensile-desk original project cover](../../assets/tensile-desk-cover.svg)
+![Tensile Desk project cover](https://raw.githubusercontent.com/trustNOpeps/trustNOpeps/main/assets/tensile-desk-cover.svg)
 
-[Live demo on GitHub Pages](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/)
+[Open the live workbench](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/)
 
 # Tensile Desk
 
-A small, local-first browser tool for converting force–extension data into engineering stress–strain values.
+**A local-first material-testing research workbench.** Import force–extension data, explicitly map columns and units, calculate engineering stress–strain, select a regression range for Young's modulus, compare specimens, and export reviewable results.
 
-**Status:** functional learning application · HTML / CSS / JavaScript · no runtime dependencies
+No account, API key, server, telemetry, or uploaded data is required.
 
-## Problem and approach
+## What it does
 
-Raw force and extension measurements are hard to compare without specimen geometry. Tensile Desk keeps the original inputs visible, requires explicit units, and displays the derived values as both a curve and a table.
-
-## Features
-
-- Paste up to 2,000 rows of two-column CSV.
-- Validate geometry, missing cells, invalid numbers, and negative inputs.
-- Calculate engineering stress (MPa), strain (dimensionless), and strain (%).
-- Plot points in input order, including unloading sequences.
-- Export original inputs, calculated values, geometry, and data-source labels.
-- Load an explicitly labelled synthetic example. Editing inputs invalidates stale results.
+- Imports CSV, TXT, XLS, and XLSX data in the browser. CSV supports commas, semicolons, tabs, and quoted cells.
+- Requires an explicit force-column, extension-column, and input-unit mapping before analysis.
+- Converts N, kN, or lbf; mm, cm, m, or in; and mm², cm², m², or in² to SI-derived working values.
+- Calculates engineering stress (`MPa`), engineering strain, and strain (%), retaining acquisition order.
+- Computes engineering UTS as the maximum supplied engineering-stress point.
+- Fits `σ = Eε + b` by ordinary least squares over the point-index range selected by the user and reports `E`, intercept, point count, and `R²`.
+- Compares any number of analyzed specimens, including mean and sample standard deviation (`n − 1`) for UTS and fitted modulus.
+- Exports the current plot as PNG, all summaries and data sheets as XLSX, and a browser print/PDF report.
+- Saves a project to browser storage and supports portable JSON backup/restore.
+- Includes a clearly labelled synthetic example, never presented as experimental material data.
 
 ## Method
 
-`stress_MPa = force_N / original_area_mm2`
+Engineering stress and strain use the original specimen geometry:
 
-`strain = extension_mm / original_length_mm`
-
-`strain_percent = strain × 100`
-
-Since 1 N/mm² = 1 MPa, no additional stress conversion is needed. Example: 1,000 N / 10 mm² = 100 MPa; 0.5 mm / 50 mm = 0.01 = 1%.
-
-Reference: [OpenStax, Elasticity: Stress and Strain](https://openstax.org/books/college-physics-ap-courses-2e/pages/5-3-elasticity-stress-and-strain).
-
-## Input contract
-
-```csv
-force_N,extension_mm
-0,0
-1000,0.5
+```text
+σ = F / A₀            (N/mm² = MPa)
+ε = ΔL / L₀           (dimensionless)
+E = slope of σ vs ε   (MPa; displayed in GPa)
 ```
 
-The header is exact, decimal separators are dots, and columns use commas. Quoted fields and general-purpose CSV imports are intentionally unsupported. The parser rejects malformed rows rather than silently dropping them.
+The analyst—not the app—chooses the fit interval. `R²` is a goodness-of-fit indicator, not evidence that the selected region is physically elastic or that a test is valid. Use a suitable strain measurement and enough well-resolved points in the intended linear region.
 
-## Boundaries
+## Important boundaries
 
-This is a nonnegative tensile-data calculator using original geometry, not true stress/strain. It does not fit Young's modulus, identify yield, certify UTS, apply a test standard, or quantify uncertainty. A peak means only the maximum of the supplied data. Real laboratory use requires checking specimen measurements, instrumentation, method, and units independently. Sample data are synthetic, not experimental measurements.
+Tensile Desk is an educational/research aid, **not** a certified laboratory information system. It does not claim compliance with ASTM, ISO, or any other test method; determine yield strength; apply extensometer verification, machine-compliance/toe correction, or uncertainty analysis; or validate specimen preparation, test rate, calibration, or material condition. Engineering stress is based on original area and is not true stress.
 
-No data are uploaded or persisted. Reloading clears the workspace.
+ASTM E8/E8M describes metallic-material tension tests and notes that standardized specimen data may not represent all end-product or in-service behavior. ISO 6892-1 discusses linear regression over a selected range and the need to assess fit quality. Consult the applicable licensed standard and laboratory procedure rather than treating this app as a standard implementation.
 
-## Run locally
+## Input workflow
 
-Download this repository with **Code → Download ZIP**, extract it, and open this folder's `index.html` in a modern browser. No installation, API key, backend, or build step is needed. GitHub's file viewer displays source code rather than running the app.
+1. Enter initial area and gauge length, choosing their units.
+2. Choose a CSV/XLSX file or paste tabular data, then select **Baca & pilih kolom**.
+3. Explicitly select the force and extension columns and their source units.
+4. Select **Analisis spesimen**. Update the regression start/end point indices if needed.
+5. Add another specimen by changing name/geometry/data and analyzing again. Use **Buka** to revisit one.
+6. Save locally, back up JSON, or export PNG/XLSX/print-PDF.
 
-Alternatively, clone the repository:
+Malformed cells, missing mapping, invalid geometry, negative inputs, nonfinite values, mismatched mapping, and more than 5,000 imported rows are rejected rather than silently discarded.
+
+## Local use and testing
+
+Open `index.html` in a modern browser. The bundled SheetJS Community Edition distribution enables XLS/XLSX import/export offline after download; it is Apache-2.0 licensed and its notice is retained in `vendor/SHEETJS-NOTICE.txt`.
+
+Run calculation tests with Node.js 20+:
 
 ```sh
-git clone https://github.com/trustNOpeps/trustNOpeps.git
-cd haammkaki
+node --test core.test.cjs
 ```
 
-Run all calculation and export tests with Node.js 20 or later:
+The unit suite covers numerical fixtures, unit conversion, regression/R², UTS/sample SD, CSV variants, malformed input, invalid units/mapping, zero geometry, and degenerate regression.
 
-```sh
-npm test
-```
+## Sources
+
+- [ASTM E8/E8M scope and significance](https://store.astm.org/standards/e8_e8m) — background only; the application does not implement or certify this standard.
+- [ISO 6892-1:2019 public preview](https://www.psqca.com.pk/DPS/mechnicalDFPublicReview/PS-ISO6892-1_2019.pdf) — discusses regression-based modulus determination and measurement limitations.
+- [U.S. DOE materials-science handbook](https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1017-93_VOL1.pdf) — stress, strain, and slope relationship.
+- [SheetJS CE license](https://docs.sheetjs.com/docs/miscellany/license/) — bundled dependency, Apache-2.0.
 
 ## Structure
 
-- `index.html` — semantic interface and Indonesian labels.
-- `styles.css` — responsive layout, focus states, and print styles.
-- `core.js` — pure logic shared by the browser and Node tests.
-- `app.js` — DOM interactions and downloads.
-- `core.test.cjs` — dependency-free unit tests.
+- `core.js` — validated, dependency-free calculation and statistics layer.
+- `app.js` — browser import, rendering, storage, and export interactions.
+- `core.test.cjs` — Node numerical and malformed-input fixtures.
+- `vendor/` — unmodified offline spreadsheet library and attribution notice.
 
-## Provenance
-
-An independent learning project created for the **haammkaki** portfolio with AI-assisted implementation and documentation. This is not a commissioned client system, proof of professional engineering credentials, or evidence of commercial use.
-
-[Back to portfolio](../../README.md)
+Independent learning project created for the **haammkaki** portfolio with AI-assisted implementation. It is not evidence of laboratory accreditation, commercial deployment, or professional certification.

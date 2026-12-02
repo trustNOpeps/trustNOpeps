@@ -26,7 +26,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 <summary>Additional work — engineering learning, creative & editorial</summary>
 
 - [MechLabs](https://mechlabs-engineering.lovable.app/) · [Source](https://github.com/trustNOpeps/Mechlabs) — educational workbench; source snapshot.
-- [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) · [Source](https://github.com/trustNOpeps/Tensile-Desk) — stress–strain calculation with synthetic examples.
+- [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) · [Source](https://github.com/trustNOpeps/Tensile-Desk) — local-first tensile-data research workbench with explicit CSV/XLSX mapping, selectable modulus regression/R², comparison, and reviewable exports. Educational; not ASTM/ISO-certified.
 - [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) — virtual Arduino simulation; physical hardware not validated.
 - [Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/) — local RFQ draft utility.
 - [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) · [Case study](projects/tamuform-studio.md) — fictional CRM preview; live production authentication unverified.

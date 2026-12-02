@@ -28,7 +28,7 @@ with sync_playwright() as p:
             page.locator('.mobile-navigation summary').click()
             page.locator('.mobile-navigation a[href="#engineering"]').click()
             assert page.evaluate('location.hash')=='#engineering'
-        for key in ('mech-os-shaft','fabframe','machinescope','apply-os','elsewhere','arah-supplies'):
+        for key in ('mech-os-shaft','fabframe','machinescope','apply-os','elsewhere','procurement-platform'):
             assert page.locator('#project-'+key+' h3').is_visible(), key
         page.goto(base+'apps/fabframe/',wait_until='domcontentloaded')
         page.locator('#mass').wait_for()

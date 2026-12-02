@@ -10,7 +10,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 
 | Project | Scope | Evidence |
 | --- | --- | --- |
-| [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Parametric frame CAD, cut optimization, quotation and manufacturing ZIP; preliminary checks only | [Source](apps/fabframe/) · [Case study & acceptance evidence](projects/fabframe.md) |
+| [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Parametric frame CAD, cut optimization, quotation and revisioned manufacturing ZIP; preliminary checks only | [Source](apps/fabframe/) · [Case study & acceptance evidence](projects/fabframe.md) |
 | [PumpOps](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) | Fixed-duty and pump curve/VFD analysis, annual duty profiles and equal-service retrofit economics | [Source](apps/pumpops/) · [Method](projects/pumpops.md) |
 | [MECH.OS — Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/) | Multi-plane shaft loading, reactions, strength, deflection and independent fatigue screening; nominal mesh exports | [Source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Method](projects/mech-os-shaft.md) |
 | [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Sensor CSV, total/AC RMS, FFT spectrum, channel comparison, trends and robust anomaly screening; not fault diagnosis | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |

@@ -13,7 +13,10 @@ url=f"http://127.0.0.1:{server.server_port}/"
 def verify_zip(path,count):
     with zipfile.ZipFile(path) as z:
         assert z.testzip() is None
-        assert set(z.namelist())=={"frame.step","plan.dxf","drawing.svg","cuts.csv","quotation.csv","project.json","frame.FCMacro","screening.json","README.txt"}
+        assert set(z.namelist())=={"frame.step","plan.dxf","drawing.svg","cuts.csv","quotation.csv","project.json","frame.FCMacro","screening.json","manifest.json","README.txt"}
+        manifest=json.loads(z.read("manifest.json"))
+        assert manifest["version"]=="3.1" and manifest["units"]=="mm"
+        assert manifest["geometry"]["members"]==count and manifest["cutStock"]["minimumBarCountProven"] is True
         p=json.loads(z.read("project.json"))
         assert p["version"]==3
         w,d,h,s,t=map(lambda k:float(p[k]),("w","d","h","s","t"))

@@ -31,7 +31,7 @@
       "id": "fabframe",
       "url": "https://trustnopeps.github.io/trustNOpeps/apps/fabframe/",
       "source": "trustNOpeps/trustNOpeps:apps/fabframe",
-      "status": "preliminary CAD"
+      "status": "local-first preliminary CAD and fabrication package; not design approval"
     },
     {
       "id": "pumpops",

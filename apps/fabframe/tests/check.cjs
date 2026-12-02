@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 // Evaluate the production calculation function without binding browser controls.
 const source=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
-const defs=source.slice(source.indexOf('const defs='),source.indexOf(';let turn='));
+const defs=source.match(/const defs\s*=\s*\[[\s\S]*?\];/)[0];
 const calc=source.slice(source.indexOf('function calculate('),source.indexOf('function render('));
 const FabPro=require('../engineering.js');
 const calculate=vm.runInNewContext(defs+';'+calc+';calculate',{FabPro});

@@ -1,77 +1,53 @@
 <p align="center"><img src="assets/haammkaki-wordmark.svg" alt="haammkaki" width="100%" /></p>
 
-# Engineering, software and creative work
+# Mechanical engineering · Applied AI · Automation
 
-I'm haammkaki, a mechanical engineering undergraduate at Universitas Udayana in Bali. I build computational engineering tools, applied AI workflows and independent digital products, with documented methods and limitations. Creative practice includes AFTER WANTING.
+I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based in Bali. I develop computational engineering tools and independent digital products through AI-assisted software development, with documented assumptions, methods and limitations.
 
 **[Portfolio](https://trustnopeps.github.io/trustNOpeps/)** · [LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/)
 
-## Selected work
+## Selected engineering work
 
-My projects sit somewhere between engineering, useful software and visual experiments. The public links below lead to working tools, documented prototypes or clearly labeled concept studies.
+| Project | Scope | Evidence |
+| --- | --- | --- |
+| [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Parametric frame CAD, cut optimization, quotation and manufacturing ZIP; preliminary checks only | [Source](apps/fabframe/) · [Case study & acceptance evidence](projects/fabframe.md) |
+| [PumpOps](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) | Pump energy and retrofit economics at a fixed duty point | [Source](apps/pumpops/) · [Method](projects/pumpops.md) |
+| [MECH.OS — Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/) | Preliminary shaft strength and deflection, 3D mesh and exports | [Source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Method](projects/mech-os-shaft.md) |
+| [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Sensor CSV analysis, RMS and statistical anomaly screening; not trained AI or fault diagnosis | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |
 
-### 01 / Engineering
+## Applied AI & digital products
 
-**[PumpOps — Pump Energy & Retrofit Studio](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/)** · [Code](apps/pumpops/) · [Method & case study](projects/pumpops.md)  
-Industrial centrifugal pump energy screening with transparent hydraulic power, annual operating costs, NPV, payback and client-ready CSV/print exports. Same-duty-point comparison; not a manufacturer-curve or VFD simulator.
-
-**[MechLabs](https://mechlabs-engineering.lovable.app/)** · [Code](https://github.com/trustNOpeps/Mechlabs)  
-An engineering workbench for stress, strain and material comparison. Educational, not certified analysis software.
-
-**[Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/)** · [Code](https://github.com/trustNOpeps/Tensile-Desk)  
-Stress and strain calculations from force and extension, with curves and CSV export. Example measurements are synthetic.
-
-**[MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/)** · [Code](https://github.com/trustNOpeps/machinescope) · [Method & case study](projects/machinescope.md)  
-Machine Intelligence: browser-local sensor CSV analysis, signal plots, RMS and transparent median/MAD anomaly detection. Synthetic demo; statistical indications, not trained AI or fault diagnosis.
-
-**[FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/)** · [Code](apps/fabframe/) · [Case study](projects/fabframe.md)  
-Parametric CAD frame studio with cut schedules, nominal mass, stock allocation and FreeCAD/STEP exports. Includes learning exercises; no structural load rating.
-
-**[MECH.OS — Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/)** · [Code](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Case study](projects/mech-os-shaft.md)  
-Preliminary solid round shaft design: static stress, deflection, rotatable mesh and local engineering exports. Not fabrication approval.
-
-### 02 / Applied AI & digital products
-
-**[APPLY.OS](https://apply-os-career.vercel.app/)** · [AI Matching Lab](https://apply-os-career.vercel.app/matching/) · [Case study](projects/apply-os.md)  
-Browser-local application tracking and optional multilingual Sentence-BERT matching; manual eligibility checks, not automatic applications. Source private.
-
-**ARAH Supplies** · [Case study](projects/procurement-website.md)  
-Procurement catalogue and RFQ workflow; email delivery and final client handover are outstanding.
-
-**[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** · [Code](apps/elsewhere/)  
-A decision atlas for comparing options, looking at trade-offs and testing how conclusions change with different priorities.
-
-**[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** · [Code](https://github.com/trustNOpeps/bourn)  
-An exploratory Bali travel planning experience. Public preview, not a live concierge service.
-
-**[Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/)** · [Code](https://github.com/trustNOpeps/Little-World)  
-A playful simulated pixel office with work orders and browser-local reports. Not autonomous AI employees.
-
-### 03 / Creative & editorial
-
-**[AFTER WANTING](https://trustnopeps.github.io/trustNOpeps/showroom/)** · [Project notes](projects/after-wanting.md)  
-An independent clothing design archive exploring garments, stories and packaging across ten concept volumes.
-
-**[VI Fieldnotes](https://vi-fieldnotes.pages.dev/)** · [Code](https://github.com/trustNOpeps/vi-fieldnotes)  
-An independent editorial guide, with sourced articles and small reader tools.
-
-**[Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/)** · [Case study](projects/tamuform-studio.md)  
-A hospitality website and inquiry workflow pilot using fictional public examples.
+- **[APPLY.OS](https://apply-os-career.vercel.app/)** — local career workspace and optional [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). Manual eligibility and submission decisions. [Case study](projects/apply-os.md); private source.
+- **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** — interactive Bali travel planning and illustrative budgets. Portfolio prototype, not a booking service. [Source](https://github.com/trustNOpeps/bourn).
+- **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision atlas with weighted comparisons and sensitivity. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
+- **ARAH Supplies** — procurement RFQ case study; email, attachment verification and handover pending. [Case study](projects/procurement-website.md).
 
 <details>
-<summary>More projects and case studies</summary>
+<summary>Additional work — engineering learning, creative & editorial</summary>
 
-* [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab)
-* [Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)
-* [Pixel Pad](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/)
-* [Berpikir di Era AI](https://trustnopeps.github.io/trustNOpeps/book/)
-* [Procurement website](projects/procurement-website.md), [property development](projects/property-company-website.md) and [hospitality](projects/hospitality-website.md) design studies
+- [MechLabs](https://mechlabs-engineering.lovable.app/) · [Source](https://github.com/trustNOpeps/Mechlabs) — educational workbench; source snapshot.
+- [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) · [Source](https://github.com/trustNOpeps/Tensile-Desk) — stress–strain calculation with synthetic examples.
+- [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) — virtual Arduino simulation; physical hardware not validated.
+- [Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/) — local RFQ draft utility.
+- [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) · [Case study](projects/tamuform-studio.md) — fictional CRM preview; live production authentication unverified.
+- [VI Fieldnotes](https://vi-fieldnotes.pages.dev/) · [Source](https://github.com/trustNOpeps/vi-fieldnotes) — independent editorial publication.
+- [Pixel Pad](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/) · [Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/) — creative tools and scripted office simulation.
+- [AFTER WANTING](https://trustnopeps.github.io/trustNOpeps/showroom/) — creative concept archive.
+- [Berpikir di Era AI](https://trustnopeps.github.io/trustNOpeps/book/) — book preview.
+- [Property](projects/property-company-website.md) and [hospitality](projects/hospitality-website.md) design studies.
 
 </details>
 
-## Tech stack & tools
+## Methods & verification
 
-A selection of tools I use across my projects.
+Engineering tools are preliminary or educational, not certified for safety-critical use. Synthetic examples are identified as such. I use AI-assisted development and distinguish automated checks from independent physical, customer and production validation.
+
+[Portfolio regression checks](.github/workflows/portfolio-qa.yml) · [FABFRAME acceptance evidence](projects/fabframe.md) · [Project registry](projects/registry.json) · [Profile maintenance](docs/profile-maintenance.md)
+
+<details>
+<summary>Technology & tools used in my workflow</summary>
+
+The following inventory describes tools used across projects, not independent proficiency or certification.
 
 **Software & data**
 
@@ -108,15 +84,6 @@ A selection of tools I use across my projects.
 
 </details>
 
-<details>
-<summary>Project notes and verification</summary>
-
-I use AI as part of my development process. BOURN is a prototype and its authentication still needs testing. Tamuform is a pilot with fictional public previews. AFTER WANTING is at the concept stage. Engineering tools are educational and use labeled synthetic examples.
-
-[VI Fieldnotes case study](https://github.com/trustNOpeps/vi-fieldnotes/blob/main/docs/portfolio-case-study.md) · [Tamuform notes](projects/tamuform-studio.md) · [AFTER WANTING notes](projects/after-wanting.md)
-
-[Engineering tests](apps/mechlabs/src/test/engineering.test.ts) · [Build workflow](.github/workflows/mechlabs-ci.yml) · [Portfolio QA](docs/portfolio-design-qa.md) · [Profile maintenance](docs/profile-maintenance.md)
-
 </details>
 
-Open to remote work, creative collaborations and new ideas. [Connect on LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/).
+Open to engineering, applied AI and automation opportunities, remote work and product collaborations. [Connect on LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/).

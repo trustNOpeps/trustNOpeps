@@ -13,7 +13,7 @@ I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based i
 | [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Parametric frame CAD, cut optimization, quotation and manufacturing ZIP; preliminary checks only | [Source](apps/fabframe/) · [Case study & acceptance evidence](projects/fabframe.md) |
 | [PumpOps](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) | Pump energy and retrofit economics at a fixed duty point | [Source](apps/pumpops/) · [Method](projects/pumpops.md) |
 | [MECH.OS — Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/) | Preliminary shaft strength and deflection, 3D mesh and exports | [Source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Method](projects/mech-os-shaft.md) |
-| [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Sensor CSV analysis, RMS and statistical anomaly screening; not trained AI or fault diagnosis | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |
+| [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Sensor CSV, total/AC RMS, FFT spectrum, channel comparison, trends and robust anomaly screening; not fault diagnosis | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |
 
 ## Applied AI & digital products
 

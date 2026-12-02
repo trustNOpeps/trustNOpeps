@@ -1,13 +1,13 @@
-import sys, time, urllib.request, shutil, tempfile, pathlib, json, csv, hashlib
+import sys, time, urllib.request, shutil, tempfile, pathlib, json, csv, hashlib, zipfile
 from playwright.sync_api import sync_playwright
 base=sys.argv[1].rstrip('/')+'/'
 root=pathlib.Path(__file__).resolve().parents[1]/'apps/pumpops'
 for attempt in range(15):
     try:
-        for name in ('index.html','curve-core.js','curve-app.js'):
+        for name in ('index.html','curve-core.js','curve-app.js','vendor/xlsx.full.min.js'):
             with urllib.request.urlopen(base+name+'?v=3',timeout=20) as r:
                 assert hashlib.sha256(r.read()).digest()==hashlib.sha256((root/name).read_bytes()).digest(),name
-        print('PASS runtime source bytes 3',flush=True)
+        print('PASS runtime source bytes 4',flush=True)
         break
     except Exception:
         if attempt==14: raise
@@ -31,9 +31,11 @@ with sync_playwright() as p:
         assert page.locator('#csv').is_enabled()
         with tempfile.TemporaryDirectory() as td:
             path=pathlib.Path(td)
-            for name,sel in [('report.json','#cv-json'),('results.csv','#cv-csv'),('project.json','#cv-save')]:
+            for name,sel in [('report.json','#cv-json'),('results.csv','#cv-csv'),('project.json','#cv-save'),('results.xlsx','#cv-xlsx')]:
                 with page.expect_download() as d: page.locator(sel).click()
                 d.value.save_as(path/name)
+            with zipfile.ZipFile(path/'results.xlsx') as z:
+                assert z.testzip() is None and 'xl/workbook.xml' in z.namelist()
             report=json.loads((path/'report.json').read_text())
             assert report['eligible'] and report['result']['kwh']>0
             assert abs(report['rows'][0]['A']['q']-80)<1e-6
@@ -61,6 +63,6 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width
         assert not errors,errors
         page.screenshot(path=f'pumpops-v3-{width}.png',full_page=True)
-        print('PASS viewport',width,'fixed duty, curves, VFD, service gate, CSV/JSON, restore, print',flush=True)
+        print('PASS viewport',width,'fixed duty, curves, VFD, service gate, CSV/JSON/XLSX, restore, print',flush=True)
         c.close()
     browser.close()

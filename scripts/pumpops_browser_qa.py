@@ -12,9 +12,9 @@ with sync_playwright() as p:
         page.on("pageerror",lambda error:errors.append(str(error)))
         for attempt in range(12):
             try:
-                response=page.goto(base+"apps/pumpops/?qa=rev22",wait_until="domcontentloaded",timeout=20000)
+                response=page.goto(base+"apps/pumpops/?qa=rev3",wait_until="domcontentloaded",timeout=20000)
                 assert response and response.ok
-                expect(page.locator(".tag")).to_contain_text("REV 2.2",timeout=3000)
+                expect(page.locator(".tag")).to_contain_text("REV 3",timeout=3000)
                 break
             except Exception:
                 if attempt==11: raise

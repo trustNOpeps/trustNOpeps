@@ -21,3 +21,7 @@ test('discounted NPV and cash flows',()=>{const r=C.financial(100,200,3,.1);near
 test('no payback or zero-capex ROI',()=>{a.equal(C.financial(-10,100,5,.1).payback,null);a.equal(C.financial(10,0,5,.1).roi,null);});
 test('backup validation',()=>{const d=C.demo();a.deepEqual(C.validate(JSON.parse(JSON.stringify(d))),d);a.throws(()=>C.validate({...d,density:''}));});
 test('formula injection neutralized',()=>a.match(C.csv([['=1+1',-2]]),/"'=1\+1","-2"/));
+
+test('unsupported and inherited unit keys rejected',()=>{for(const unit of ['__proto__','constructor','gpm'])a.throws(()=>C.curve('flow,head\n0,50\n100,30',unit,'m'),/Unsupported/);});
+test('provenance required',()=>a.throws(()=>C.validate({...C.demo(),sourceA:''}),/sourceA/));
+test('profile with unequal demand cannot pass service gate',()=>{const d=C.demo();d.profile=d.profile.replace(',80,100,80',',81,100,80');a.equal(C.assess(d).eligible,false);});

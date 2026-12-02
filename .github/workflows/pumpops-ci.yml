@@ -33,4 +33,6 @@ jobs:
         if: always()
         with:
           name: pumpops-v3-browser-evidence
-          path: pumpops-v3-*.png
+          path: |
+            pumpops-v3-*.png
+            pumpops-v3-report.pdf

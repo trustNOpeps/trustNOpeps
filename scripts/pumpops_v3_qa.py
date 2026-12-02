@@ -55,11 +55,22 @@ with sync_playwright() as p:
             page.wait_for_function("document.querySelector('#cv-error').textContent.includes('Imported')")
             page.locator('#cv-run').click()
             assert 'All profiles meet' in page.locator('#cv-error').inner_text()
+            duty=path/'duty.csv'
+            duty.write_text(profile)
+            page.locator('#cv-fileP').set_input_files(duty)
+            page.wait_for_function("document.querySelector('#cv-error').textContent.includes('Imported')")
+            page.locator('#cv-run').click()
+            assert 'All profiles meet' in page.locator('#cv-error').inner_text()
         page.locator('#cv-view').select_option('1')
         assert 'Reduced demand' in page.locator('#cv-chart-note').inner_text()
         page.evaluate("window.print=()=>{window.__print=document.body.classList.contains('curve-print')}")
         page.locator('#cv-print').click()
         assert page.evaluate('window.__print===true')
+        if width==1440:
+            page.evaluate("document.body.classList.add('curve-print')")
+            pdf=page.pdf(path='pumpops-v3-report.pdf',format='A4',print_background=True)
+            assert pdf.startswith(b'%PDF') and len(pdf)>1000
+            page.evaluate("document.body.classList.remove('curve-print')")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width
         assert not errors,errors
         page.screenshot(path=f'pumpops-v3-{width}.png',full_page=True)

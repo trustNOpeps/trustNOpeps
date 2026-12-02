@@ -2,7 +2,7 @@
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
 export const safeText = (value, max = 160) => String(value ?? '').replace(/[\x00-\x1F\x7F]/g, ' ').trim().slice(0, max);
 export const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `id_${Math.random().toString(36).slice(2, 12)}`);
-const c = (id, name, weight, hint) => ({ id, name, weight, hint });
+const c = (id, name, weight, hint, direction='benefit', input='rating') => ({ id, name, weight, hint, direction, input });
 const o = (id, name, note, scores) => ({ id, name, note, scores });
 
 export const TEMPLATES = [
@@ -17,13 +17,19 @@ export const TEMPLATES = [
     options:[o('light','Lightweight laptop','Portable and built for everyday productivity.',{value:8,speed:6,port:10,battery:9}),o('power','Performance laptop','More capability with extra bulk.',{value:7,speed:10,port:4,battery:5}),o('used','Refurbished model','A lower-cost alternative worth checking carefully.',{value:9,speed:7,port:7,battery:6})] },
   { id:'living', symbol:'⌂', label:'Find a place to live', sub:'Affordability, commute, lifestyle', title:'Which neighborhood should I choose?', description:'A place is more than a price. Compare the life each location might enable.',
     criteria:[c('afford','Affordability',30,'Higher = lower total housing cost'),c('commute','Ease of commute',25,'Higher = shorter or easier'),c('lifestyle','Lifestyle fit',30,'Higher = better personal fit'),c('space','Space & comfort',15,'Higher = more practical comfort')],
-    options:[o('central','City center','Shorter commutes, smaller spaces.',{afford:4,commute:9,lifestyle:8,space:5}),o('suburb','Outer neighborhood','More space and a quieter routine.',{afford:8,commute:5,lifestyle:7,space:9}),o('shared','Shared home','Affordable and social, with compromises.',{afford:10,commute:7,lifestyle:6,space:4})] }
+    options:[o('central','City center','Shorter commutes, smaller spaces.',{afford:4,commute:9,lifestyle:8,space:5}),o('suburb','Outer neighborhood','More space and a quieter routine.',{afford:8,commute:5,lifestyle:7,space:9}),o('shared','Shared home','Affordable and social, with compromises.',{afford:10,commute:7,lifestyle:6,space:4})] },
+  { id:'engineering', symbol:'⚙', label:'Engineering concept', sub:'Performance, safety, cost, delivery', title:'Which engineering concept should move forward?', description:'An illustrative engineering screen. Validate requirements, hazards and measurements outside this workspace.',
+    criteria:[c('performance','Technical performance',30,'Higher = better verified performance'),c('safety','Safety margin',30,'Higher = safer within the stated assumptions'),c('cost','Lifecycle cost',20,'Higher = lower lifecycle cost','cost'),c('delivery','Buildability',20,'Higher = easier to deliver')],
+    options:[o('robust','Robust baseline','Conservative construction and known components.',{performance:7,safety:9,cost:5,delivery:8}),o('advanced','Advanced concept','Higher capability with more integration work.',{performance:9,safety:6,cost:4,delivery:4}),o('modular','Modular concept','Incremental path with replaceable modules.',{performance:8,safety:8,cost:7,delivery:7})] },
+  { id:'business', symbol:'▤', label:'Business initiative', sub:'Customer value, effort, risk, learning', title:'Which business initiative deserves the next cycle?', description:'Illustrative strategic comparison. Scores are not forecasts of demand, revenue or success.',
+    criteria:[c('customer','Customer value',35,'Higher = clearer customer benefit'),c('learning','Learning value',20,'Higher = faster useful learning'),c('effort','Delivery effort',20,'Higher = lower required effort'),c('risk','Execution risk',25,'Higher = lower execution risk')],
+    options:[o('improve','Improve the core flow','Reduce friction in the most-used journey.',{customer:8,learning:7,effort:7,risk:8}),o('new','Launch a new offer','Explore a new segment and proposition.',{customer:9,learning:9,effort:3,risk:4}),o('ops','Strengthen operations','Improve reliability behind the scenes.',{customer:6,learning:6,effort:6,risk:9})] }
 ];
 
 export function makeDecision(template = TEMPLATES[0]) {
   return { version: 1, id: uid(), isExample:true, sampleTemplateId:template.id??null, title: template.title, description: template.description,
     criteria: template.criteria.map(x=>({...x})), options:template.options.map(x=>({...x, scores:{...x.scores}})),
-    scenarioWeights:{}, snapshots:[], notes:{reflection:'',unknowns:'',condition:''}, updatedAt:new Date().toISOString() };
+    scenarioWeights:{}, snapshots:[], ahpPairs:{}, risks:[], history:[], notes:{reflection:'',unknowns:'',condition:''}, updatedAt:new Date().toISOString() };
 }
 export function makeBlankDecision(title, description='') {
   const result=makeDecision({title: safeText(title, 120)||'A question worth exploring',description:safeText(description,300)||'Start with a few options and make the scores your own.',
@@ -33,16 +39,47 @@ export function makeBlankDecision(title, description='') {
 }
 
 /** Scores: 0..10 per criterion. Weights are non-negative and relative; 100 is not required. */
+/** Turn either an explicit 0–10 rating or an observed value into a comparable 0–10 value.
+ * Value normalization is min–max within the current alternatives. It is transparent but
+ * can change when alternatives change, so callers should show the method and re-check ranks. */
+export function normalizedRating(decision, option, criterion) {
+  const raw=option?.scores?.[criterion.id];
+  if(raw===null||raw===undefined||raw==='') return null;
+  const value=Number(raw);
+  if(!Number.isFinite(value)) return null;
+  if(criterion.input!=='value') return clamp(value,0,10);
+  const values=(decision.options||[]).map(o=>Number(o.scores?.[criterion.id])).filter(Number.isFinite);
+  if(!values.length) return null;
+  const min=Math.min(...values),max=Math.max(...values);
+  if(max===min) return 10; // equal observed values contribute equally, not a false difference
+  const position=(value-min)/(max-min);
+  return clamp((criterion.direction==='cost'?1-position:position)*10,0,10);
+}
+
+export function missingInputs(decision) {
+  return (decision.options||[]).flatMap(option=>(decision.criteria||[])
+    .filter(criterion=>normalizedRating(decision,option,criterion)===null)
+    .map(criterion=>({optionId:option.id,criterionId:criterion.id})));
+}
+
 export function calculate(decision, overrides = {}) {
   const cs = decision.criteria || [];
   const raw = cs.map(x=>clamp(Object.hasOwn(overrides, x.id)?overrides[x.id]:x.weight,0,100));
   const sum = raw.reduce((a,b)=>a+b,0);
   const weights = sum>0 ? raw : cs.map(()=>1);
   const denominator = weights.reduce((a,b)=>a+b,0) || 1;
-  return (decision.options||[]).map((opt,index)=>({
+  return (decision.options||[]).map((opt,index)=>{
+    const missing=[];
+    const numerator=cs.reduce((total,criterion,i)=>{
+      const rating=normalizedRating(decision,opt,criterion);
+      if(rating===null){missing.push(criterion.id);return total;}
+      return total+rating*weights[i];
+    },0);
+    const activeDenominator=cs.reduce((total,criterion,i)=>normalizedRating(decision,opt,criterion)===null?total:total+weights[i],0);
+    return ({
     id:opt.id, name:opt.name, note:opt.note, index,
-    score:cs.reduce((total,criterion,i)=>total+clamp(opt.scores[criterion.id],0,10)*weights[i],0)/denominator*10,
-  })).sort((a,b)=> b.score-a.score || a.index-b.index);
+    score:activeDenominator>0?numerator/activeDenominator*10:0, missing,
+  });}).sort((a,b)=> b.score-a.score || a.index-b.index);
 }
 export function weightTotal(decision, overrides={}) {
   return decision.criteria.reduce((acc,criterion)=>acc+clamp(Object.hasOwn(overrides,criterion.id)?overrides[criterion.id]:criterion.weight,0,100),0);
@@ -50,7 +87,32 @@ export function weightTotal(decision, overrides={}) {
 export function compareRankings(decision, overrides={}) {
   const baseline = calculate(decision);
   const experiment = calculate(decision, overrides);
-  return {baseline,experiment,changed:baseline[0]?.id !== experiment[0]?.id};
+  const orderingChanged=baseline.some((row,index)=>experiment[index]?.id!==row.id);
+  return {baseline,experiment,changed:baseline[0]?.id !== experiment[0]?.id,orderingChanged};
+}
+
+const RANDOM_INDEX={1:0,2:0,3:0.58,4:0.9,5:1.12,6:1.24,7:1.32,8:1.41,9:1.45,10:1.49,11:1.51,12:1.48};
+/** AHP priorities via the row geometric-mean approximation; pair values are positive
+ * reciprocal comparisons. CR is a prompt for review, never an approval. */
+export function ahpAnalysis(criteria, pairs={}) {
+  const n=criteria.length;
+  if(!n) return {weights:[],lambdaMax:0,ci:0,cr:null,consistent:false};
+  const matrix=criteria.map((row,i)=>criteria.map((column,j)=>{
+    if(i===j)return 1;
+    const key=[row.id,column.id].sort().join('|');
+    const stored=Number(pairs[key]);
+    const value=Number.isFinite(stored)&&stored>0?stored:1;
+    return row.id<column.id?value:1/value;
+  }));
+  const geometric=matrix.map(row=>Math.pow(row.reduce((a,b)=>a*b,1),1/n));
+  const total=geometric.reduce((a,b)=>a+b,0)||1;
+  const weights=geometric.map(value=>value/total);
+  const weighted=matrix.map(row=>row.reduce((sum,value,j)=>sum+value*weights[j],0));
+  const lambdaMax=weights.reduce((sum,weight,i)=>sum+(weight?weighted[i]/weight:0),0)/n;
+  const ci=n>2?(lambdaMax-n)/(n-1):0;
+  const ri=RANDOM_INDEX[n]??1.48;
+  const cr=n<3?0:ci/ri;
+  return {weights,lambdaMax,ci,cr,consistent:cr<=0.1,matrix};
 }
 /**
  * Sensitivity experiment, NOT a probabilistic forecast. Generates 121 fixed, deterministic
@@ -78,9 +140,10 @@ export function importDecision(raw){
   if(!raw||typeof raw!=='object'||!Array.isArray(raw.criteria)||!Array.isArray(raw.options))throw new Error('Invalid decision file.');
   if(raw.criteria.length<1||raw.criteria.length>12||raw.options.length<2||raw.options.length>12)throw new Error('The file must have 1–12 criteria and 2–12 options.');
   const idMap=new Map();
-  const criteria=raw.criteria.map((x,i)=>{const id=`c${i}_${uid().slice(0,8)}`; idMap.set(String(x.id),id);return {id,name:safeText(x.name,70)||`Criterion ${i+1}`,weight:clamp(x.weight,0,100),hint:safeText(x.hint,100)}});
-  const options=raw.options.map((x,i)=>({id:`o${i}_${uid().slice(0,8)}`,name:safeText(x.name,75)||`Option ${i+1}`,note:safeText(x.note,300),scores:Object.fromEntries([...idMap.entries()].map(([old,newId])=>[newId,clamp(x.scores?.[old],0,10)]))}));
+  const criteria=raw.criteria.map((x,i)=>{const id=`c${i}_${uid().slice(0,8)}`; idMap.set(String(x.id),id);return {id,name:safeText(x.name,70)||`Criterion ${i+1}`,weight:clamp(x.weight,0,100),hint:safeText(x.hint,100),direction:x.direction==='cost'?'cost':'benefit',input:x.input==='value'?'value':'rating'}});
+  const options=raw.options.map((x,i)=>({id:`o${i}_${uid().slice(0,8)}`,name:safeText(x.name,75)||`Option ${i+1}`,note:safeText(x.note,300),pros:safeText(x.pros,600),cons:safeText(x.cons,600),scores:Object.fromEntries([...idMap.entries()].map(([old,newId])=>{const criterion=criteria.find(c=>c.id===newId);const value=Number(x.scores?.[old]);return [newId,criterion?.input==='value'?(Number.isFinite(value)?value:null):clamp(value,0,10)]}))}));
   const scenarioWeights=Object.fromEntries([...idMap.entries()].filter(([old])=>raw.scenarioWeights&&Object.hasOwn(raw.scenarioWeights,old)).map(([old,id])=>[id,clamp(raw.scenarioWeights[old],0,100)]));
   const snapshots=(Array.isArray(raw.snapshots)?raw.snapshots:[]).slice(0,15).map((s,i)=>({id:`snap${i}_${uid().slice(0,7)}`,name:safeText(s.name,60)||`Scenario ${i+1}`,savedAt:safeText(s.savedAt,40),weights:Object.fromEntries([...idMap.entries()].map(([old,id])=>[id,clamp(s.weights?.[old]??raw.criteria.find(x=>String(x.id)===old)?.weight??0,0,100)]))}));
-  return {version:1,id:uid(),isExample:Boolean(raw.isExample),sampleTemplateId: typeof raw.sampleTemplateId==='string'&&TEMPLATES.some(t=>t.id===raw.sampleTemplateId)?raw.sampleTemplateId:null,title:safeText(raw.title,120)||'Imported decision',description:safeText(raw.description,300),criteria,options,scenarioWeights,snapshots,notes:{reflection:safeText(raw.notes?.reflection,7000),unknowns:safeText(raw.notes?.unknowns,7000),condition:safeText(raw.notes?.condition,7000)},updatedAt:new Date().toISOString()};
+  const risks=(Array.isArray(raw.risks)?raw.risks:[]).slice(0,30).map((risk,i)=>({id:`risk${i}_${uid().slice(0,7)}`,name:safeText(risk.name,100)||`Risk ${i+1}`,likelihood:clamp(risk.likelihood,1,5),impact:clamp(risk.impact,1,5),mitigation:safeText(risk.mitigation,500)}));
+  return {version:2,id:uid(),isExample:Boolean(raw.isExample),sampleTemplateId: typeof raw.sampleTemplateId==='string'&&TEMPLATES.some(t=>t.id===raw.sampleTemplateId)?raw.sampleTemplateId:null,title:safeText(raw.title,120)||'Imported decision',description:safeText(raw.description,300),criteria,options,scenarioWeights,snapshots,ahpPairs:{},risks,history:[],notes:{reflection:safeText(raw.notes?.reflection,7000),unknowns:safeText(raw.notes?.unknowns,7000),condition:safeText(raw.notes?.condition,7000)},updatedAt:new Date().toISOString()};
 }

@@ -1,0 +1,5 @@
+SheetJS Community Edition 0.20.3 — https://sheetjs.com/
+Copyright (C) 2012-present SheetJS LLC
+Apache License, Version 2.0. See LICENSE.
+Unmodified browser bundle copied byte-identically from trustNOpeps/Tensile-Desk vendor/xlsx.full.min.js; blob 21471af69ef0e4cda1613c2702c54101b92f48d2.
+Distribution reference: https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js

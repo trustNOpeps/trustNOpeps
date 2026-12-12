@@ -27,6 +27,20 @@ let quotes=raw.quotes.map(q=>{if(!suppliers.some(s=>s.id===q.supplier)||!Array.i
 if(!Array.isArray(raw.weights)||raw.weights.length!==3)throw Error('Bobot tidak valid.');const weights=raw.weights.map(w=>integer(w,0,100));if(!weights.some(Boolean))throw Error('Bobot tidak boleh semuanya nol.');const selected=str(raw.selected??'',64);if(selected&&!quotes.some(q=>q.supplier===selected&&q.responsive&&totals(items,q)))throw Error('Pilihan harus penawaran lengkap dan responsif.');if(raw.stage==='selected'&&!selected)throw Error('Pilih pemasok terlebih dahulu.');
 return {schemaVersion:2,project:str(raw.project,120,true),company:str(raw.company??'',120),reference:str(raw.reference??'',80),currency:raw.currency,stage:raw.stage,items,suppliers,quotes,weights,selected,notes:str(raw.notes??'',2000)};}
 function compare(p){const rows=p.quotes.map(q=>({q,s:p.suppliers.find(s=>s.id===q.supplier),cost:totals(p.items,q)}));const eligible=rows.filter(r=>r.cost&&r.q.responsive);const minCost=Math.min(...eligible.map(r=>r.cost.total)),minLead=Math.min(...eligible.map(r=>r.q.lead)),w=p.weights,sum=w.reduce((a,b)=>a+b,0);for(const r of rows){if(!eligible.includes(r)){r.score=null;continue;}const cost=r.cost.total===0?100:100*minCost/r.cost.total,lead=r.q.lead===0?100:100*minLead/r.q.lead;r.score=(cost*w[0]+lead*w[1]+r.q.quality*w[2])/sum;}return rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||a.s.name.localeCompare(b.s.name));}
-function report(p){return ['REQUEST DESK / RFQ DRAFT',p.project,p.company,p.reference,'Status: '+p.stage,'Mata uang: '+p.currency,'','Mohon penawaran harga, spesifikasi, masa berlaku dan waktu pengiriman untuk:',...p.items.map((i,n)=>(n+1)+'. '+i.name+' — '+i.quantity+' '+i.unit+'\n   '+i.specification),'',p.notes,'Tidak merupakan pesanan atau kontrak.'].filter((x,i)=>x||i>5).join('\n');}
+function report(p, lang = 'id') {
+  const en = lang === 'en';
+  const labels = en ? ['Draft','Requested','Received','Evaluated','Selected'] :
+    ['Draf','Permintaan terkirim','Penawaran diterima','Selesai dinilai','Pemasok terpilih'];
+  return [
+    en ? 'REQUEST DESK / RFQ DRAFT' : 'REQUEST DESK / DRAF PERMINTAAN HARGA',
+    p.project, p.company, p.reference, 'Status: ' + (labels[stages.indexOf(p.stage)] || p.stage),
+    (en ? 'Currency: ' : 'Mata uang: ') + p.currency, '',
+    en ? 'Please quote the following items, including specifications, quote validity and delivery times.' :
+      'Mohon sertakan harga, spesifikasi, masa berlaku penawaran, dan waktu pengiriman untuk barang berikut.',
+    ...p.items.map((i,n) => (n+1)+'. '+i.name+' ('+i.quantity+' '+i.unit+')\n   '+i.specification),
+    '', p.notes, en ? 'This request is neither a purchase order nor a contract.' :
+      'Permintaan ini belum mengikat sebagai pesanan atau kontrak.'
+  ].filter((x,i) => x || i>5).join('\n');
+}
 const api={currencies,stages,validateItem,toCSV,parseCSV,parseRows,csv,summary,fresh,validate,money,decimal,totals,compare,report};if(typeof module==='object')module.exports=api;else root.RequestDesk=api;
 })(globalThis);

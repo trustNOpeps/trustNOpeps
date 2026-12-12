@@ -118,7 +118,7 @@
   });
   enqueueRead();
 
-  if (!viewportCanvas || !window.WebGLRenderingContext) return;
+  if (reducedMotion || !viewportCanvas || !window.WebGLRenderingContext) return;
 
   let desktopStarted = false;
   function startDesktop() {

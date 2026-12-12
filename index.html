@@ -6,9 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0b1116" name="theme-color"/>
 <meta content="dark" name="color-scheme"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<meta content="haammkaki: mechanical engineering, interactive projects, product experiments and creative practice. Explore an original 3D scroll portfolio." name="description"/>
+<meta content="Mechanical engineering portfolio by haammkaki in Bali. Explore parametric CAD, pump energy analysis, shaft design and vibration analysis with source code and test notes." name="description"/>
 <meta content="website" property="og:type"/>
 <meta content="haammkaki — Interactive Engineering Studio" property="og:title"/>
 <meta content="haammkaki" property="og:site_name"/>
@@ -21,9 +19,10 @@
 <meta content="https://trustnopeps.github.io/trustNOpeps/assets/portfolio-social.png" name="twitter:image"/>
 <link href="https://trustnopeps.github.io/trustNOpeps/" rel="canonical"/>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1116'/%3E%3Ctext x='11' y='46' font-size='44' font-family='Arial,sans-serif' font-weight='700' fill='%23c4f06b'%3Eh%3C/text%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
-<title>haammkaki — Engineering × Digital × Creative</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="./immersive-world.css?v=portfolio-20261125" rel="stylesheet"/>
+<link rel="preload" href="./assets/type/LibreBaskerville.woff" as="font" type="font/woff" crossorigin/>
+<link rel="preload" href="./assets/type/Inter.woff" as="font" type="font/woff" crossorigin/>
+<title>haammkaki | Mechanical engineering & software</title>
+<link href="./immersive-world.css?v=ink-1213" rel="stylesheet"/>
 <script>
     (function () {
       const url = new URL(location.href);
@@ -33,15 +32,15 @@
       }
     }());
   </script>
-<link href="./project-showcase.css?v=portfolio-20261125" rel="stylesheet"/></head>
+<link href="./project-showcase.css?v=ink-1213" rel="stylesheet"/>
+<link rel="stylesheet" href="./studies.css?v=ink-1213"/>
+</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div aria-hidden="true" class="world-stage">
 <div class="world-fallback"><div class="fallback-object"></div></div>
 <canvas aria-hidden="true" id="world-canvas"></canvas>
-<div class="world-veil"></div>
 </div>
-<div aria-hidden="true" class="world-overlay"></div>
 <header class="site-header">
 <div class="nav-shell">
 <a aria-label="haammkaki, back to beginning" class="brand" href="#top">haammkaki<b>_</b></a>
@@ -77,21 +76,24 @@
 <a href="#about">05 / ABOUT</a>
 <a href="#contact">06 / CONTACT</a>
 </aside>
-<div aria-hidden="true" class="scene-caption" id="scene-label">STUDIO / OVERVIEW</div>
-<div aria-hidden="true" class="scene-counter" id="scene-count">01 / 07</div>
 <main id="main" tabindex="-1">
 <section aria-labelledby="hero-heading" class="chapter hero" data-scene="overview" id="top">
 <div class="chapter-container">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/overview.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/overview.webp"/>
 <img alt="" decoding="async" fetchpriority="high" height="660" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
 <p class="eyebrow">Mechanical engineering graduate · Bali, Indonesia</p>
 <h1 class="hero-title" id="hero-heading">haammkaki<span>.</span></h1>
-<p class="lead">I build computational engineering tools, applied AI workflows and thoughtful digital products. My work connects mechanical engineering, software and creative exploration.</p>
-<p class="hero-focus">ENGINEERING SYSTEMS <span>×</span> APPLIED AI <span>×</span> DIGITAL PRODUCTS</p>
-<div class="hero-sub"><a href="#engineering">Explore my work ↓</a></div>
+<p class="lead">I build software for mechanical engineers. My tools turn frame dimensions into cut lists, compare pump energy use and help interpret vibration data.</p>
+<nav aria-label="Selected engineering studies" class="study-index">
+<a href="#project-fabframe" class="index-link"><small>01</small><strong>FABFRAME</strong><span>Frame fabrication</span><b aria-hidden="true">↘</b></a>
+<a href="#project-pumpops" class="index-link"><small>02</small><strong>PumpOps</strong><span>Energy use</span><b aria-hidden="true">↘</b></a>
+<a href="#project-mech-os-shaft" class="index-link"><small>03</small><strong>MECH.OS</strong><span>Shaft design</span><b aria-hidden="true">↘</b></a>
+<a href="#project-machinescope" class="index-link"><small>04</small><strong>MachineScope</strong><span>Vibration</span><b aria-hidden="true">↘</b></a>
+</nav>
+<div class="hero-sub"><a href="#playground">AI &amp; digital products ↓</a><a href="#contact">Contact ↗</a></div>
 </div>
 </div>
 </section>
@@ -99,26 +101,30 @@
 <div class="chapter-container">
 <div class="content">
 <span class="chapter-num">01 / ENGINEERING WORKBENCH</span>
-<h2 class="chapter-title" id="engineering-heading">Test ideas.<br/><em>Show the method.</em></h2>
-<p class="chapter-desc">Selected engineering work starts with CAD automation, industrial energy analysis, shaft design and machine condition screening, followed by learning tools. Each project documents its method and limitations.</p>
+<h2 class="chapter-title" id="engineering-heading">Engineering<br/><em>case studies.</em></h2>
+<p class="chapter-desc">Open a workbench to try the example, or expand the method to see which assumptions drive the result. All calculations are preliminary.</p>
 <div aria-label="Engineering projects" class="project-list">
-<article class="project-entry showcase-row" id="project-fabframe"><a class="showcase-visual tone-mint" href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/"><div aria-label="FABFRAME workflow: frame dimensions, parametric hollow sections and fabrication outputs" role="img" class="system-study"><span class="system-title">CONFIGURE / GENERATE / FABRICATE</span><div class="system-part"><b>01</b><strong>Frame dimensions</strong><span>Width · depth · height</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>Parametric geometry</strong><span>Hollow sections</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Fabrication outputs</strong><span>FreeCAD · STEP · cut list</span></div></div><span class="visual-label">CAD Automation</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">01</span>
+<article class="project-entry showcase-row" id="project-fabframe"><a class="showcase-visual tone-mint" href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/"><img class="capture" loading="lazy" decoding="async" width="1152" height="760" src="./assets/showcase/fabframe.webp" alt="FABFRAME workshop stand with dimensions and an isometric frame"/><span class="visual-label">CAD Automation</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">01</span>
 <div class="item-top"><span>ENGINEERING / CAD AUTOMATION</span></div>
 <h3>FABFRAME</h3>
 <p>Parametric CAD frame studio with cut schedules, stock optimization, STEP/DXF exports, quotation and manufacturing ZIP. Preliminary isolated-rail and weld checks only; global structural capacity is not assessed.</p>
+<details class="method"><summary>Method &amp; limits</summary><h4>Can one set of dimensions drive both geometry and purchasing?</h4><p>I kept the part list at the centre of the workflow. It feeds the hollow sections, stock allocation and quotation. A STEP file carries solid geometry but loses the editable feature history.</p><p>Export the sample and compare member lengths with the cut list. A successful download says nothing about the load capacity of the assembled frame.</p></details>
 <div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/">LIVE APP ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/fabframe.md">METHOD + CASE STUDY ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">SOURCE ↗</a></div>
 </div></article>
-<article class="project-entry showcase-row" id="project-pumpops"><a class="showcase-visual tone-mint" href="./apps/pumpops/"><div aria-label="PumpOps workflow: pump duty, electrical energy, and retrofit economics" role="img" class="system-study"><span class="system-title">CURVE / DUTY / DECIDE</span><div class="system-part"><b>01</b><strong>Pump &amp; system curves</strong><span>Static head · resistance · speed</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>Operating intersection</strong><span>Equal-service gate · VFD</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Retrofit economics</strong><span>Annual profiles · NPV · XLSX</span></div></div><span class="visual-label">Industrial Energy Automation</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">02</span><div class="item-top"><span>ENGINEERING / ENERGY AUTOMATION</span></div><h3>PumpOps</h3><p>Fixed-duty and variable-speed pump assessment with imported curves, system resistance, operating intersections, annual duty profiles and equal-service retrofit economics. XLSX, CSV, JSON and PDF reports; preliminary screening only.</p><div class="entry-actions"><a href="./apps/pumpops/">LIVE APP ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/pumpops.md">METHOD + CASE STUDY ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/pumpops">SOURCE ↗</a></div></div></article>
+<article class="project-entry showcase-row" id="project-pumpops"><a class="showcase-visual tone-mint" href="./apps/pumpops/"><div aria-label="PumpOps workflow: pump duty, electrical energy, and retrofit economics" role="img" class="system-study"><span class="system-title">CURVE / DUTY / DECIDE</span><div class="system-part"><b>01</b><strong>Pump &amp; system curves</strong><span>Static head · resistance · speed</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>Operating intersection</strong><span>Equal-service gate · VFD</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Retrofit economics</strong><span>Annual profiles · NPV · XLSX</span></div></div><span class="visual-label">Industrial Energy Automation</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">02</span><div class="item-top"><span>ENGINEERING / ENERGY AUTOMATION</span></div><h3>PumpOps</h3><p>Fixed-duty and variable-speed pump assessment with imported curves, system resistance, operating intersections, annual duty profiles and equal-service retrofit economics. XLSX, CSV, JSON and PDF reports; preliminary screening only.</p><details class="method"><summary>Method &amp; limits</summary><h4>Would the retrofit deliver the same service?</h4><p>A lower electricity bill can simply mean pumping less water. I separated a fixed flow and head comparison from the curve model, which finds an operating point for each duty period.</p><p>Check flow, head and annual hours before comparing costs. Use measured input power and manufacturer curves to test a site-specific estimate.</p></details>
+<div class="entry-actions"><a href="./apps/pumpops/">LIVE APP ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/pumpops.md">METHOD + CASE STUDY ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/pumpops">SOURCE ↗</a></div></div></article>
 <article class="project-entry showcase-row" id="project-mech-os-shaft"><a class="showcase-visual tone-mint" href="https://mech-os-shaft-studio-preview.vercel.app/"><div aria-label="MECH.OS — Shaft Studio: multi-plane loads, shaft mechanics, fatigue screening" role="img" class="system-study"><span class="system-title">LOAD / SOLVE / REVIEW</span><div class="system-part"><b>01</b><strong>Multi-plane loads</strong><span>Geometry · material · point forces</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>Shaft mechanics</strong><span>Reactions · stress · deflection</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Design screening</strong><span>Fatigue · sensitivity · reports</span></div></div><span class="visual-label">Mechanical design</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">03</span>
 <div class="item-top"><span>ENGINEERING / SHAFT DESIGN</span></div>
 <h3>MECH.OS — Shaft Studio</h3>
 <p>Preliminary solid-shaft analysis with multi-point loading in two planes, support reactions, shear and moment diagrams, displacement, combined stress and independent Goodman/Soderberg fatigue screening. Nominal STL and local reports; not design approval.</p>
+<details class="method"><summary>Method &amp; limits</summary><h4>Where does a shaft see the largest bending load?</h4><p>I split transverse loads into two planes, computed the support reactions and combined bending moments along the span. Separating fatigue from static checks makes the material assumptions visible.</p><p>Start with a central point load and check that the reactions are equal. The model assumes a uniform, simply supported shaft and small elastic displacements.</p></details>
 <div class="entry-actions"><a href="https://mech-os-shaft-studio-preview.vercel.app/">LIVE APP ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mech-os-shaft.md">METHOD + CASE STUDY ↗</a><a href="https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os">SOURCE ↗</a></div>
 </div></article>
-<article class="project-entry showcase-row" id="project-machinescope"><a class="showcase-visual tone-mint" href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/"><div aria-label="MachineScope workflow: sensor CSV, frequency analysis and condition review" role="img" class="system-study"><span class="system-title">SIGNAL / SPECTRUM / REVIEW</span><div class="system-part"><b>01</b><strong>Sensor CSV</strong><span>Vibration · temperature · RPM</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>FFT + RMS</strong><span>Sampling validation · amplitude spectrum</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Condition review</strong><span>Trends · anomalies · PNG / CSV / JSON</span></div></div><span class="visual-label">Machine Intelligence</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">04</span>
+<article class="project-entry showcase-row" id="project-machinescope"><a class="showcase-visual tone-mint" href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/"><img class="capture" loading="lazy" decoding="async" width="1152" height="760" src="./assets/showcase/machinescope.webp" alt="MachineScope synthetic vibration demo with sample count, RMS and anomaly review"/><span class="visual-label">Machine Intelligence</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">04</span>
 <div class="item-top"><span>ENGINEERING / MACHINE INTELLIGENCE</span></div>
 <h3>MachineScope</h3>
 <p>Local-first machine condition analysis: sensor CSV mapping, total and AC RMS, FFT amplitude spectrum, channel comparison, window trends and robust anomaly screening. Synthetic demo; not fault diagnosis or certified severity assessment.</p>
+<details class="method"><summary>Method &amp; limits</summary><h4>Is the peak real or a sampling artefact?</h4><p>I separate the DC offset from the changing signal and check the sample interval before computing the spectrum. The synthetic demo includes 32 Hz and 64 Hz tones and three injected spikes.</p><p>Inspect the spectrum CSV and compare the dominant frequencies with those inputs. A flagged sample needs context from the machine and its operating conditions.</p></details>
 <div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/">LIVE APP ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/machinescope.md">METHOD + CASE STUDY ↗</a><a href="https://github.com/trustNOpeps/machinescope">SOURCE ↗</a></div>
 </div></article>
 <article class="project-entry showcase-row" id="project-mechlabs"><a class="showcase-visual tone-mint" href="https://mechlabs-engineering.lovable.app/"><div class="device device-laptop"><img alt="Engineering stress and strain workbench in MechLabs" decoding="async" height="750" loading="lazy" src="./assets/showcase/mechlabs.webp" width="1200"/></div><span class="visual-label">Learning workbench</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">05</span>
@@ -147,7 +153,7 @@
 <div class="chapter-container to-right">
 <div class="content">
 <span class="chapter-num">02 / DIGITAL PLAYGROUND</span>
-<h2 class="chapter-title" id="digital-heading">Make it work.<br/><em>Make it playful.</em></h2>
+<h2 class="chapter-title" id="digital-heading">Digital products<br/><em>and applied AI.</em></h2>
 <p class="chapter-desc">Applied AI, business workflows and digital products turn practical questions into interactive tools. Each project states what is implemented and what remains a prototype.</p>
 <div aria-label="Digital experiments" class="project-list">
 <article class="project-entry showcase-row" id="project-apply-os"><a class="showcase-visual tone-blue" href="https://apply-os-career.vercel.app/"><div aria-label="APPLY.OS: Application pipeline, AI Matching Lab, Human review" role="img" class="system-study"><span class="system-title">COLLECT / MATCH / REVIEW</span><div class="system-part"><b>01</b><strong>Application pipeline</strong><span>Local records · manual checks</span></div><i>↓</i><div class="system-part board"><b>02</b><strong>AI Matching Lab</strong><span>Optional multilingual SBERT</span></div><i>↓</i><div class="system-part"><b>03</b><strong>Human review</strong><span>Drafts · exports · decisions</span></div></div><span class="visual-label">Applied AI & automation</span></a><div class="showcase-copy"><span aria-hidden="true" class="showcase-number">08</span>
@@ -231,7 +237,7 @@
 <section aria-labelledby="concepts-heading" class="chapter" data-scene="concepts" id="concepts">
 <div class="chapter-container to-right">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/concepts.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/concepts.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
@@ -249,13 +255,13 @@
 <section aria-labelledby="about-heading" class="chapter" data-scene="about" id="about">
 <div class="chapter-container">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/about.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/about.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
 <span class="chapter-num">05 / ABOUT</span>
 <h2 class="chapter-title" id="about-heading">Engineering mind.<br/><em>Creative practice.</em></h2>
-<p class="chapter-desc">I'm a mechanical engineering graduate of Universitas Udayana, based in Bali. My interests cross research, product thinking, UI/UX and software. Building and testing small projects is how I learn.</p>
+<p class="chapter-desc">I studied mechanical engineering at Universitas Udayana and build independent software in Bali. I start with a calculation I can check by hand, then build the interface around its inputs, units and limits. I use AI to help write and review code.</p>
 <dl class="about-facts">
 <div><dt>Foundation</dt><dd>Mechanical engineering and materials research</dd></div>
 <div><dt>Digital</dt><dd>HTML, CSS, JavaScript, React and GitHub</dd></div>
@@ -269,13 +275,13 @@
 <section aria-labelledby="contact-heading" class="chapter" data-scene="contact" id="contact">
 <div class="chapter-container to-right">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/contact.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/contact.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
 <span class="chapter-num">06 / THE NEXT EXPERIMENT</span>
 <h2 class="contact-title" id="contact-heading">Have an idea?<br/><em>Let's talk.</em></h2>
-<p class="chapter-desc">I'm interested in learning with others, making useful digital tools and exploring the space between engineering and creative work.</p>
+<p class="chapter-desc">I’m open to remote engineering and software projects. If you have a calculation or reporting task you repeat every week, I’d like to hear how you do it today.</p>
 <div class="contact-actions">
 <a href="https://www.linkedin.com/in/muhamad-hamka/en/">CONNECT ON LINKEDIN ↗</a>
 <a aria-label="Open a public issue ↗ on GitHub" href="https://github.com/trustNOpeps/trustNOpeps/issues/new">OPEN A PUBLIC ISSUE ↗</a>
@@ -291,6 +297,6 @@
 <span>© 2026 haammkaki. Independent, AI-assisted projects with documented limitations.</span>
 <span><a href="#top">BACK TO THE BEGINNING ↑</a></span>
 </footer>
-<script src="./immersive-world.js?v=portfolio-20261125" type="module"></script>
+<script src="./immersive-world.js?v=ink-1213" type="module"></script>
 </body>
 </html>

@@ -1,3 +1,15 @@
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("./assets/type/LibreBaskerville.woff") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("./assets/type/Inter.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
 /* Extend the seven-scene portfolio using its original colour tokens. */
 .study-index { max-width: 32rem; display: grid; border-top: 1px solid var(--line); }
 .index-link {
@@ -23,7 +35,7 @@
 .showcase-visual .capture { width: 100%; height: auto; object-fit: contain; border-radius: 4px; }
 :where(a, summary):focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
 .showcase-row:focus-visible { outline: 1px solid var(--lime); outline-offset: 6px; }
-@media (min-width: 1001px) {
+@media (min-width: 901px) {
   body:not(.world-ready) .hero::after {
     content: ""; position: absolute; pointer-events: none; inset: auto 12% auto auto; width: 37%; border: 0;
     top: 50%; transform: translateY(-50%); aspect-ratio: 5/3;
@@ -45,3 +57,51 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* A single canvas colour continues beneath every chapter. */
+:root { background: var(--ink); --display: "Libre Baskerville", Georgia, serif; }
+.site-header, .footer, .showcase-chapter { background: var(--ink); }
+.brand { font-family:var(--display); font-weight:600; letter-spacing:-.055em; font-size:21px; }
+.hero .hero-title, .chapter-title, #contact .contact-title {
+  font-family:var(--display); font-weight:400; letter-spacing:-.053em;
+  line-height:1.17; text-wrap:balance; max-width:100%;
+}
+.hero .hero-title { font-size:clamp(42px, 7.15vw, 110px); }
+.chapter-title, #contact .contact-title { font-size:clamp(36px,4vw,68px); }
+.hero .lead, .chapter-desc, .showcase-copy p { text-wrap:pretty; }
+.hero .lead { font-size:clamp(16px,1.32vw,20px);line-height:1.6; }
+.showcase-copy h3, .creative-body.showcase-copy h3, .concept-index h3 {
+  font-family:var(--display); font-weight:400; line-height:1.23;
+  letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance;
+}
+.showcase-copy h3, .creative-body.showcase-copy h3 { font-size:clamp(23px,2.45vw,40px); }
+.showcase-number { font-weight:400; letter-spacing:-.045em; }
+.concept-index article, .about-facts div, .showcase-row>* { min-width:0; }
+.about-facts dd, .entry-actions a, .concept-index p { overflow-wrap:anywhere; }
+@media(min-width:901px) {
+  .chapter:not(.showcase-chapter) .content, #contact .content { width:min(46vw,670px);max-width:100%; }
+  .hero .lead, .study-index { max-width:min(42vw,32rem); }
+  .hero .hero-title { font-size:min(7.15vw,105px); }
+}
+@media(min-width:1150px) {
+  .chapter:not(.showcase-chapter) .chapter-container.to-right {padding-right:max(155px,10vw)}
+}
+@media(max-width:1149px) { .brand-note { display:none; } }
+@media(min-width:711px) and (max-width:900px) {
+  .chapter:not(.showcase-chapter) .chapter-container { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);align-items:center;gap:4vw; }
+  .chapter:not(.showcase-chapter) .mobile-exhibit { margin:0; }
+  .hero .hero-title { font-size:7vw; }
+  .chapter-title, #contact .contact-title { font-size:4.4vw; }
+  .hero .lead { font-size:15px; }
+  .hero .eyebrow { font-size:10px; }
+  .concept-index article { grid-template-columns:26px 1fr; gap:12px; }
+}
+@media(max-width:710px) {
+  .hero .hero-title { font-size:clamp(40px,12.8vw,70px); }
+  .chapter-title, #contact .contact-title {font-size:clamp(28px,8.4vw,45px)}
+  .showcase-copy h3, .creative-body.showcase-copy h3 {font-size:clamp(23px,6.6vw,32px)}
+  .hero .lead { font-size:15px; }
+  .hero .content { width:100%; }
+  .hero .mobile-exhibit { height:clamp(122px,21svh,204px); }
+  .hero { align-items:center; }
+}
+@media(max-height:540px) { .progress-rail {display:none;} }

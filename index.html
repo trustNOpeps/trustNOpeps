@@ -6,8 +6,6 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0b1116" name="theme-color"/>
 <meta content="dark" name="color-scheme"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <meta content="Mechanical engineering portfolio by haammkaki in Bali. Explore parametric CAD, pump energy analysis, shaft design and vibration analysis with source code and test notes." name="description"/>
 <meta content="website" property="og:type"/>
 <meta content="haammkaki — Interactive Engineering Studio" property="og:title"/>
@@ -21,9 +19,10 @@
 <meta content="https://trustnopeps.github.io/trustNOpeps/assets/portfolio-social.png" name="twitter:image"/>
 <link href="https://trustnopeps.github.io/trustNOpeps/" rel="canonical"/>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1116'/%3E%3Ctext x='11' y='46' font-size='44' font-family='Arial,sans-serif' font-weight='700' fill='%23c4f06b'%3Eh%3C/text%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link rel="preload" href="./assets/type/LibreBaskerville.woff" as="font" type="font/woff" crossorigin/>
+<link rel="preload" href="./assets/type/Inter.woff" as="font" type="font/woff" crossorigin/>
 <title>haammkaki | Mechanical engineering & software</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="./immersive-world.css?v=portfolio-20261125" rel="stylesheet"/>
+<link href="./immersive-world.css?v=ink-1213" rel="stylesheet"/>
 <script>
     (function () {
       const url = new URL(location.href);
@@ -33,17 +32,15 @@
       }
     }());
   </script>
-<link href="./project-showcase.css?v=portfolio-20261125" rel="stylesheet"/>
-<link rel="stylesheet" href="./studies.css?v=1"/>
+<link href="./project-showcase.css?v=ink-1213" rel="stylesheet"/>
+<link rel="stylesheet" href="./studies.css?v=ink-1213"/>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div aria-hidden="true" class="world-stage">
 <div class="world-fallback"><div class="fallback-object"></div></div>
 <canvas aria-hidden="true" id="world-canvas"></canvas>
-<div class="world-veil"></div>
 </div>
-<div aria-hidden="true" class="world-overlay"></div>
 <header class="site-header">
 <div class="nav-shell">
 <a aria-label="haammkaki, back to beginning" class="brand" href="#top">haammkaki<b>_</b></a>
@@ -79,13 +76,11 @@
 <a href="#about">05 / ABOUT</a>
 <a href="#contact">06 / CONTACT</a>
 </aside>
-<div aria-hidden="true" class="scene-caption" id="scene-label">STUDIO / OVERVIEW</div>
-<div aria-hidden="true" class="scene-counter" id="scene-count">01 / 07</div>
 <main id="main" tabindex="-1">
 <section aria-labelledby="hero-heading" class="chapter hero" data-scene="overview" id="top">
 <div class="chapter-container">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/overview.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/overview.webp"/>
 <img alt="" decoding="async" fetchpriority="high" height="660" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
@@ -242,7 +237,7 @@
 <section aria-labelledby="concepts-heading" class="chapter" data-scene="concepts" id="concepts">
 <div class="chapter-container to-right">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/concepts.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/concepts.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
@@ -260,7 +255,7 @@
 <section aria-labelledby="about-heading" class="chapter" data-scene="about" id="about">
 <div class="chapter-container">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/about.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/about.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
@@ -280,7 +275,7 @@
 <section aria-labelledby="contact-heading" class="chapter" data-scene="contact" id="contact">
 <div class="chapter-container to-right">
 <picture aria-hidden="true" class="mobile-exhibit">
-<source media="(max-width: 710px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/contact.webp"/>
+<source media="(max-width: 900px), (pointer: coarse) and (max-width: 1100px)" srcset="./assets/exhibits/contact.webp"/>
 <img alt="" decoding="async" height="660" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="1100"/>
 </picture>
 <div class="content">
@@ -302,6 +297,6 @@
 <span>© 2026 haammkaki. Independent, AI-assisted projects with documented limitations.</span>
 <span><a href="#top">BACK TO THE BEGINNING ↑</a></span>
 </footer>
-<script src="./immersive-world.js?v=studies1" type="module"></script>
+<script src="./immersive-world.js?v=ink-1213" type="module"></script>
 </body>
 </html>

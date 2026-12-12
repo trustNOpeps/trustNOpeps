@@ -5,14 +5,11 @@
   const chapters = [...document.querySelectorAll('[data-scene]')];
   const viewportCanvas = document.getElementById('world-canvas');
   const progress = document.getElementById('reading-progress');
-  const sceneLabel = document.getElementById('scene-label');
-  const sceneCount = document.getElementById('scene-count');
   const desktopLinks = [...document.querySelectorAll('.progress-rail a, .nav-links a, .mobile-navigation nav a')];
   const mobileMenu = document.querySelector('.mobile-navigation');
   const siteHeader = document.querySelector('.site-header');
-  const sceneNames = ['STUDIO / OVERVIEW','ENGINEERING / 001','DIGITAL PLAYGROUND / 002','CREATIVE PRACTICE / 003','CONCEPT STUDIES / 004','ABOUT / 005','CONTACT / 006'];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobileExhibits = window.matchMedia('(max-width: 710px), (pointer: coarse) and (max-width: 1100px)');
+  const mobileExhibits = window.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)');
   let activeIndex = -1;
   let goalPosition = 0;
   let wakeDesktop = null;
@@ -35,6 +32,16 @@
       goalPosition = i - 1 + smooth(clamp((distance + transition) / (2 * transition), 0, 1));
     }
     const nearest=clamp(Math.round(goalPosition),0,chapters.length-1);
+    // Fade the exhibit before the gallery pauses rendering. Keep its camera steady.
+    const remaining = (chapters[1].offsetTop - window.scrollY) / window.innerHeight;
+    const heroOpacity = smooth(clamp((remaining - .52) / .42, 0, 1));
+    // The copy and exhibit swap sides between long-form chapters. Fade in
+    // place instead of moving the camera across the reading column.
+    const phase = Math.abs(goalPosition - nearest);
+    const opacity = nearest === 0 ? heroOpacity : 1 - smooth(clamp(phase * 2, 0, 1));
+    viewportCanvas.style.setProperty('--exhibit-opacity', opacity.toFixed(4));
+    const lift = nearest === 0 ? Math.min(0, remaining - 1) * window.innerHeight : 0;
+    viewportCanvas.style.transform = lift ? 'translateY(' + lift + 'px)' : '';
     if (conceptsIndex >= 0) {
       // Start fully hidden at the Creative -> Concepts scene change.
       // Progress from 48% to 12% of viewport height as the user scrolls:
@@ -45,8 +52,6 @@
     }
     if (nearest!==activeIndex) {
       activeIndex=nearest;
-      sceneLabel.textContent=sceneNames[nearest];
-      sceneCount.textContent=String(nearest+1).padStart(2,'0')+' / 07';
       const currentId=chapters[nearest].id;
       desktopLinks.forEach(a=>{
         if(a.hash==='#'+currentId)a.setAttribute('aria-current','location');
@@ -62,6 +67,7 @@
   }
   window.addEventListener('scroll',enqueueRead,{passive:true});
   window.addEventListener('resize',enqueueRead,{passive:true});
+  new ResizeObserver(enqueueRead).observe(document.querySelector('main'));
   // Anchor jumps focus the actual reading content at every viewport size.
   // Natural scrolling preserves the uninterrupted 3D scene composition.
   function navigateToAnchor(hash, behavior = 'smooth') {
@@ -129,8 +135,8 @@
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x0b1116,19,40);
     const camera = new THREE.PerspectiveCamera(40,1,.1,100);
-    const renderer=new THREE.WebGLRenderer({canvas:viewportCanvas,antialias:true,powerPreference:'low-power',alpha:false});
-    renderer.setClearColor(0x0b1116,1);
+    const renderer=new THREE.WebGLRenderer({canvas:viewportCanvas,antialias:true,powerPreference:'low-power',alpha:true});
+    renderer.setClearColor(0x0b1116,0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -361,7 +367,7 @@
       camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);
       camera.updateProjectionMatrix();
       const railBounds = rail.getBoundingClientRect();
-      const rightEdge = railBounds.width ? railBounds.left : window.innerWidth;
+      const rightEdge = railBounds.width ? railBounds.left - 12 : document.documentElement.clientWidth;
       layouts.forEach(layout => {
         const copy = layout.content.getBoundingClientRect();
         layout.left = layout.copyOnRight ? 0 : copy.right;
@@ -373,6 +379,8 @@
     window.addEventListener('resize',onResize,{passive:true});
     onResize();
     document.fonts?.ready.then(onResize);
+    const copyObserver = new ResizeObserver(onResize);
+    layouts.filter(layout => !layout.gallery).forEach(layout => copyObserver.observe(layout.content));
     window.addEventListener('pointermove',e=>{
       if(mobileExhibits.matches||reducedMotion)return;
       pointer.x=clamp(e.clientX/window.innerWidth*2-1,-1,1);
@@ -380,12 +388,9 @@
     },{passive:true});
     document.body.classList.add('world-ready');
 
-    function renderDesktopColumn(index, fraction) {
+    function renderDesktopColumn(index) {
       const current = layouts[index];
-      const candidate = layouts[Math.min(index + 1, layouts.length - 1)];
-      const next = candidate.gallery ? current : candidate;
-      const left = THREE.MathUtils.lerp(current.left, next.left, fraction);
-      const right = THREE.MathUtils.lerp(current.right, next.right, fraction);
+      const {left, right} = current;
       const width = right - left;
       if (current.gallery || width < 120) { viewportCanvas.style.visibility = 'hidden'; return; }
       const height = window.innerHeight;
@@ -416,6 +421,7 @@
     function loop(now){
       animationFrame = 0;
       if (document.hidden || mobileExhibits.matches) return;
+      if (activeIndex < 0) { enqueueRead(); return; }
       const dt=Math.min(.045,(now-lastTime)/1000||.016);
       lastTime=now;
       // Galleries now use project previews; their old 3D exhibits are retired.
@@ -437,17 +443,11 @@
         viewportCanvas.classList.remove('world-entering-concepts');
         viewportCanvas.style.removeProperty('--concept-reveal');
       }
-      const enteringFromGallery = galleryWasHidden;
-      if (enteringFromGallery) {
-        effectivePosition = activeIndex;
-        galleryWasHidden = false;
-      }
+      const enteringFromGallery = galleryWasHidden || effectivePosition !== activeIndex;
+      galleryWasHidden = false;
+      effectivePosition = activeIndex;
       viewportCanvas.style.visibility = 'visible';
-      effectivePosition+=(goalPosition-effectivePosition)*Math.min(1,dt*(reducedMotion?16:3.2));
-      if (activeIndex > 0 && layouts[activeIndex - 1].gallery && effectivePosition < activeIndex) effectivePosition = activeIndex;
-      const idx=Math.min(worlds.length-1,Math.floor(effectivePosition));
-      const frac=effectivePosition-idx;
-      const interpolatedX=effectivePosition*spacing;
+      const interpolatedX = activeIndex * spacing;
       const desiredPosition=new THREE.Vector3(interpolatedX+3.4+pointer.x*.23, 3.65+pointer.y*.15,11.6);
       const desiredTarget=new THREE.Vector3(interpolatedX,-.20,0);
       if (revealingConcepts) {
@@ -470,7 +470,7 @@
         if(axis==='y')mesh.rotation.y+=dt*speed;
         else mesh.rotation.z+=dt*speed;
       });}
-      renderDesktopColumn(idx, frac);
+      renderDesktopColumn(activeIndex);
       animationFrame = requestAnimationFrame(loop);
     }
     // First render before entering the animation loop to avoid an empty canvas flash.

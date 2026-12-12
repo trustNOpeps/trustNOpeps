@@ -35,3 +35,9 @@ No NPSH/cavitation, minimum flow, BEP/allowable operating region, motor loading,
 - [ORNL MEASUR pumping system assessments](https://industrialresources.ornl.gov/measur/suite/docs/group__pumping__system__assessments)
 
 Canonical main/apps/pumpops; deployed unchanged in gh-pages/apps/pumpops. No hosting migration.
+
+## Reproduce the example
+
+Load the synthetic example. Record the operating point for each period, then compare the sum of baseline kWh minus retrofit kWh with the reported difference. Reject missing service equivalence before interpreting payback. A real assessment needs a measured duty profile.
+
+Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/apps/pumpops/`. Run `node --test scripts/study-examples.test.cjs` with Node.js 20+ from the root. The fixtures check calculation logic only.

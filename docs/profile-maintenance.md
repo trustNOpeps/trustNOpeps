@@ -1,10 +1,10 @@
 # Profile presentation
 
-Updated 2 December 2026. Account: **trustNOpeps**. Public identity: **haammkaki**.
+Updated 12 December 2026. Account: **trustNOpeps**. Public identity: **haammkaki**.
 
 ## Structure
 
-Original animated wordmark, introduction, portfolio and LinkedIn links, four flagship engineering projects, four applied AI and digital products, expandable additional work and tools and a short contact line. The public repository snapshot is no longer embedded in the README; GitHub provides its own activity section.
+The wordmark leads into four engineering questions, short product examples, verification links and contact. The project registry preserves the broader catalogue. The public repository snapshot is no longer embedded in the README; GitHub provides its own activity section.
 
 Prioritize FABFRAME, PumpOps, MECH.OS and MachineScope; retain BOURN, APPLY.OS, ELSEWHERE and the anonymized B2B Procurement Platform as selected digital work. Keep other projects accessible in expandable additional work and the website. Keep the procurement company's name, brand assets, live domain and private source out of public-facing case studies. Prototype and pilot labels must stay accurate. Do not publish private Tamuform code, credentials or customer data. No proficiency scores, fake achievements or synthetic contributions are included.
 
@@ -19,7 +19,7 @@ Prioritize FABFRAME, PumpOps, MECH.OS and MachineScope; retain BOURN, APPLY.OS, 
 
 ## Assets
 
-The README retains 48 tools confirmed by the owner. The full inventory is available in expandable details, with the existing four categories and nested additional tools. The original 16 Skill Icons assets are retained. The 32 additional local SVG assets and their source and license notes live in [`assets/profile/tools`](../assets/profile/tools/SOURCES.md). Higgsfield and Google Flow have labeled text badges. Simulink and Codex use family marks. The inventory indicates use, not proficiency. All 48 SVG references were fetched successfully from `main` on 17 November 2026. Public browser rendering is a separate check.
+The README links to tool references instead of embedding the icon inventory. The original 16 Skill Icons assets are retained. The 32 additional local SVG assets and their source and license notes live in [`assets/profile/tools`](../assets/profile/tools/SOURCES.md). Higgsfield and Google Flow have labeled text badges. Simulink and Codex use family marks. The inventory indicates use, not proficiency. All 48 SVG references were fetched successfully from `main` on 17 November 2026. Public browser rendering is a separate check.
 
 The active banner is the original animated wordmark at `assets/haammkaki-wordmark.svg`. The alternate design at `assets/profile/banner.svg` is retained but not displayed. Technology icons are vendored from [Skill Icons](https://github.com/tandpfun/skill-icons), with their license in `assets/profile/SKILL-ICONS-LICENSE.txt`. The README does not depend on the live icon service. Technology trademarks belong to their owners. Link labels and nearby text preserve context if an image does not load.
 
@@ -37,4 +37,4 @@ trustNOpeps (portfolio), MechLabs (including MECH.OS), MachineScope, Tensile Des
 
 The compact profile was checked against all 48 previously validated image references and 11 internal link and banner paths on 17 November 2026. The December curation preserves the original wordmark, icon inventory, public project destinations and seven-scene website. Browser rendering and deployment are separate checks.
 
-Check local image paths, SVG parsing, README relative links and public rendering at desktop and mobile widths. Keep the default profile branch `main`; the website is independently published from `gh-pages`.
+Run `node --test scripts/study-examples.test.cjs` from the root. Check local image paths, SVG parsing, README relative links and public rendering at desktop and mobile widths. Keep the default profile branch `main`; the website is independently published from `gh-pages`.

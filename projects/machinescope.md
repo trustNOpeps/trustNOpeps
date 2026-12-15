@@ -25,3 +25,7 @@ Canonical source is dist/ in the standalone repo. Published runtime is copied un
 ## Limits
 
 Not trained AI, predictive maintenance, certified vibration severity rating, bearing diagnosis, remaining useful life, or safety certification. Units are labels, not conversions; do not compare different quantities numerically. Zero padding refines the spectral grid, not resolving power. Verify sensor calibration, anti-aliasing, load, acquisition settings and representative baseline. Real-machine validation and user studies are not claimed. Data lives in memory; export a backup before leaving.
+
+## Reproduce the example
+
+Run the demo at 256 samples per second. With 1,024 samples, the unpadded bin spacing is 0.25 Hz. Inspect bins 128 and 256 for the 32 and 64 Hz components. Injected spikes also spread energy across the spectrum. Preserve the original CSV when comparing window settings.

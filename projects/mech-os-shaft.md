@@ -21,3 +21,7 @@ Merged source `57029f86b0105363ad4ddc18d51385ff44f2d92a` ([PR #4](https://github
 
 ## Boundaries
 Uniform simply supported shaft, linear elasticity and small displacements, no distributed loads/overhang, axial or thermal loading, critical speed, dynamic solver, bearing life or selection, keyways or notch geometry, fatigue life, physical validation, or certification. Stress factors and material data supplied by user. Manual Vercel deployment of canonical source; previous Git linking requires account-level GitHub login connection.
+
+## Reproduce the example
+
+With a 400 mm span, place a 1,000 N load 100 mm from the left support. Taking moments about the left support gives a right reaction of 250 N. Force balance gives 750 N on the left. The internal bending moment at the load is 75 N·m. Compare the workbench output before introducing a second plane.

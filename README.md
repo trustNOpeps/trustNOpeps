@@ -2,52 +2,56 @@
 
 # Mechanical engineering · Applied AI · Automation
 
-I'm haammkaki, a mechanical engineering graduate of Universitas Udayana, based in Bali. I develop computational engineering tools and independent digital products through AI-assisted software development, with documented assumptions, methods and limitations.
+I’m Muhamad Hamka, a mechanical engineering graduate from Universitas Udayana. I live in Bali and publish my work as **haammkaki**.
+
+I build software for mechanical engineers. In FABFRAME, changing the width of a frame updates the cut list. With PumpOps, I’m interested in a question that’s easy to overlook. If a pump uses less electricity, is it still moving the same amount of water?
 
 **[Portfolio](https://trustnopeps.github.io/trustNOpeps/)** · [LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/)
 
 ## Selected engineering work
 
-| Project | Scope | Evidence |
+| Project | What you can do | Code and methods |
 | --- | --- | --- |
-| [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Parametric frame CAD, cut optimization, quotation and revisioned manufacturing ZIP; preliminary checks only | [Source](apps/fabframe/) · [Case study & acceptance evidence](projects/fabframe.md) |
-| [PumpOps](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) | Fixed-duty and pump curve/VFD analysis, annual duty profiles and equal-service retrofit economics | [Source](apps/pumpops/) · [Method](projects/pumpops.md) |
-| [MECH.OS — Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/) | Multi-plane shaft loading, reactions, strength, deflection and independent fatigue screening; nominal mesh exports | [Source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Method](projects/mech-os-shaft.md) |
-| [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Sensor CSV, total/AC RMS, FFT spectrum, channel comparison, trends and robust anomaly screening; not fault diagnosis | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |
+| [FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) | Change the frame dimensions and see how the drawing, cut list and quote change together. The checks cover individual rails and welds. The assembled frame needs a separate assessment. | [Source](apps/fabframe/) · [Case study and tests](projects/fabframe.md) |
+| [PumpOps](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) | Compare energy costs at the same flow and head. Use pump and system curves to see how a change in speed affects the operating point. | [Source](apps/pumpops/) · [Method](projects/pumpops.md) |
+| [MECH.OS Shaft Studio](https://mech-os-shaft-studio-preview.vercel.app/) | Apply loads in two planes and see how the shaft bends. Check the support reactions, stress and deflection, then review fatigue separately. | [Source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os) · [Method](projects/mech-os-shaft.md) |
+| [MachineScope](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) | Load a sensor recording, compare channels and inspect the frequency spectrum. An unusual reading is a reason to investigate. It takes more evidence to identify a fault. | [Source](https://github.com/trustNOpeps/machinescope) · [Method](projects/machinescope.md) |
 
-## Applied AI & digital products
+## Applied AI and digital products
 
-- **[APPLY.OS](https://apply-os-career.vercel.app/)** — local career workspace and optional [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). Manual eligibility and submission decisions. [Case study](projects/apply-os.md); private source.
-- **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** — interactive Bali travel planning and illustrative budgets. Portfolio prototype, not a booking service. [Source](https://github.com/trustNOpeps/bourn).
-- **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** — local-first decision workspace with transparent MCDA, AHP consistency review, sensitivity, risks and portable reports; not a predictive or certified decision system. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md).
-- **[Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)** — local-first RFQ, supplier quotations, weighted evaluation and XLSX/CSV/print reports. [Source & method](https://github.com/trustNOpeps/Request-Desk).
-- **[B2B Procurement Platform](projects/procurement-website.md)** — product catalogue, quotation-request workflow and responsive interface design. Anonymized case study; production handover not yet verified.
+* **[APPLY.OS](https://apply-os-career.vercel.app/)** keeps track of job applications in your browser. You can compare keyword results with [Sentence-BERT matching](https://apply-os-career.vercel.app/matching/). You check the requirements and decide what to send. The source is private. I’ve described the approach in the [case study](projects/apply-os.md).
+* **[BOURN](https://trustnopeps.github.io/trustNOpeps/bourn/)** is a prototype for planning a trip around Bali. You can put together an itinerary and estimate what it might cost. It doesn’t take bookings. [View source](https://github.com/trustNOpeps/bourn)
+* **[ELSEWHERE](https://trustnopeps.github.io/trustNOpeps/apps/elsewhere/)** lets you compare options and see when a change in priorities would alter your choice. The scores reflect your preferences. They don’t predict outcomes. [Source](apps/elsewhere/) · [Case study](projects/elsewhere.md)
+* **[Request Desk](https://trustnopeps.github.io/trustNOpeps/apps/request-desk/)** helps buyers prepare requests for quotations and compare offers. You can weigh a lower price against a longer wait, then export the comparison to Excel or CSV. [Source and method](https://github.com/trustNOpeps/Request-Desk)
+* **[B2B Procurement Platform](projects/procurement-website.md)** follows a buyer from the product catalogue to a request for a quote. I’ve kept the company anonymous. I haven’t verified the production handover.
 
 <details>
-<summary>Additional work — engineering learning, creative & editorial</summary>
+<summary>More engineering projects, creative work and writing</summary>
 
-- [MechLabs](https://mechlabs-engineering.lovable.app/) · [Source](https://github.com/trustNOpeps/Mechlabs) — educational workbench; source snapshot.
-- [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) · [Source](https://github.com/trustNOpeps/Tensile-Desk) — local-first tensile-data research workbench with explicit CSV/XLSX mapping, selectable modulus regression/R², comparison, and reviewable exports. Educational; not ASTM/ISO-certified.
-- [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) — virtual Arduino simulation; physical hardware not validated.
-- [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) · [Case study](projects/tamuform-studio.md) — fictional CRM preview; live production authentication unverified.
-- [VI Fieldnotes](https://vi-fieldnotes.pages.dev/) · [Source](https://github.com/trustNOpeps/vi-fieldnotes) — independent editorial publication.
-- [Pixel Pad](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/) · [Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/) — creative tools and scripted office simulation.
-- [AFTER WANTING](https://trustnopeps.github.io/trustNOpeps/showroom/) — creative concept archive.
-- [Berpikir di Era AI](https://trustnopeps.github.io/trustNOpeps/book/) — book preview.
-- [Property](projects/property-company-website.md) and [hospitality](projects/hospitality-website.md) design studies.
+* [MechLabs](https://mechlabs-engineering.lovable.app/) is a place to practise engineering calculations and unit conversions. [Source snapshot](https://github.com/trustNOpeps/Mechlabs)
+* [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) lets you choose which points on a plot of stress against strain to use when estimating Young’s modulus. You can inspect the fit and compare specimens. It’s intended for teaching and research and has no ASTM or ISO certification. [Source](https://github.com/trustNOpeps/Tensile-Desk)
+* [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) shows how an Arduino uses an ultrasonic sensor reading to move a servo in simulation. The setup hasn’t been tested on physical hardware.
+* [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) uses fictional guest enquiries to show how a hospitality team might manage its inbox. Authentication in production remains unverified. [Case study](projects/tamuform-studio.md)
+* [VI Fieldnotes](https://vi-fieldnotes.pages.dev/) is an independent publication where I share guides to GTA VI. [Source](https://github.com/trustNOpeps/vi-fieldnotes)
+* [Pixel Pad](https://trustnopeps.github.io/trustNOpeps/apps/pixel-desk/) is a pixel art editor that runs in your browser. [Little World](https://trustnopeps.github.io/trustNOpeps/apps/little-world/) is a scripted office simulation.
+* [AFTER WANTING](https://trustnopeps.github.io/trustNOpeps/showroom/) brings together my clothing concepts and packaging studies.
+* [Berpikir di Era AI](https://trustnopeps.github.io/trustNOpeps/book/) is a preview of my book in Indonesian about using AI while exercising your own judgement.
+* My [property](projects/property-company-website.md) and [hospitality](projects/hospitality-website.md) studies explore how to organise information for prospective buyers and guests.
 
 </details>
 
-## Methods & verification
+## How I check my work
 
-Engineering tools are preliminary or educational, not certified for safety-critical use. Synthetic examples are identified as such. I use AI-assisted development and distinguish automated checks from independent physical, customer and production validation.
+I use AI to help write and review code. Where possible, I compare the output with a calculation I can do by hand or a signal I already know. In the MachineScope demo, for example, the synthetic signal contains a 32 Hz tone. That’s the peak I look for in the spectrum.
 
-[Portfolio regression checks](.github/workflows/portfolio-qa.yml) · [FABFRAME acceptance evidence](projects/fabframe.md) · [Project registry](projects/registry.json) · [Profile maintenance](docs/profile-maintenance.md)
+The engineering tools are for learning and preliminary analysis. Automated checks can catch software errors. They can’t replace physical testing, design approval or validation in production.
+
+[Portfolio regression checks](.github/workflows/portfolio-qa.yml) · [FABFRAME test results](projects/fabframe.md) · [Project registry](projects/registry.json) · [Profile maintenance](docs/profile-maintenance.md)
 
 <details>
-<summary>Technology & tools used in my workflow</summary>
+<summary>Tools I use</summary>
 
-The following inventory describes tools used across projects, not independent proficiency or certification.
+I’ve used these tools across different projects. My experience varies from one tool to another.
 
 **Software & data**
 
@@ -86,4 +90,6 @@ The following inventory describes tools used across projects, not independent pr
 
 </details>
 
-Open to engineering, applied AI and automation opportunities, remote work and product collaborations. [Connect on LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/).
+I’m open to remote work and collaborations in engineering, automation and applied AI. If there’s a calculation or report you repeat every week, I’d like to hear how you handle it.
+
+[Connect on LinkedIn](https://www.linkedin.com/in/muhamad-hamka/en/).

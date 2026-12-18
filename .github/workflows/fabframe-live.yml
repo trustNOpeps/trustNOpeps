@@ -15,7 +15,7 @@ jobs:
           python - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base='https://trustnopeps.github.io/trustNOpeps/apps/fabframe/'
-          names=['index.html','app.js','studio.js','style.css','engineering.js','cad-export.js','direct-export.js','pro.js']
+          names=['index.html','app.js','studio.js','style.css','engineering.js','cad-export.js','direct-export.js','pro.js','frame.js','review.js']
           for attempt in range(12):
               try:
                   for name in names:

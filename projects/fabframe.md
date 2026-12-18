@@ -1,37 +1,34 @@
-# FABFRAME 3.2
+# FABFRAME 4.0
 
-[Open FABFRAME](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Source and assumptions](../apps/fabframe/) · [Release tests](https://github.com/trustNOpeps/trustNOpeps/actions/runs/50293240759)
+[Open the planner](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Compare layouts](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/#structure) · [Engineering notes](../apps/fabframe/docs/analysis.md) · [Source](../apps/fabframe/)
 
-## What should the workshop buy?
+## Is another set of rails worth the steel?
 
-A 600 × 400 × 700 mm stand with two levels of rails needs 6.32 m of square tube. A supplier offers 6 m bars. How much of the second bar will be left for the next job?
+A fabricator is quoting a 600 × 400 × 700 mm equipment stand made from 30 × 30 × 2 mm square tube. The customer wants the front rail to move less under a static load. Would adding a third level of rails require another bar?
 
-With 30 × 30 × 2 mm tube, the four legs are 700 mm long. The rails fit between them, so four measure 540 mm and four measure 340 mm. At 3 mm per cut and 5 mm of trim at each end of each bar, the default plan leaves two offcuts, **320 mm and 5,304 mm**. The total leftover length alone would hide the fact that most of the second bar is still in one piece.
+In this example, both the two-level and three-level options need two 6 m bars. The third level adds about **3.10 kg** and reduces peak nodal movement by about **13%**. It also adds four pieces and eight rail ends to fit. The bar purchase stays the same. The labour estimate deserves another look.
 
-Change the width or bar length and compare the new cut plan. Each part has an ID that appears in the stock allocation, CSV and drawing. The workshop ZIP keeps the prices out of that handoff. The full ZIP includes the project's editable parameters and costs.
+| Rail levels | Cut mass | 6 m bars | Peak movement | Peak normal stress |
+| --- | ---: | ---: | ---: | ---: |
+| Top only | 8.02 kg | 1 | 0.1688 mm | 24.532 MPa |
+| Top and bottom | 11.11 kg | 2 | 0.1627 mm | 24.124 MPa |
+| Top, middle and bottom | 14.21 kg | 2 | 0.1416 mm | 22.793 MPa |
 
-## Berapa batang yang perlu dibeli?
+Example boundary conditions are four fixed feet, ideal rigid joints, a 500 N downward point load at the front rail midpoint and self-weight. E = 200 GPa, ν = 0.30 and density = 7,850 kg/m³. The saw removes 3 mm per piece and trims 5 mm at each end. Values are calculated for the idealized model. They are not physical measurements or rated capacities.
 
-Untuk dudukan berukuran 600 × 400 × 700 mm dengan dua tingkat palang, total panjang hollow yang dibutuhkan adalah 6,32 m. Jika pemasok menjual batang 6 m, berapa panjang sisa yang bisa dipakai untuk pekerjaan berikutnya?
+## Apakah palang tambahan sepadan dengan biayanya?
 
-Dengan hollow 30 × 30 × 2 mm, keempat kaki masing-masing berukuran 700 mm. Palang dipasang di antara kaki, sehingga panjangnya 540 mm untuk empat palang lebar dan 340 mm untuk empat palang samping. Dengan lebar potong 3 mm dan pangkasan 5 mm di setiap ujung batang, tersisa **320 mm dan 5.304 mm**. Sisa batang kedua masih cukup panjang untuk digunakan kembali.
+Untuk rangka yang sama, penambahan satu tingkat palang mengurangi perpindahan maksimum sekitar **13%**. Dua batang hollow 6 m tetap cukup. Namun, bengkel perlu memotong empat komponen tambahan dan memasang delapan ujung palang. Hitung ulang waktu kerja dan biaya las sebelum memberikan penawaran.
 
-Ubah lebar rangka atau panjang batang untuk membandingkan rencana potong. Cocokkan ID komponen di tiap batang dengan CSV dan gambar. Gunakan ZIP bengkel jika harga perlu dirahasiakan. Simpan ZIP lengkap untuk melanjutkan pekerjaan dan meninjau biaya.
+Pada susunan dua tingkat, empat kaki berukuran 700 mm, empat palang lebar 540 mm, dan empat palang samping 340 mm. Setelah memperhitungkan lebar potong serta pangkasan ujung, sisa kedua batang masing-masing 320 mm dan 5.304 mm. Cocokkan ID komponen pada gambar, CSV, dan urutan potong. Gunakan ZIP bengkel untuk membagikan geometri tanpa harga.
 
-## Release checks · 18 December 2026
+Perhitungan contoh mengasumsikan keempat kaki terjepit, sambungan kaku, beban 500 N ke bawah di tengah palang depan, dan berat sendiri. Jika kaki hanya menyentuh lantai, reaksi tarik menunjukkan perlunya pemeriksaan angkur atau risiko terangkat. Faktor tekuk elastis bukan faktor keamanan. Perhitungan kelelahan membutuhkan kurva S–N yang sesuai dengan detail dan beban aktual.
 
-| Check | Result |
-| --- | --- |
-| [Node tests](../apps/fabframe/tests/check.cjs) | 11 passed, including mass, cutting loss, equal-length IDs, stock limits, rail and weld examples, quotation and solid topology |
-| Browser | Chrome at 320, 390, 430, 768, 820, 1024, 1280 and 1440 CSS px in both languages. Checked editing, invalid data, JSON restoration, rotation and stock comparison |
-| File handoff | Nine archives checked locally, including a fractional-size example and two price-free workshop packages. Checked two-page A4 examples in both languages |
-| [CAD acceptance](../apps/fabframe/tests/acceptance.py) | All three standard layouts passed STEP import, solid count, validity, external dimensions and volume in Open CASCADE. The DXF audit checked units and 32 line entities |
-| Accessibility | Automated axe scans on the default page at 320, 390 and 1440 px in both languages reported no violations. Manual assistive technology testing remains open |
+## What the release tests establish
 
-The tool checks one simply supported rail and uniform shear in a fillet weld separately. It does not rate a complete frame. The user supplies the material properties, allowable stresses and costs. Verify the actual loads, connections, bracing, stability, tolerances and material grade before fabrication. Physical fabrication, FreeCAD GUI execution and proprietary CAD imports remain unverified.
+* [Numerical tests](../apps/fabframe/tests/check.cjs) compare the solver with cantilever solutions, three Euler end conditions, nine historical load cases, a mesh refinement and a two-block fatigue calculation.
+* [A separate Python calculation](../apps/fabframe/tests/reference.py) reconstructs stiffness and load terms from the exported mesh using numerical integration. The comparison covers 54 combinations of layout, support and load position. It checks nodal translations, reactions and the first elastic buckling factor.
+* [CAD tests](../apps/fabframe/tests/acceptance.py) reopen representative STEP and DXF exports, inspect individual hollow sections and check drawing coordinates. [FreeCAD](../apps/fabframe/tests/freecad_check.py) loads each STEP file and saves and reopens an FCStd document.
+* [Release workflow](https://github.com/trustNOpeps/trustNOpeps/actions/runs/50296939588) · [Model scope and references](../apps/fabframe/docs/analysis.md)
 
-Perhitungan palang dan las dilakukan secara terpisah. Hasilnya tidak menetapkan daya dukung seluruh rangka. Pastikan sifat bahan, tegangan izin, harga, kondisi beban, sambungan, pengaku, stabilitas, dan toleransi sesuai dengan pekerjaan di lapangan sebelum fabrikasi.
-
-### Design references
-
-[Onshape frame cut lists](https://cad.onshape.com/help/Content/PartStudio/cut_list.htm) · [OpenCutList cutting diagrams](https://docs.opencutlist.org/features/parts/parts-list/cutting-diagrams) · [W3C guidance on input validation](https://www.w3.org/WAI/tutorials/forms/validation/)
+A commercial job still needs verified material data, load combinations, support details, appropriate design checks and review by a qualified engineer. The ideal model excludes local buckling, nonlinear contact, real weld fatigue and manufacturing variation. FreeCAD GUI macro execution, proprietary CAD imports, physical tests and customer willingness to pay remain unverified.

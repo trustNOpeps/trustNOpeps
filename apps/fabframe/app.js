@@ -206,6 +206,6 @@ function layout() {
         <p>${L("Confirm stock sizes, cut allowances, rail heights and weld access with the fabricator. Verify the section properties, joints, bracing and overall stability for the actual loads. Save a JSON copy before changing devices or starting another project.","Konfirmasikan ukuran bahan, kelonggaran potong, tinggi palang, dan akses las dengan bengkel. Periksa sifat penampang, sambungan, pengaku, serta stabilitas rangka sesuai beban aktual. Simpan salinan JSON sebelum pindah perangkat atau memulai proyek lain.")}</p>
       </details>
     </section>
-    <footer>FABFRAME 4.0 <a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">${L("Source and tests","Kode dan pengujian")} ↗</a></footer>
+    <footer>FABFRAME 4.1 <a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">${L("Source and tests","Kode dan pengujian")} ↗</a></footer>
     <div id="printout"></div>`;
 }

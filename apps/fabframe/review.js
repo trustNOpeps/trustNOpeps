@@ -1,6 +1,6 @@
 // FABFRAME engineering workspace. The model is independent of the display language.
 const analysisKeys=["support","at","gravity","fx","fy","fz","nu","dispLimit","fatigueType",
-  "snRef","snCycles","snSlope","min1","max1","cycles1","min2","max2","cycles2"];
+  "snRef","snCycles","snSlope","min1","max1","cycles1","min2","max2","cycles2","order","bow"];
 const fmt=(x,d=3)=>x===null?"—":(x!==0&&(Math.abs(x)<10**(-d)||Math.abs(x)>1e7)?x.toExponential(2):num(x,d));
 const blockInputs=i=>`<h3>${L("Load block","Blok beban")} ${i}</h3><div class="cols three">
   ${input("min"+i,L("Min. ×","Min. ×"),0,-10,10)}
@@ -48,6 +48,13 @@ function analysisPanel(){
   </div>
   <div id="structureAlert" role="status"></div>
   <p id="stabilityNote"></p>
+  <details id="secondPanel"><summary>${L("Wall buckling and second-order response","Tekuk dinding dan respons orde kedua")}</summary>
+    <div class="cols">
+    ${select("order",L("Analysis","Analisis"),[["linear",L("Linear","Linier")],["second",L("Add geometric nonlinearity","Tambahkan nonlinieritas geometri")]])}
+    ${input("bow",L("Initial mode amplitude ± (mm)","Amplitudo awal modus ± (mm)"),0,0,100)}</div>
+    <p>${L("The plate estimate applies peak linear compression uniformly to a long, simply supported flat wall. Check yield first. The optional elastic solution updates axial force and bending stiffness in four load steps. Enter a measured or specified deviation to test both signs of the first mode. The comparison table uses linear results. Select a solved branch in the plot to see incremental movement.","Estimasi pelat memakai tegangan tekan puncak linier secara merata pada dinding datar panjang bertumpu sederhana. Periksa luluh terlebih dahulu. Analisis elastis opsional memperbarui gaya aksial dan kekakuan lentur dalam empat tahap beban. Masukkan deviasi terukur atau sesuai spesifikasi untuk menguji kedua arah modus pertama. Tabel perbandingan memakai hasil linier. Pilih cabang yang sudah dihitung pada grafik untuk melihat perpindahan tambahan.")}</p>
+    <div id="advanced" class="result" role="status"></div>
+  </details>
   <div class="row"><button id="compareFrames">${L("Compare three layouts","Bandingkan tiga susunan")}</button>
     ${down("memberCSV",L("Member forces CSV","Gaya komponen CSV"))}</div>
   <div id="alternatives" aria-live="polite"></div>
@@ -56,7 +63,7 @@ function analysisPanel(){
   </details>
   <details><summary>${L("Model assumptions and validation","Asumsi dan validasi model")}</summary>
     <p>${L("Linear 3D Euler–Bernoulli beams with rigid centreline joints, six degrees of freedom per node and four elements per span. The hollow section has sharp corners. Torsion uses a thin-wall approximation. Gravity follows the cut mass. Results sample the mesh nodes and element ends.","Model balok Euler–Bernoulli 3D linier memakai sambungan kaku pada garis tengah, enam derajat kebebasan per simpul, dan empat elemen per bentang. Penampang bersudut tajam. Torsi memakai pendekatan dinding tipis. Berat sendiri mengikuti massa potongan. Hasil diambil pada simpul dan ujung elemen.")}</p>
-    <p>${L("Normal stress combines axial force with bending in both planes. Shear, torsional stress, joint flexibility, local wall buckling, imperfections, plasticity, impact and vibration are excluded. The displacement limit is a user criterion. Check short spans and thick walls with a more detailed model.","Tegangan normal menggabungkan gaya aksial dan lentur dua arah. Model mengabaikan tegangan geser dan torsi, kelenturan sambungan, tekuk lokal, ketidaksempurnaan, plastisitas, benturan, dan getaran. Pengguna menetapkan batas perpindahan. Periksa bentang pendek dan dinding tebal dengan model lebih rinci.")}</p>
+    <p>${L("In the linear model, normal stress combines axial force with bending in both planes. Shear, torsional stress, joint flexibility, local wall buckling, imperfections, plasticity, impact and vibration are excluded. The displacement limit is a user criterion. Check short spans and thick walls with a more detailed model.","Pada model linier, tegangan normal menggabungkan gaya aksial dan lentur dua arah. Model mengabaikan tegangan geser dan torsi, kelenturan sambungan, tekuk lokal, ketidaksempurnaan, plastisitas, benturan, dan getaran. Pengguna menetapkan batas perpindahan. Periksa bentang pendek dan dinding tebal dengan model lebih rinci.")}</p>
     <a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/apps/fabframe/docs/analysis.md">${L("Methods and benchmarks","Metode dan uji pembanding")} ↗</a>
   </details>
   </section>
@@ -80,6 +87,7 @@ function analysisPanel(){
         <p>${L("D ≥ 1 reaches the assumed damage limit. D below 1 does not guarantee life. Use a verified stress-range curve for the actual detail and stress ratio. This single-slope Miner estimate assumes the same curve for all members. It omits mean-stress corrections, weld hot spots and variable load directions.","D ≥ 1 menandai tercapainya batas kerusakan asumsi. D di bawah 1 tidak menjamin umur pakai. Gunakan kurva rentang tegangan yang sesuai dengan detail dan rasio tegangan aktual. Estimasi Miner ini memakai satu kemiringan kurva untuk semua komponen. Koreksi tegangan rata-rata, konsentrasi tegangan di las, dan perubahan arah beban tidak dihitung.")}</p>
       </div>
     </div>
+  ${evidencePanel()}
   </section>`;
 }
 
@@ -97,7 +105,8 @@ function analyseFrame(q,v){
 function diagram(a){
   const {nodes,segments,deformed,mode}=a.mesh;
   const isMode=$("shape").value==="mode";
-  const u=isMode?mode:deformed;
+  const branch=a.second.find(r=>r.converged&&"s"+r.amplitude===$("shape").value);
+  const u=branch?branch.moved:isMode?mode:deformed;
   $("deform").replaceChildren();
   $("scaleNote").textContent="";
   if(!u){$("scaleNote").textContent=L("No positive buckling mode found.","Tidak ditemukan modus tekuk positif.");return}
@@ -110,14 +119,14 @@ function diagram(a){
   const scale=Math.min(452/(bounds[0][1]-bounds[0][0]),236/(bounds[1][1]-bounds[1][0]));
   const xy=p=>proj(p).map((x,i)=>[255,143][i]+scale*(x-(bounds[i][0]+bounds[i][1])/2));
   const lines=(pts,base)=>segments.map(([i,j,m])=>{
-    const color=base?"#80948b":(!isMode&&a.members[m].id===a.critical.id?"#b04b1c":"#185344");
+    const color=base?"#80948b":(!branch&&!isMode&&a.members[m].id===a.critical.id?"#b04b1c":"#185344");
     return `<path d="M${xy(pts[i])} L${xy(pts[j])}" stroke="${color}" stroke-width="${base?1.4:3}" ${base?'stroke-dasharray="4 3"':""} stroke-linecap="round"/>`;
   }).join("");
   $("deform").innerHTML=lines(nodes,true)+lines(moved,false)+a.loaded.map(i=>{
     const [x,y]=xy(nodes[i]);return `<circle cx="${x}" cy="${y}" r="5" fill="#b04b1c" stroke="white"/>`;
   }).join("");
   $("scaleNote").textContent=(isMode?L("Mode 1 · arbitrary amplitude","Modus 1 · amplitudo bebas"):
-    L("Displacement","Perpindahan")+" × "+fmt(amp,2))+L(" · dots mark load points"," · titik menunjukkan lokasi beban");
+    (branch?L("Second order","Orde kedua")+" · "+fmt(branch.amplitude)+" mm":L("Displacement","Perpindahan"))+" × "+fmt(amp,2))+L(" · dots mark load points"," · titik menunjukkan lokasi beban");
 }
 const dataTable=(caption,labels,data)=>`<div class="tableScroll" tabindex="0" role="region" aria-label="${caption}"><table>
   <caption>${caption}</caption><thead><tr>${labels.map(x=>`<th>${x}</th>`).join("")}</tr></thead>
@@ -128,7 +137,7 @@ function compareLayouts(){
   const data=["upper","open","mid"].map((design,i)=>{
     const label=[L("Top","Atas"),L("Two levels","Dua tingkat"),L("Three levels","Tiga tingkat")][i];
     try {
-      const q=model({...v,design}), a=analyseFrame(q,v);
+      const q=model({...v,design}), a=analyseFrame(q,{...v,order:"linear"});
       const quote=FabPro.quote({...v,bars:q.bins.length});
       const uplift=Math.max(0,...a.reactions.map(r=>-r.force[2]));
       csv.push([design,q.mass,q.bins.length,quote.total,a.peakMM,a.critical.peakMPa,a.lambda,uplift].join(","));
@@ -143,6 +152,7 @@ function analysisValues(){
   return Object.fromEntries(keys.map(k=>[k,validate(k,$(k).value)]));
 }
 function validateSpectrum(v) {
+  if(v.order==="linear"&&v.bow!==0)invalid("order",L("Enable second-order analysis to use an initial deviation.","Aktifkan analisis orde kedua untuk memakai deviasi awal."));
   if(v.fatigueType==="off")return;
   for(const i of [1,2]){
     if(v["cycles"+i]>0 && v["max"+i]<=v["min"+i])
@@ -151,6 +161,8 @@ function validateSpectrum(v) {
   if(v.cycles1===0&&v.cycles2===0)invalid("cycles1",L("Enter at least one cycle.","Masukkan minimal satu siklus."));
 }
 function refreshAnalysis(q,v,errors) {
+  $("bow").disabled=v.order!=="second";
+  $("advanced").replaceChildren();
   const off=v.fatigueType==="off";
   $("spectrum").hidden=off;
   $("fatigueResult").classList.remove("warn");
@@ -182,6 +194,12 @@ function refreshAnalysis(q,v,errors) {
   }
   a={...a,fatigue:a.fatigue?{...a.fatigue,bins:a.fatigue.bins.map(b=>({...b}))}:null};
   proState.frame=a;
+  const selected=$("shape").value;
+  while($("shape").options.length>2)$("shape").remove(2);
+  for(const r of a.second)if(r.converged){
+    const id="s"+r.amplitude;
+    $("shape").add(new Option(L("Second order","Orde kedua")+" · "+fmt(r.amplitude)+" mm",id,false,id===selected));
+  }
   $("shape").disabled=false;
   $("memberCSV").disabled=$("analysisFile").disabled=!!errors.length;
   $("compareFrames").disabled=!proState.quote;
@@ -195,6 +213,31 @@ function refreshAnalysis(q,v,errors) {
   warn(Math.min(q.w-q.s,q.d-q.s,...[...new Set(q.parts.slice(4).map(p=>p[2]+q.s/2))].map((z,i,zs)=>z-(zs[i-1]||0)))<3*q.s||q.t/q.s>0.15,
     "Short spans or thick walls can reduce beam model accuracy.","Bentang pendek atau dinding tebal dapat mengurangi ketelitian model balok.");
   warn(a.peakMM>Math.min(q.w,q.d,q.h)/50,"Large movement. Check geometric nonlinearity.","Perpindahan besar. Tinjau nonlinieritas geometri.");
+  const wall=a.wall;
+  const extra=[[L("Elastic plate stress","Tegangan tekuk pelat"),fmt(wall.criticalMPa,2)+" MPa"],
+    [L("Peak compression","Tekan maksimum")+" · "+(wall.id||"—"),fmt(wall.compressionMPa,3)+" MPa"],
+    [L("Compression / plate stress","Tekan / tegangan tekuk"),fmt(100*wall.compressionMPa/wall.criticalMPa,2)+"%"]];
+  const exceeds=wall.compressionMPa>=wall.criticalMPa;
+  warn(exceeds,"Compression reaches the ideal wall buckling estimate.","Tekanan mencapai estimasi tekuk dinding ideal.");
+  if(wall.criticalMPa>=v.yield)extra.push([L("Lower threshold","Ambang lebih rendah"),L("Yield","Luluh")]);
+  let flagged=exceeds;
+  for(const r of a.second){
+    if(!r.converged){
+      flagged=true;
+      warn(true,"Second-order solution unavailable. Check mode, stability and convergence.","Hasil orde kedua tidak tersedia. Periksa modus, stabilitas, dan konvergensi.");
+      extra.push([L("No solution","Tidak ada solusi"),{
+        "no-mode":L("No positive mode","Tanpa modus positif"),critical:L("Critical load reached","Beban kritis tercapai"),
+        tangent:L("Loss of stiffness","Kehilangan kekakuan"),iterations:L("Did not converge","Tidak konvergen")
+      }[r.reason]]);continue;
+    }
+    const x=fmt(r.amplitude)+" mm";
+    extra.push([L("Movement","Perpindahan")+" · "+x,fmt(r.peakMM,5)+" mm"],
+      [L("Peak stress","Tegangan puncak")+" · "+x,fmt(r.peakMPa,3)+" MPa"]);
+    flagged ||= r.peakMPa>=v.yield||r.maxRotation>.1||r.peakMM>=v.dispLimit;
+  }
+  warn(a.second.some(r=>r.peakMPa>=v.yield||r.maxRotation>.1),"Yield or a rotation above 0.1 rad requires further analysis.","Luluh atau rotasi di atas 0,1 rad memerlukan analisis lanjutan.");
+  warn(a.second.some(r=>r.peakMM>=v.dispLimit),"Second-order displacement reaches the limit.","Perpindahan orde kedua mencapai batas.");
+  rows("advanced",extra,flagged);
   $("critical").textContent=L("Peak stress","Tegangan puncak")+" · "+a.critical.id;
   diagram(a);
   rows("globalResult",[
@@ -237,8 +280,8 @@ function refreshAnalysis(q,v,errors) {
 }
 function frameData(){
   return {format:"fabframe-analysis",version:"4.0",inputs:config(),units:["N","mm","MPa","N·mm"],
-    method:"First-order 3D rigid-joint beam frame. Ideal elastic buckling scales all loads. Single-slope nominal stress range S-N model only when selected.",
-    limits:"No design rating. No contact, local buckling, code checks, mean stress or weld hot-spot assessment.",
+    applicationVersion:"4.1",method:"3D rigid-joint beams, linear base solution, optional von Karman second order, k=4 plate screen. Ideal elastic buckling scales all loads. Single-slope nominal stress range S-N model only when selected.",
+    limits:"No design rating. Includes plate screening and optional elastic second-order results. No contact or code compliance. External weld histories are reported separately.",
     warnings:proState.warnings,geometry:proState.geometryCheck,frame:proState.frame};
 }
 function membersCSV(){
@@ -247,10 +290,10 @@ function membersCSV(){
 }
 function analysisPrint(){
   const title=L("Frame analysis","Analisis rangka");
-  const params=analysisKeys.filter(k=>$("fatigueType").value!=="off"||analysisKeys.indexOf(k)<=8)
+  const params=analysisKeys.slice(0,18).filter(k=>$("fatigueType").value!=="off"||analysisKeys.indexOf(k)<=8)
     .map(k=>`<div>${escapeXML($(k).labels[0].firstChild.textContent)}${/^(min|max|cycles)/.test(k)?" "+k.slice(-1):""} · ${escapeXML($(k).selectedOptions?.[0].textContent??$(k).value)}</div>`).join("");
   return `<div class="sheet"><h2>${escapeXML($("projectname").value)} · ${title}</h2>
     <div class="params">${params}</div>
     ${["globalResult","stabilityNote","structureAlert","reactionTable","balance","fatigueResult","cadCheck"].map(id=>$(id).outerHTML.replace(/ id="[^"]+"/g,"")).join("")}
-    <p>${L("Preliminary rigid-joint frame, anchored feet. No local buckling, contact or weld fatigue verification. User limits require independent review.","Rangka awal dengan sambungan kaku dan kaki berangkur. Tekuk lokal, kontak, dan kelelahan las belum diperiksa. Tinjau batas masukan secara terpisah.")}</p></div>`;
+    <p>${L("Preliminary rigid-joint frame, anchored feet. See analysis JSON for plate and second-order checks. User limits require independent review.","Rangka awal dengan sambungan kaku dan kaki berangkur. Lihat JSON analisis untuk pemeriksaan pelat dan orde kedua. Tinjau batas masukan secara terpisah.")}</p></div>`;
 }

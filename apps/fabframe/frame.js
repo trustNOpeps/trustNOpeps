@@ -152,6 +152,68 @@ function fatigue(delta,curve,blocks) {
   return {bins,damage:bins.reduce((a,b)=>a+b.damage,0)};
 }
 
+// Long simply supported flat wall, uniform compression. Use peak compressive
+// fibre stress across the full clear flat as a screening envelope.
+function plate(s,t,E,nu) {
+  section(s,t,E,nu);
+  return 4*Math.PI**2*E/(12*(1-nu**2))*(t/(s-2*t))**2;
+}
+
+// Condense the axial field to a constant membrane force per beam element.
+// Energy increment over the linear solution = EA/2L * [(du + h)^2 - du^2]
+// where h is the integrated change in slope squared / 2.
+function membrane(e,d,initial,EA) {
+  const B=e.local.H, k=EA/e.L;
+  const sl=B.map(row=>dot(row,plus(d,initial)));
+  const h=dot(d,B.map(row=>dot(row,plus(initial,d,.5))));
+  const N=k*(d[6]-d[0]+h);
+  const a=d.map((_,i)=>i===6?1:i===0?-1:0);
+  const correction=a.map((x,i)=>k*h*x+N*sl[i]);
+  const tangent=B.map((row,i)=>row.map((x,j)=>
+    N*x+k*(sl[i]*sl[j]+a[i]*sl[j]+sl[i]*a[j])));
+  return {N,correction,tangent};
+}
+
+function nonlinear(K,edges,free,load,sec,seed,expand,shape,amplitude) {
+  const rhs=vector(K.length), length=sec.s;
+  free.forEach((j,i)=>{if(j>=0)rhs[j]=load[i]});
+  const scaled=r=>Math.max(...r.map((x,i)=>Math.abs(x)/(i%6<3?1:length)));
+  const initial=edges.map(e=>e.dofs.map(i=>seed[i]*amplitude));
+  let u=vector(K.length),iterations=0,peakMPa=0,ratio=0,maxRotation=0;
+  const fail=reason=>({amplitude,reason,converged:false,iterations});
+  for(let step=1;step<=4;step++){
+    let done=false;
+    for(let k=0;k<16;k++){
+      iterations++;
+      const T=K.map(row=>row.slice()),r=K.map((row,j)=>dot(row,u)-rhs[j]*step/4);
+      const full=expand(u);
+      let stress=0;
+      for(const [i,e] of edges.entries()){
+        const d=e.dofs.map(j=>full[j]);
+        const {N,correction,tangent}=membrane(e,d,initial[i],sec.E*sec.A);
+        e.ids.forEach((j,p)=>{if(j>=0)r[j]+=correction[p]});
+        addBlock(T,e.ids,tangent);
+        const moment=j=>dot(e.local.K[j],d)-e.weight[j]*step/4;
+        for(const j of [0,6])stress=Math.max(stress,Math.abs(N)/sec.A+
+          (Math.abs(moment(j+4))+Math.abs(moment(j+5)))*sec.s/(2*sec.I));
+      }
+      const F=factor(T);
+      if(!F)return fail("tangent");
+      ratio=scaled(expand(r))/Math.max(1,scaled(expand(rhs))*step/4);
+      if(ratio<1e-7){
+        peakMPa=Math.max(peakMPa,stress);
+        maxRotation=Math.max(maxRotation,...full.map((v,i)=>i%6>=3?Math.abs(v+seed[i]*amplitude):0));
+        done=true;break;
+      }
+      u=plus(u,solve(F,r),-1);
+    }
+    if(!done)return fail("iterations");
+  }
+  const moved=shape(expand(u));
+  return {amplitude,converged:true,iterations,ratio,peakMPa,maxRotation,
+    peakMM:Math.max(...moved.map(norm)),moved};
+}
+
 function analyse(q,v,sub=4) {
   if(![2,4,8].includes(sub))throw Error("mesh");
   const sec=section(q.s,q.t,v.elastic,v.nu);
@@ -198,6 +260,7 @@ function analyse(q,v,sub=4) {
   const residual=live.map(x=>-x);
   const members=q.parts.map((_,i)=>({id:memberId(i),peakMPa:0,cyclicMPa:0,compressionN:0,tensionN:0,twistNmm:0}));
   const normal=(f,end)=>(Math.abs(f[end])/sec.A+(Math.abs(f[end+4])+Math.abs(f[end+5]))*q.s/(2*sec.I));
+  const wall={criticalMPa:plate(q.s,q.t,v.elastic,v.nu),compressionMPa:0,id:null};
   let worstCycle=0;
   for(const e of edges) {
     function actions(u) {
@@ -211,6 +274,9 @@ function analyse(q,v,sub=4) {
     m.tensionN=Math.max(m.tensionN,-f[0],f[6]);
     m.twistNmm=Math.max(m.twistNmm,Math.abs(f[3]));
     for(const end of [0,6]){
+      const compress=(end===0?f[0]:-f[6])/sec.A+
+        (Math.abs(f[end+4])+Math.abs(f[end+5]))*q.s/(2*sec.I);
+      if(compress>wall.compressionMPa){wall.compressionMPa=compress;wall.id=m.id}
       m.peakMPa=Math.max(m.peakMPa,normal(f,end));
       m.cyclicMPa=Math.max(m.cyclicMPa,normal(g,end));
       for(const scale of v.scales||[]) worstCycle=Math.max(worstCycle,normal(plus(f,g,scale-1),end));
@@ -234,8 +300,21 @@ function analyse(q,v,sub=4) {
   const cyclic=members.reduce((a,b)=>a.cyclicMPa>=b.cyclicMPa?a:b);
   const eigen=members.some(m=>m.compressionN>1e-8)?buckling(K,H):null;
   const mode=eigen?shape(expand(eigen.mode)):null;
+  const second=[];
+  if(v.order==="second"){
+    const amp=v.bow;
+    if(!Number.isFinite(amp)||amp<0)throw Error("bow");
+    if(amp&&!mode)second.push({converged:false,reason:"no-mode"});
+    else if(eigen?.lambda<=1)second.push({converged:false,reason:"critical"});
+    else {
+      const seed=mode?expand(eigen.mode).map(x=>x/Math.max(...mode.map(norm))):vector(total);
+      for(const a of amp?[-amp,amp]:[0]){
+        second.push(nonlinear(K,edges,free,load,sec,seed,expand,shape,a));
+      }
+    }
+  }
   const fatigueResult=v.curve?fatigue(cyclic.cyclicMPa,v.curve,v.blocks):null;
-  return {section:sec,sub,peakMM,critical,cyclic,worstCycle,members,reactions,force,moment,balance,
+  return {wall,second,section:sec,sub,peakMM,critical,cyclic,worstCycle,members,reactions,force,moment,balance,
     selfWeight,appliedN:forces,loaded,lambda:eigen?.lambda??null,modeError:eigen?.residual??null,
     fatigue:fatigueResult,mesh:{nodes,segments:edges.map(e=>[e.from,e.to,e.member]),deformed,mode}};
 }
@@ -277,7 +356,7 @@ function inspect(q) {
   if(!close(volume,(q.s**2-(q.s-2*q.t)**2)*q.total))throw Error("total");
   return {solids:q.parts.length,interfaces,volumeMm3:volume,positiveOverlaps:0,closedMeshes:true};
 }
-const api={inspect,section,element,factor,solve,buckling,analyse,fatigue};
+const api={plate,membrane,inspect,section,element,factor,solve,buckling,analyse,fatigue};
 root.Frame3D=api;
 if(typeof module!=="undefined")module.exports=api;
 })(globalThis);

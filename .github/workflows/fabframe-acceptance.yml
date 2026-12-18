@@ -23,4 +23,18 @@ jobs:
       - run: |
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || true)"
           if [ -z "$CHROMIUM_PATH" ]; then python -m playwright install --with-deps chromium; fi
-          python apps/fabframe/tests/acceptance.py
+          export OPENBLAS_NUM_THREADS=1
+          node apps/fabframe/tests/sweep.cjs | python apps/fabframe/tests/reference.py --sweep
+          FABFRAME_CAD_DIR="$RUNNER_TEMP/frame-cad" python apps/fabframe/tests/acceptance.py
+      - name: Check STEP in headless FreeCAD and reopen native FCStd
+        timeout-minutes: 10
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/frame-cad:/cases:ro" \
+            -v "$GITHUB_WORKSPACE/apps/fabframe/tests/freecad_check.py:/verify.py:ro" \
+            debian:bookworm-slim sh -ec '
+              apt-get update -qq
+              DEBIAN_FRONTEND=noninteractive apt-get install -qy --no-install-recommends python3 libfreecad-python3-0.20 freecad-common
+              export PYTHONPATH=/usr/lib/freecad-python3/lib
+              export LD_LIBRARY_PATH=/usr/lib/freecad-python3/lib
+              python3 /verify.py /cases
+            '

@@ -145,7 +145,7 @@ function archive(q,a) {
       ],
       limitations: [
         "No weld geometry represented",
-        "Ideal linear frame only. No local buckling, weld fatigue or design approval",
+        "Beam model and ideal plate screen. Separate weld data required. No design approval",
         "Verify imported geometry, tolerances, loads and joints before production",
       ],
     };

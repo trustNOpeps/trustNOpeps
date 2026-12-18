@@ -26,7 +26,9 @@ def verify():
                 QtCore.QTimer.singleShot(300,accept)
                 scope={'__name__':'__main__'}
                 exec(compile(path.read_text(),str(path),'exec'),scope)
-                target,=pathlib.Path(td).glob('fabframe-*')
+                assert scope.get('folder'), 'Folder selection cancelled'
+                target=pathlib.Path(scope['folder'])
+                assert target.name.startswith('fabframe-')
                 App.closeDocument(scope['doc'].Name)
                 doc=App.openDocument(str(target/'fabframe.FCStd'))
                 doc.recompute()

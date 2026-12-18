@@ -49,7 +49,7 @@ function readProject(p) {
     throw Error(L("Choose a FABFRAME v2, v3 or v4 JSON file.","Pilih berkas JSON FABFRAME v2, v3 atau v4."));
   const v={};
   for(const k of keys) {
-    const optional=(p.version<4&&analysisKeys.includes(k))||k==="axis" || (p.version===2 && !["w","d","h","s","t","material","stock","kerf"].includes(k));
+    const optional=["order","bow"].includes(k)||(p.version<4&&analysisKeys.includes(k))||k==="axis" || (p.version===2 && !["w","d","h","s","t","material","stock","kerf"].includes(k));
     v[k]=validate(k,p[k]===undefined && optional?defaults(k):p[k]);
   }
   if(v.fatigueType==="demo")for(const k of ["snRef","snCycles","snSlope"])v[k]=Number(defaults(k));
@@ -160,6 +160,7 @@ function updateStudio(persist=true) {
     proState=calculations(state,v);
   }
   refreshAnalysis(state,v,errors);
+  clearEvidence();
   const msg=L("Material sets density only. Check the modulus, yield strength, weld allowable and price against your specifications.",
     "Bahan menentukan massa jenis. Sesuaikan modulus, tegangan luluh, batas geser las, dan harga dengan spesifikasi proyek.");
   $("materialNote").textContent=$("material").selectedOptions[0].textContent+" · "+num(+v.material)+" kg/m³. "+msg;
@@ -218,16 +219,18 @@ function printReport(){
     </div>${analysisPrint()}`;
 }
 function bind() {
+  bindEvidence();
   $("compareFrames").onclick=compareLayouts;
   $("shape").onchange=()=>{if(proState?.frame)diagram(proState.frame)};
   for(const k of keys) $(k).addEventListener("input",()=>{
+    if(k==="order"&&$("order").value==="linear")$("bow").value="0";
     if(k==="fatigueType"){
       for(const id of ["snRef","snCycles","snSlope"])$(id).value=$(k).value==="custom"?"":defaults(id);
-      if($(k).value==="off")for(const id of analysisKeys.slice(12))$(id).value=defaults(id);
+      if($(k).value==="off")for(const id of analysisKeys.slice(12,18))$(id).value=defaults(id);
     }
     if(k==="material") {
       $("fatigueType").value="off";
-      for(const id of analysisKeys.slice(9))$(id).value=defaults(id);
+      for(const id of analysisKeys.slice(9,18))$(id).value=defaults(id);
       // A change of alloy must not silently reuse the previous design values.
       for(const f of ["elastic","yield","wallow"]) $(f).value="";
       toast(L("Enter properties for this material under Checks.","Isi sifat bahan di bagian Perhitungan."));
@@ -250,6 +253,7 @@ function bind() {
   $("viewmode").onchange=()=>{turn=0;preview(state)};
   $("reset").onclick=()=>{
     const previous=config();
+    $("eKind").onchange();
     assign(Object.fromEntries(keys.map(k=>[k,defaults(k)])));
     turn=0;
     $("viewmode").value="iso";$("shape").value="motion";
@@ -269,6 +273,7 @@ function bind() {
     try{
       if(f.size>100000)throw Error(L("File exceeds 100 KB.","Ukuran berkas melebihi 100 KB."));
       const project=readProject(JSON.parse(await f.text()));
+      $("eKind").onchange();
       assign(project);
       turn=0;
       render();

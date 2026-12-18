@@ -174,6 +174,23 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
         page.locator("#support").select_option("pinned")
         page.locator("#fx").fill("500")
         assert "angkur" in page.locator("#structureAlert").inner_text()
+        page.locator("#secondPanel summary").click()
+        page.locator("#order").select_option("second")
+        page.locator("#bow").fill("1")
+        assert page.evaluate("proState.frame.second.length===2 && proState.frame.second.every(s=>s.converged && s.ratio<1e-7)")
+        page.locator("#evidence > summary").click()
+        for kind,raw in [("weld","0,0\n60,30\n0,0"),("trial","1,-0.1"),("offers","50000,0\n50000,1")]:
+            page.locator("#eKind").select_option(kind)
+            page.locator("#eSource").fill("QA fixture")
+            if kind=="weld":
+                for key,value in [("eRef","80"),("eN","2000000"),("eM","3")]:
+                    page.locator("#"+key).fill(value)
+            page.locator("#eRaw").fill(raw)
+            page.locator("#eRun").click()
+            assert page.locator("#eSave").is_enabled()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            page.locator("#eRaw").fill("1,")
+            assert page.locator("#eSave").is_disabled()
         page.locator("#material").select_option("2700")
         assert not page.locator("#elastic").input_value()
         assert page.locator("#package").is_disabled()

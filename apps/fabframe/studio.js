@@ -4,8 +4,8 @@ const val = k => $(k).valueAsNumber;
 const storageKey = "fabframe-v2";
 const keys = ["projectname","revision","design","material",...defs.map(d=>d[0]),
   "stock","kerf","trim","price","labor","delivery","finish","markup","tax",
-  "load","elastic","yield","deflimit","axis","wforce","wleg","wlength","wcount","wallow"];
-const config = () => ({format:"fabframe",version:3,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
+  "load","elastic","yield","deflimit","axis","wforce","wleg","wlength","wcount","wallow",...analysisKeys];
+const config = () => ({format:"fabframe",version:4,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
 const defaults = k => $(k).tagName==="SELECT" ? $(k).options[0].value : $(k).defaultValue;
 function toast(message) {
   clearTimeout(toastTimer);
@@ -45,13 +45,15 @@ function model(v) {
   return calculate({w,d,h,s,t,stock,kerf,trim,design,rho:+material});
 }
 function readProject(p) {
-  if(!p||p.format!=="fabframe"||![2,3].includes(p.version))
-    throw Error(L("Choose a FABFRAME v2 or v3 JSON file.","Pilih berkas JSON FABFRAME v2 atau v3."));
+  if(!p||p.format!=="fabframe"||![2,3,4].includes(p.version))
+    throw Error(L("Choose a FABFRAME v2, v3 or v4 JSON file.","Pilih berkas JSON FABFRAME v2, v3 atau v4."));
   const v={};
   for(const k of keys) {
-    const optional=k==="axis" || (p.version===2 && !["w","d","h","s","t","material","stock","kerf"].includes(k));
+    const optional=(p.version<4&&analysisKeys.includes(k))||k==="axis" || (p.version===2 && !["w","d","h","s","t","material","stock","kerf"].includes(k));
     v[k]=validate(k,p[k]===undefined && optional?defaults(k):p[k]);
   }
+  if(v.fatigueType==="demo")for(const k of ["snRef","snCycles","snSlope"])v[k]=Number(defaults(k));
+  validateSpectrum(v);
   model(v);
   return v;
 }
@@ -136,6 +138,7 @@ function updateStudio(persist=true) {
   if(["w","d","h","s","t","design","material","stock","kerf","trim"].every(k=>v[k]!=null)) {
     try {state=model(v)} catch(e){errors.unshift(e)}
   }
+  if(analysisKeys.every(k=>v[k]!=null))try{validateSpectrum(v)}catch(e){errors.push(e)}
   document.querySelectorAll(".validation").forEach(e=>e.remove());
   for(const e of errors) if(e.field) {
     $(e.field).setAttribute("aria-invalid","true");
@@ -156,8 +159,9 @@ function updateStudio(persist=true) {
     cuts(state);
     proState=calculations(state,v);
   }
+  refreshAnalysis(state,v,errors);
   const msg=L("Material sets density only. Check the modulus, yield strength, weld allowable and price against your specifications.",
-    "Pilihan bahan hanya mengatur massa jenis. Sesuaikan modulus, tegangan luluh, batas geser las, dan harga dengan spesifikasi proyek.");
+    "Bahan menentukan massa jenis. Sesuaikan modulus, tegangan luluh, batas geser las, dan harga dengan spesifikasi proyek.");
   $("materialNote").textContent=$("material").selectedOptions[0].textContent+" · "+num(+v.material)+" kg/m³. "+msg;
   $("error").replaceChildren();
   if(errors.length){
@@ -167,7 +171,7 @@ function updateStudio(persist=true) {
     $("error").append(link);
   } else if(proState?.warnings.length) {
     const link=document.createElement("a");
-    link.href="#checks";
+    link.href=$("structureAlert").textContent?"#structure":"#checks";
     link.textContent=proState.warnings.join(" ");
     $("error").append(link);
   }
@@ -175,7 +179,8 @@ function updateStudio(persist=true) {
   for(const k of ["json","report","package","zip"]) $(k).disabled=blocked;
   for(const k of ["csv","step","dxf","cad"]) $(k).disabled=!state;
   $("shop").disabled=$("drawing").disabled=!state||!v.projectname||!v.revision;
-  $("limitWarning").textContent=(proState?.warnings||[]).join(" ");
+  for(const k of ["shop","drawing","step","cad","dxf","zip","package"])if(!proState?.geometryCheck)$(k).disabled=true;
+  $("limitWarning").textContent=(proState?.warnings||[]).filter(w=>!$("structureAlert").textContent.includes(w)).join(" ");
   $("quotecsv").disabled=!proState?.quote;
   if(blocked) $("status").textContent=L("Fix inputs to save or export ZIP","Perbaiki isian untuk menyimpan atau mengunduh ZIP");
   else if(persist) {
@@ -197,7 +202,7 @@ function save(name,content,type="text/plain") {
 }
 function printReport(){
   const section=(heading,ids)=>`<h2>${heading}</h2>${ids.map(k=>$(k).outerHTML.replace(/ id="[^"]+"/g,"")).join("")}`;
-  const fields=keys.filter(k=>!["projectname","revision","design","material"].includes(k)).map(k=>
+  const fields=keys.filter(k=>!analysisKeys.includes(k)&&!["projectname","revision","design","material"].includes(k)).map(k=>
     `<div>${escapeXML($(k).labels[0].firstChild.textContent)}${defs.some(d=>d[0]===k)?" (mm)":""} · ${escapeXML($(k).selectedOptions?.[0].textContent ?? $(k).value)}</div>`).join("");
   $("printout").innerHTML=`<div class="sheet">${drawing(state)}
     <p>${escapeXML($("levels").textContent)}</p><p>${escapeXML(document.querySelector(".note").firstChild.textContent)}</p></div>
@@ -210,11 +215,19 @@ function printReport(){
       ${section(L("Rail and weld","Palang dan las"),["materialNote","beamresult","weldresult"])}
       <p>${proState.warnings.join(" ")}</p>
       <p>${Array.from($("checks").closest("section").querySelectorAll(".split p"),p=>p.textContent).join(" ")}</p>
-    </div>`;
+    </div>${analysisPrint()}`;
 }
 function bind() {
+  $("compareFrames").onclick=compareLayouts;
+  $("shape").onchange=()=>{if(proState?.frame)diagram(proState.frame)};
   for(const k of keys) $(k).addEventListener("input",()=>{
+    if(k==="fatigueType"){
+      for(const id of ["snRef","snCycles","snSlope"])$(id).value=$(k).value==="custom"?"":defaults(id);
+      if($(k).value==="off")for(const id of analysisKeys.slice(12))$(id).value=defaults(id);
+    }
     if(k==="material") {
+      $("fatigueType").value="off";
+      for(const id of analysisKeys.slice(9))$(id).value=defaults(id);
       // A change of alloy must not silently reuse the previous design values.
       for(const f of ["elastic","yield","wallow"]) $(f).value="";
       toast(L("Enter properties for this material under Checks.","Isi sifat bahan di bagian Perhitungan."));
@@ -239,7 +252,7 @@ function bind() {
     const previous=config();
     assign(Object.fromEntries(keys.map(k=>[k,defaults(k)])));
     turn=0;
-    $("viewmode").value="iso";
+    $("viewmode").value="iso";$("shape").value="motion";
     render();
     const undo=document.createElement("button");
     undo.textContent=L("Undo reset","Batalkan");
@@ -265,11 +278,13 @@ function bind() {
     }finally{event.target.value=""}
   };
   const downloads={
+    analysisFile:()=>["analysis.json",JSON.stringify(frameData(),null,2),"application/json"],
+    memberCSV:()=>["members.csv",membersCSV(),"text/csv"],
     shop:()=>["workshop.zip",zipStore({
       "drawing.svg":drawing(state), "cuts.csv":cutCSV(state),
       "frame.step":FabCad.step(state), "plan.dxf":planDXF(state),
       "README.txt":[
-        "FABFRAME 3.2 · "+$("projectname").value+" / "+$("revision").value,
+        "FABFRAME 4.0 · "+$("projectname").value+" / "+$("revision").value,
         $("material").selectedOptions[0].textContent+" · "+$("spec").textContent,
         $("bars").textContent+" · "+$("levels").textContent, $("packstatus").textContent,
         L("Preliminary geometry only. Check loads, joints, material grade and tolerances before cutting.",

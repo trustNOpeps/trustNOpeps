@@ -54,3 +54,104 @@ test('independent beam reference, zero force and input boundaries',()=>{
   assert.throws(()=>FabPro.weld({force:1,leg:2,length:10,count:1.5,allowable:80}));
   assert.equal(FabPro.quote({bars:2,price:180000,labor:150000,finish:20000,delivery:10000,markup:20,tax:10}).total,712800);
 });
+
+const Frame=require('../frame.js');
+const base={elastic:200000,nu:.3,support:'fixed',gravity:'off',at:'shared',fx:0,fy:0,fz:1000};
+function near(x,y,abs=1e-7) {assert.ok(Math.abs(x-y)<abs, x+' differs from '+y)}
+test('3D beam cantilever against axial, torsion and both bending solutions',()=>{
+  const S=Frame.section(30,2,200000,.3), L=830;
+  const K=Frame.element(L,S).K.slice(6).map(row=>row.slice(6));
+  const F=Frame.factor(K);
+  const x=Frame.solve(F,[145,260,355,780,0,0]);
+  near(x[0],145*L/(S.A*S.E));
+  near(x[1],260*L**3/(3*S.E*S.I));
+  near(x[2],355*L**3/(3*S.E*S.I));
+  near(x[3],780*L/(S.G*S.J));
+  near(x[4],-355*L**2/(2*S.E*S.I));
+  near(x[5],260*L**2/(2*S.E*S.I));
+  assert.equal(Frame.factor([[1,0],[0,0]]),null);
+});
+test('nine independent 2026-11-29 frame references, unrounded tolerance',()=>{
+  for(const [design,values] of [
+    ['upper',[[.003823,1.116],[.166658,24.332],[.155945,5.021]]],
+    ['open',[[.003823,1.116],[.160774,23.937],[.124911,3.909]]],
+    ['mid',[[.003823,1.116],[.139922,22.627],[.065001,2.912]]]
+  ]) {
+    const q=calculate({...p,design});
+    [{},{at:'front',fz:500},{fx:100,fz:0}].forEach((patch,i)=>{
+      const a=Frame.analyse(q,{...base,...patch});
+      near(a.peakMM,values[i][0],.000001);
+      near(a.critical.peakMPa,values[i][1],.001);
+      assert.ok(a.balance<1e-8&&a.modeError<1e-5);
+    });
+  }
+});
+test('column eigenvalues, pinned, fixed and cantilever Euler solutions',()=>{
+  const S=Frame.section(30,2,200000,.3), L=1400, n=12;
+  const block=Frame.element(L/n,S);
+  for(const [factor,held] of [[1,[0,2*n]],[.5,[0,1,2*n,2*n+1]],[2,[0,1]]]){
+    const free=Array.from({length:2*(n+1)},(_,i)=>i).filter(i=>!held.includes(i));
+    const [K,H]=['K','H'].map(key=>{
+      const M=free.map(()=>Array(free.length).fill(0));
+      for(let j=0;j<n;j++)for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+        const i=free.indexOf(2*j+a), k=free.indexOf(2*j+b),m=[1,5,7,11];
+        if(i>=0&&k>=0)M[i][k]+=block[key][m[a]][m[b]];
+      }
+      return M;
+    });
+    const cr=Frame.buckling(K,H);
+    near(cr.lambda/(Math.PI**2*S.E*S.I/(factor*L)**2),1,.0002);
+    assert.ok(cr.residual<1e-5);
+    assert.equal(Frame.buckling(K,H.map(row=>row.map(x=>-x))),null);
+  }
+});
+test('gravity balances at all feet and eccentric loads produce anchor demand',()=>{
+  const q=calculate({...p,design:'mid'});
+  for(const support of ['fixed','pinned']){
+    const a=Frame.analyse(q,{...base,support,gravity:'on',fx:100,fy:-65,at:'leg4'});
+    assert.ok(a.balance<1e-8);
+    near(a.reactions.reduce((sum,r)=>sum+r.force[2],0),1000+q.mass*9.80665,1e-6);
+    if(support==='pinned')for(const r of a.reactions)near(Math.hypot(...r.moment),0,1e-5);
+    assert.ok(a.reactions.some(r=>r.force[2]<0));
+  }
+});
+test('elastic response doubles and buckling multiplier halves',()=>{
+  const q=calculate(p), a=Frame.analyse(q,base), b=Frame.analyse(q,{...base,fz:2000});
+  near(a.lambda,b.lambda*2,.0001);
+  near(2*a.peakMM,b.peakMM);
+  for(const r of a.reactions)near(r.force[2],250);
+  const z=Frame.analyse(q,{...base,fz:0});
+  assert.equal(z.lambda,null);near(z.peakMM,0);
+});
+test('mesh sensitivity in all layouts, combined loading',()=>{
+  for(const design of ['upper','open','mid']){
+    const q=calculate({...p,design}),v={...base,gravity:'on',fx:100,fy:20,at:'front'};
+    const a=Frame.analyse(q,v,4),b=Frame.analyse(q,v,8);
+    near(a.peakMM/b.peakMM,1,.02);
+    near(a.lambda/b.lambda,1,.01);
+    near(a.critical.peakMPa/b.critical.peakMPa,1,.01);
+  }
+});
+test('two-block Miner damage uses range, handles zero load and rejects invalid cycles',()=>{
+  const curve={ref:80,cycles:2e6,m:3},blocks=[{min:-1,max:1,n:1e6},{min:0,max:1,n:2e6}];
+  const f=Frame.fatigue(40,curve,blocks);
+  near(f.damage,.625);near(f.bins[0].life,2e6);
+  near(Frame.fatigue(0,curve,blocks).damage,0);
+  assert.throws(()=>Frame.fatigue(40,curve,[{min:1,max:1,n:4000}]));
+  const v={...base,at:'front',curve,blocks},q=calculate(p);
+  near(Frame.analyse(q,v).fatigue.damage,Frame.analyse(q,{...v,gravity:'on'}).fatigue.damage);
+});
+test('preflight rejects mismatched cuts, displaced solids and open shells',()=>{
+  const q=calculate({...p,s:32.1,w:712.5,t:1.8,h:802.3});
+  const a=Frame.inspect(q);assert.equal(a.interfaces,16);
+  near(a.volumeMm3,q.mass*1e9/q.rho,.0001);
+  const bad=structuredClone(q);bad.bins[0].cuts[0].l++;
+  assert.throws(()=>Frame.inspect(bad));
+  const shifted=structuredClone(q);shifted.parts[4][0]++;
+  assert.throws(()=>Frame.inspect(shifted));
+  const original=Cad.tubeMesh;
+  try{
+    Cad.tubeMesh=(...args)=>{const m=original(...args);m.faces.pop();return m};
+    assert.throws(()=>Frame.inspect(q));
+  }finally{Cad.tubeMesh=original}
+});

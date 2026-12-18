@@ -1,4 +1,4 @@
-// All exports use the same validated state. Package schema 3.2, project schema 3.
+// All exports use the same validated state. Package schema 4.0, project schema 4.
 function quoteCSV(a) {
   const rows = [
     [L("Stock bars","Bahan"),a.material], [L("Labour","Ongkos kerja"),val("labor")],
@@ -17,7 +17,7 @@ function cutCSV(q) {
 }
 function planDXF(q) {
   let s =
-    "999\nFABFRAME v3.2 top plan; units mm; origin outside lower-left; +X width, +Y depth, +Z up.\n0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
+    "999\nFABFRAME v4.0 top plan; units mm; origin outside lower-left; +X width, +Y depth, +Z up.\n0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
   for (const [x, y, z, a, b] of q.parts.filter(
     (p) => p[2] === 0 || Math.abs(p[2] - (q.h - q.s)) < 1e-8,
   )) {
@@ -105,7 +105,7 @@ function zipStore(files) {
 function archive(q,a) {
     const manifest = {
       format: "fabframe-manufacturing-package",
-      version: "3.2",
+      version: "4.0",
       project: $("projectname").value,
       revision: $("revision").value,
       units: "mm",
@@ -145,7 +145,7 @@ function archive(q,a) {
       ],
       limitations: [
         "No weld geometry represented",
-        "No global frame structural analysis or design approval",
+        "Ideal linear frame only. No local buckling, weld fatigue or design approval",
         "Verify imported geometry, tolerances, loads and joints before production",
       ],
     };
@@ -157,14 +157,17 @@ function archive(q,a) {
       "quotation.csv": quoteCSV(a.quote),
       "project.json": JSON.stringify(config(), null, 2),
       "frame.FCMacro": macro(q),
-      "screening.json": JSON.stringify(a, null, 2),
+      "screening.json": JSON.stringify({beam:a.beam,weld:a.weld,quote:a.quote,warnings:a.warnings}, null, 2),
+      "analysis.json": JSON.stringify(frameData(),null,2),
+      "members.csv": membersCSV(),
       "manifest.json": JSON.stringify(manifest, null, 2),
       "README.txt": [
-        "FABFRAME 3.2 · "+$("projectname").value+" / "+$("revision").value,
+        "FABFRAME 4.0 · "+$("projectname").value+" / "+$("revision").value,
         L("Preliminary layout in mm. X right, Y back, Z up. See manifest.json for member IDs, assumptions and warnings.",
           "Rancangan awal dalam mm. X ke kanan, Y ke belakang, Z ke atas. Lihat manifest.json untuk ID komponen, asumsi, dan peringatan."),
         L("Check materials, costs, joints, tolerances, load capacity and stability before fabrication. No design approval.",
           "Periksa bahan, harga, sambungan, toleransi, daya dukung, dan stabilitas sebelum fabrikasi. Dokumen ini bukan persetujuan desain."),
+        $("stabilityNote").textContent, $("cadCheck").textContent,
         $("packstatus").textContent, $("materialNote").textContent, ...a.warnings,
       ].join("\n"),
     };
@@ -172,5 +175,5 @@ function archive(q,a) {
 }
 
 function macro(q) {
-  return `# FABFRAME 3.2 - editable boolean construction, millimetres\nimport FreeCAD as App\nimport Part, Import, os, tempfile\ntry:\n    from PySide import QtWidgets\nexcept ImportError:\n    from PySide import QtGui as QtWidgets\nfolder = QtWidgets.QFileDialog.getExistingDirectory(None, 'Choose parent export folder')\nif folder:\n    folder = tempfile.mkdtemp(prefix='fabframe-',dir=folder)\n    doc = App.newDocument('FabFrame')\n    parts = ${JSON.stringify(q.parts)}\n    t = ${q.t}\n    objects = []\n    for i, (x,y,z,a,b,c,axis) in enumerate(parts):\n        outer = doc.addObject('Part::Box','Outer_%02d' % i)\n        outer.Length, outer.Width, outer.Height = a,b,c\n        outer.Placement.Base = App.Vector(x,y,z)\n        dims = [a-2*t,b-2*t,c-2*t]\n        pos = [x+t,y+t,z+t]\n        dims[axis] = [a,b,c][axis]+2\n        pos[axis] = [x,y,z][axis]-1\n        inner = doc.addObject('Part::Box','Void_%02d' % i)\n        inner.Length,inner.Width,inner.Height = dims\n        inner.Placement.Base = App.Vector(*pos)\n        tube = doc.addObject('Part::Cut','Tube_%02d' % (i+1))\n        tube.Base, tube.Tool = outer,inner\n        doc.recompute()\n        if tube.Shape.isNull() or not tube.Shape.isValid():\n            raise RuntimeError('Invalid tube geometry')\n        outer.Visibility = False\n        inner.Visibility = False\n        objects.append(tube)\n    doc.recompute()\n    if App.GuiUp:\n        import FreeCADGui as Gui\n        Gui.activeDocument().activeView().viewAxonometric()\n        Gui.activeDocument().activeView().fitAll()\n    doc.saveAs(os.path.join(folder,'fabframe.FCStd'))\n    Import.export(objects,os.path.join(folder,'fabframe.step'))\n    App.Console.PrintMessage('Exported: '+folder+'\\n')\n`;
+  return `# FABFRAME 4.0 - editable boolean construction, millimetres\nimport FreeCAD as App\nimport Part, Import, os, tempfile\ntry:\n    from PySide import QtWidgets\nexcept ImportError:\n    from PySide import QtGui as QtWidgets\nfolder = QtWidgets.QFileDialog.getExistingDirectory(None, 'Choose parent export folder')\nif folder:\n    folder = tempfile.mkdtemp(prefix='fabframe-',dir=folder)\n    doc = App.newDocument('FabFrame')\n    parts = ${JSON.stringify(q.parts)}\n    t = ${q.t}\n    objects = []\n    for i, (x,y,z,a,b,c,axis) in enumerate(parts):\n        outer = doc.addObject('Part::Box','Outer_%02d' % i)\n        outer.Length, outer.Width, outer.Height = a,b,c\n        outer.Placement.Base = App.Vector(x,y,z)\n        dims = [a-2*t,b-2*t,c-2*t]\n        pos = [x+t,y+t,z+t]\n        dims[axis] = [a,b,c][axis]+2\n        pos[axis] = [x,y,z][axis]-1\n        inner = doc.addObject('Part::Box','Void_%02d' % i)\n        inner.Length,inner.Width,inner.Height = dims\n        inner.Placement.Base = App.Vector(*pos)\n        tube = doc.addObject('Part::Cut','Tube_%02d' % (i+1))\n        tube.Base, tube.Tool = outer,inner\n        doc.recompute()\n        if tube.Shape.isNull() or not tube.Shape.isValid():\n            raise RuntimeError('Invalid tube geometry')\n        outer.Visibility = False\n        inner.Visibility = False\n        objects.append(tube)\n    doc.recompute()\n    if App.GuiUp:\n        import FreeCADGui as Gui\n        Gui.activeDocument().activeView().viewAxonometric()\n        Gui.activeDocument().activeView().fitAll()\n    doc.saveAs(os.path.join(folder,'fabframe.FCStd'))\n    Import.export(objects,os.path.join(folder,'fabframe.step'))\n    App.Console.PrintMessage('Exported: '+folder+'\\n')\n`;
 }

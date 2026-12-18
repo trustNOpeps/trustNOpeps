@@ -1,8 +1,14 @@
-# FABFRAME 3.2
+# FABFRAME 4.0
 
 [Open the planner](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Case study](../../projects/fabframe.md)
 
 Plan one rectangular stand or bench made from square hollow sections. Set the outside dimensions, choose one to three levels of rails and inspect the projected frame. The cut list, stock allocation, mass, cost and CAD exports use the same member coordinates. English and Indonesian are available throughout the interface. No account or third-party runtime is required.
+
+## Compare structural options
+
+[Frame model, load conventions, benchmarks and limitations](docs/analysis.md)
+
+Choose the force location, anchorage and gravity, then compare the three layouts under the same external load. Review the nodal movement, member stresses, reactions and first elastic buckling mode. For repeated proportional loading, select an example or specify an S–N curve. The analysis JSON includes the inputs, equilibrium residual, mesh and member results. The CSV uses the drawing IDs. These are preliminary estimates. Neither the global model nor the separate rail and weld panels establish a safe working load.
 
 ## Try a small job
 
@@ -10,7 +16,7 @@ Start with 600 × 400 × 700 mm, 30 × 30 × 2 mm mild steel and two rail levels
 
 ## File handoff
 
-* **Save JSON** preserves parameters for later editing. Versions 2 and 3 are readable. The active valid project is stored locally, so keep separate copies when changing projects or devices.
+* **Save JSON** preserves parameters for later editing. Versions 2, 3 and 4 are readable. The active valid project is stored locally, so keep separate copies when changing projects or devices.
 * **Workshop ZIP** includes STEP solids, a top view DXF, a dimensioned SVG with member origins, a cut CSV and notes. It omits the quote and editable project. The drawing still includes the project name and revision.
 * **Full ZIP** adds the editable JSON, quote CSV, FreeCAD macro, calculation results and manifest. The manifest maps the M01… member IDs to STEP solids in order. Coordinates are in millimetres from the front left floor corner, with X right, Y back and Z up.
 * **Print / PDF** includes the layout, cut plan, assumptions, estimate and checks. STEP carries separate solids. Use the FreeCAD macro for editable boolean features. DXF is a 1:1 top projection, not a CNC toolpath.
@@ -33,4 +39,4 @@ python apps/fabframe/tests/acceptance.py
 
 The [release workflow](../../.github/workflows/fabframe-acceptance.yml) pins the CAD and browser dependencies. The acceptance test checks Chromium downloads, archive integrity, member IDs, STEP geometry with Open CASCADE, DXF with ezdxf and macro syntax. It does not run the FreeCAD GUI or verify proprietary CAD imports.
 
-Canonical source lives on main. The eight static files in gh-pages/apps/fabframe publish the app. Roll back a release by reverting its scoped commit on each branch, leaving unrelated portfolio paths unchanged.
+Canonical source lives on main. The ten static files in gh-pages/apps/fabframe publish the app. Roll back a release by reverting its scoped commit on each branch, leaving unrelated portfolio paths unchanged.

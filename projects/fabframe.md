@@ -1,4 +1,4 @@
-# FABFRAME 4.0
+# FABFRAME 4.1
 
 [Open the planner](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Compare layouts](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/#structure) · [Engineering notes](../apps/fabframe/docs/analysis.md) · [Source](../apps/fabframe/)
 
@@ -29,6 +29,12 @@ Perhitungan contoh mengasumsikan keempat kaki terjepit, sambungan kaku, beban 50
 * [Numerical tests](../apps/fabframe/tests/check.cjs) compare the solver with cantilever solutions, three Euler end conditions, nine historical load cases, a mesh refinement and a two-block fatigue calculation.
 * [A separate Python calculation](../apps/fabframe/tests/reference.py) reconstructs stiffness and load terms from the exported mesh using numerical integration. The comparison covers 54 combinations of layout, support and load position. It checks nodal translations, reactions and the first elastic buckling factor.
 * [CAD tests](../apps/fabframe/tests/acceptance.py) reopen representative STEP and DXF exports, inspect individual hollow sections and check drawing coordinates. [FreeCAD](../apps/fabframe/tests/freecad_check.py) loads each STEP file and saves and reopens an FCStd document.
-* [Release workflow](https://github.com/trustNOpeps/trustNOpeps/actions/runs/50296939588) · [Model scope and references](../apps/fabframe/docs/analysis.md)
+* [Release workflow](https://github.com/trustNOpeps/trustNOpeps/actions/runs/50309151988) · [Model scope and references](../apps/fabframe/docs/analysis.md)
 
-A commercial job still needs verified material data, load combinations, support details, appropriate design checks and review by a qualified engineer. The ideal model excludes local buckling, nonlinear contact, real weld fatigue and manufacturing variation. FreeCAD GUI macro execution, proprietary CAD imports, physical tests and customer willingness to pay remain unverified.
+A commercial job still needs verified material data, load combinations, support details, appropriate design checks and review by a qualified engineer. The wall check uses an ideal plate. The second-order model allows moderate rotations. Weld toe fatigue requires a separate stress history and a matching curve. The [FreeCAD GUI test](../apps/fabframe/tests/gui.FCMacro) runs four exported macros and reopens their outputs. Proprietary CAD imports, physical performance, certification and paid demand still require independent evidence.
+
+## How much does the initial shape matter?
+
+For the example above, a 1 mm deviation in either direction of the first elastic mode gives about 0.1628 mm of additional movement under load. The linear result is 0.16272 mm. In this case adding rails makes a larger difference than the trial deviation.
+
+Pada contoh ini, penambahan palang lebih berpengaruh terhadap perpindahan daripada deviasi awal 1 mm. Ulangi perbandingan dengan beban dan tumpuan yang sesuai untuk proyek Anda.

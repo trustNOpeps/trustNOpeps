@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PumpOps | Energi dan biaya siklus hidup</title>
+<meta name="description" content="Compare pump electricity costs, energy use and discounted life-cycle costs by load profile.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#162f3c;font:15px/1.5 system-ui,sans-serif}
+nav{background:#132f40;color:white}nav div,main{max-width:1200px;margin:auto;padding:18px 4%}nav div{display:flex;align-items:center;flex-wrap:wrap;gap:16px}nav b{font-size:21px;margin-right:auto}nav a{color:#e9fffb}button,.button{font:inherit;color:white;background:#076663;border:0;padding:10px 15px;border-radius:5px;cursor:pointer}nav button{border:1px solid #89bab6;padding:5px 12px;background:transparent}
+h1{font:normal clamp(30px,4vw,50px)/1.06 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+h2{font-size:19px;margin:0 0 14px}p,small{color:#425966}small{display:block;font-size:13px}section{padding:clamp(14px,2vw,26px);background:#fff;border:1px solid #d3d9d6;border-radius:9px;margin:15px 0;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px}label{font-weight:600;font-size:14px;display:block}input,textarea,select{display:block;width:100%;padding:9px;font-size:16px;color:inherit;border:1px solid #91a2a7;border-radius:4px;margin:5px 0;background:#fbfcfc}textarea{font:14px/1.6 monospace;resize:vertical}input[type=checkbox]{display:inline;width:auto;accent-color:#056963}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;align-items:end}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;text-align:right;overflow-wrap:anywhere;border-bottom:1px solid #e3e9eb}td:first-child,th:first-child{text-align:left}tr:last-child td{font-weight:650}article{min-width:0}#error{color:#96281e}section.dark{background:#173545;color:white}.dark small{color:#b6deda}.dark strong{display:block;font:normal clamp(23px,3vw,35px) Georgia;overflow-wrap:anywhere;margin:5px 0 12px}i{display:block;height:12px;background:#117c71;border-radius:2px;margin:4px 0 9px}i:first-of-type{background:#36536b}.tools{display:flex;flex-wrap:wrap;gap:8px}summary{cursor:pointer}#printData{display:none}a{color:#096962}
+@media(max-width:800px){.grid{display:block}table{font-size:13px;table-layout:fixed}td:first-child,th:first-child{width:38%}}
+@media print{nav,form,.tools{display:none}.grid,#printData{display:block}#printData{white-space:pre-wrap;overflow-wrap:anywhere}body,section.dark,.dark small{color:#000;background:white}section{break-inside:avoid;padding:10px}h1{font-size:24px}i{print-color-adjust:exact}}
+</style></head>
+<body><nav><div><b>PumpOps</b><a href="studio.html" id="back">Studio</a><a href="index.html">VFD</a><button id="lang" type="button">EN</button></div></nav>
+<main>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="grid"><form id="inputs" novalidate></form><article><div role="alert" id="error"></div><div id="output" aria-live="polite"></div><div class="tools" id="tools"></div></article></div>
+<pre id="printData"></pre>
+</main>
+<script src="curve-core.js"></script><script src="lifecycle.js"></script></body></html>

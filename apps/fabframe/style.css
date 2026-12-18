@@ -200,3 +200,35 @@ footer{font-size:13px;padding:12px 0 36px}
   .controls .cols+label,.controls label+label:has(select){margin-top:8px}
   .bench{min-height:490px}
 }
+
+.structural .cols,.structural .cols+label,.structural h3,#cadCheck{margin:0 0 14px}
+.structural .split{gap:4%}
+.structural .split+div{margin-top:16px}
+#structureAlert:not(:empty){padding:12px;background:#fff1e2;color:#84370d;border-left:3px solid #a0461b}
+.structural h3{font-size:14px}
+.plot{background:#f3f6f1;border:1px solid var(--border);border-radius:6px;margin-bottom:15px;padding:10px 15px}
+.plot .row{margin:0}
+.plot select{width:auto;max-width:100%;font-size:14px}
+#deform{display:block;width:100%;height:260px}
+#scaleNote,#balance{font:13px/1.5 Consolas,monospace;color:#355747}
+#spectrum{margin-top:12px}
+#spectrum input{padding:7px}
+#spectrum input:read-only{background:#f0f3ec}
+.tableScroll{max-width:100%;overflow-x:auto}
+.tableScroll td,.tableScroll th{white-space:nowrap;padding:8px}
+.tableScroll td:first-child{text-align:left}
+#fatigueResult{overflow-wrap:anywhere}
+#cadCheck{font-size:14px}
+@media(min-width:1081px){nav{gap:clamp(14px,2vw,32px)}}
+@media(max-width:790px){
+  .structural .split{gap:15px}
+  .structural .cols{gap:8px}
+  .plot{padding:10px}
+  #deform{height:auto}
+  .structural .three label{font-size:12px}
+}
+@media print{
+  .sheet .tableScroll{overflow:visible}
+  .sheet .tableScroll td,.sheet .tableScroll th{font-size:8pt;padding:4px}
+  .sheet .params{font-size:9pt}
+}

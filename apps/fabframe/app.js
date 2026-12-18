@@ -70,7 +70,7 @@ function layout() {
   for (const key of ["en","id"]) $(key).setAttribute("aria-pressed", String(lang === key));
   $("nav").innerHTML = [
     ["model", L("Frame","Rangka")], ["cuts", L("Cut plan","Pemotongan")],
-    ["cost", L("Estimate","Biaya")], ["checks", L("Checks","Perhitungan")],
+    ["cost", L("Estimate","Biaya")], ["structure", L("Analysis","Analisis")], ["fatigue", L("Fatigue","Kelelahan")],
     ["files", L("Export","Ekspor")], ["guide",L("Guide","Panduan")]
   ].map(([id,name]) => `<a href="#${id}">${name}</a>`).join("");
   const presets = [["600,400,700",L("Workshop stand","Dudukan alat")],
@@ -117,7 +117,7 @@ function layout() {
         <div class="metrics">${[["mass",L("Net mass","Massa bersih")],["length",L("Cut length","Panjang total")],["bars",L("Stock bars","Batang utuh")],["total",L("Estimate","Estimasi")]].map(([id,title])=>`<div>${title}<strong id="${id}">—</strong></div>`).join("")}</div>
       </article>
     </section>
-    <p class="note">${L("For planning only. Check the loads, joints and tolerances before fabrication.","Gunakan untuk perencanaan awal. Periksa beban, sambungan, dan toleransi sebelum fabrikasi.")} <a href="#checks">${L("Review assumptions","Periksa asumsi")} ↗</a></p>
+    <p class="note">${L("For planning only. Check the loads, joints and tolerances before fabrication.","Gunakan untuk perencanaan awal. Periksa beban, sambungan, dan toleransi sebelum fabrikasi.")} <a href="#structure">${L("Review assumptions","Periksa asumsi")} ↗</a></p>
     <section class="panel">
       ${section("cuts","02",L("Cut plan","Rencana potong"),down("csv",L("Cut list CSV","Daftar potong CSV")))}
       <div class="split">
@@ -151,17 +151,16 @@ function layout() {
         <div class="result" id="quoteresult"></div>
       </div>
     </section>
+    ${analysisPanel()}
     <section class="panel">
-      ${section("checks","04",L("Rail and weld checks","Perhitungan palang dan las"))}
-      <p id="materialNote"></p><div id="limitWarning" role="status"></div>
+      ${section("checks","06",L("Rail and weld checks","Perhitungan palang dan las"))}
+      <p>${L("These separate examples use their own loads. The rail shares the material properties entered above.","Contoh terpisah ini menggunakan beban sendiri. Sifat bahan palang mengikuti data di atas.")}</p><div id="limitWarning" role="status"></div>
       <div class="split">
         <div>
           <h3>${L("Single rail","Satu palang")}</h3>
           <div class="cols">
             ${select("axis",L("Span direction","Arah bentang"),[["width",L("Width","Lebar")],["depth",L("Depth","Kedalaman")]])}
             ${input("load",L("Midspan load (N)","Beban di tengah (N)"),500,0,1e8)}
-            ${input("elastic",L("Elastic modulus (MPa)","Modulus elastisitas (MPa)"),200000,1,1e7)}
-            ${input("yield",L("Yield strength (MPa)","Tegangan luluh (MPa)"),235,1,1e5)}
             ${input("deflimit",L("Deflection limit L/n, n","Batas lendutan L/n, nilai n"),360,1,10000)}
           </div>
           <div class="result" id="beamresult"></div>
@@ -182,8 +181,8 @@ function layout() {
       </div>
     </section>
     <section class="panel">
-      ${section("files","05",L("Drawings and files","Gambar dan berkas"))}
-      <div class="actions">
+      ${section("files","07",L("Drawings and files","Gambar dan berkas"))}
+      <p id="cadCheck"></p><div class="actions">
         ${down("step","STEP 3D") }${down("dxf",L("Top plan DXF","Tampak atas DXF"))}${down("drawing",L("Drawing SVG","Gambar SVG"))}
         ${down("cad",L("FreeCAD macro","Makro FreeCAD"))}
         <button id="report">${L("Print / PDF","Cetak / PDF")}</button>
@@ -193,7 +192,7 @@ function layout() {
       <p>${L("Share the workshop ZIP for the drawing, cut list, STEP and DXF without prices. The full ZIP also includes the editable project, estimate, FreeCAD macro and assumptions.","ZIP bengkel berisi gambar, daftar potong, STEP, dan DXF tanpa rincian biaya. ZIP lengkap juga memuat proyek yang bisa disunting, estimasi biaya, makro FreeCAD, dan asumsi perhitungan.")}</p>
     </section>
     <section class="panel">
-      ${section("guide","06",L("Field guide","Panduan"))}
+      ${section("guide","08",L("Field guide","Panduan"))}
       <details><summary>${L("How is mass calculated?","Bagaimana massa dihitung?")}</summary>
         <p>${L("Four full-height legs support the rails. Each rail fits between two legs, so subtract twice the tube width. The mass assumes sharp corners and excludes welds and finishes.","Empat kaki setinggi rangka menopang palang. Panjang palang sama dengan ukuran luar dikurangi dua kali sisi hollow. Massa dihitung dengan asumsi sudut tajam, tanpa las dan lapisan akhir.")}</p>
         <div id="formula"></div>
@@ -207,6 +206,6 @@ function layout() {
         <p>${L("Confirm stock sizes, cut allowances, rail heights and weld access with the fabricator. Verify the section properties, joints, bracing and overall stability for the actual loads. Save a JSON copy before changing devices or starting another project.","Konfirmasikan ukuran bahan, kelonggaran potong, tinggi palang, dan akses las dengan bengkel. Periksa sifat penampang, sambungan, pengaku, serta stabilitas rangka sesuai beban aktual. Simpan salinan JSON sebelum pindah perangkat atau memulai proyek lain.")}</p>
       </details>
     </section>
-    <footer>FABFRAME 3.2 <a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">${L("Source and tests","Kode dan pengujian")} ↗</a></footer>
+    <footer>FABFRAME 4.0 <a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">${L("Source and tests","Kode dan pengujian")} ↗</a></footer>
     <div id="printout"></div>`;
 }

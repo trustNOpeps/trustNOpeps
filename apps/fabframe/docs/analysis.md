@@ -35,6 +35,16 @@ The two blocks scale all external forces proportionally with fixed gravity. For 
 3. Run the [browser and kernel suite](../tests/acceptance.py) with the pinned dependencies in the release workflow. Set FABFRAME_CAD_DIR to a new folder to retain the four STEP fixtures and manifests. With the FreeCAD Python modules on the path, run `python apps/fabframe/tests/freecad_check.py PATH_TO_FIXTURES` to import them and save and reopen FCStd documents. This test does not run the GUI macro.
 4. Before making a real stand, verify the load locations and combinations, support details, material certificate, applicable design rules, weld procedure, clearances and physical measurements. Neither passing tests nor a low calculated utilization certifies a design.
 
+### Independent numerical cross-check
+
+[The reference calculation](../tests/reference.py) reads the exported analysis JSON. It reuses the mesh and application points but constructs stiffness and load terms separately by three-point Gauss quadrature. NumPy solves the dense equations, then diagonalizes the symmetric, Cholesky-transformed geometric matrix. The test compares all nodal translations, all six reactions at each foot and the lowest positive buckling factor. The relative tolerance on the multiplier is 2 × 10⁻⁶. This validates the implementation against a separate solution of the same idealized model. Neither implementation models real connection flexibility.
+
+Run `python apps/fabframe/tests/reference.py fabframe-analysis.json` with NumPy installed to check one exported result. To reproduce the 54-case sweep across three layouts, two support models and nine load positions, run the following command from the repository root.
+
+```sh
+node apps/fabframe/tests/sweep.cjs | python apps/fabframe/tests/reference.py --sweep
+```
+
 ### References
 
 * [OpenSees elastic beam-column formulation](https://opensees.github.io/OpenSeesDocumentation/user/manual/model/elements/elasticBeamColumn.html)

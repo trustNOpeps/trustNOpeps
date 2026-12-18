@@ -124,15 +124,20 @@ const dataTable=(caption,labels,data)=>`<div class="tableScroll" tabindex="0" ro
   <tbody>${data.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 function compareLayouts(){
   const v=analysisValues();
+  const csv=["Layout,Mass_kg,Bars,Estimate_IDR,Peak_mm,Normal_MPa,Elastic_lambda1,Anchor_uplift_N"];
   const data=["upper","open","mid"].map((design,i)=>{
     const label=[L("Top","Atas"),L("Two levels","Dua tingkat"),L("Three levels","Tiga tingkat")][i];
     try {
       const q=model({...v,design}), a=analyseFrame(q,v);
       const quote=FabPro.quote({...v,bars:q.bins.length});
-      return [label,fmt(q.mass,2),q.bins.length,money(quote.total),fmt(a.peakMM,4),fmt(a.critical.peakMPa),fmt(a.lambda,2)];
-    }catch{return [label,L("Unavailable","Tidak tersedia"),"—","—","—","—","—"]}
+      const uplift=Math.max(0,...a.reactions.map(r=>-r.force[2]));
+      csv.push([design,q.mass,q.bins.length,quote.total,a.peakMM,a.critical.peakMPa,a.lambda,uplift].join(","));
+      return [label,fmt(q.mass,2),q.bins.length,money(quote.total),fmt(a.peakMM,4),fmt(a.critical.peakMPa),fmt(a.lambda,2),fmt(uplift,2)];
+    }catch{csv.push(design+",unavailable,,,,,,");return [label,L("Unavailable","Tidak tersedia"),"—","—","—","—","—","—"]}
   });
-  $("alternatives").innerHTML=dataTable(L("Same external load, section, stock and labour rates. Check labour for each layout.","Beban luar, profil, stok, dan ongkos kerja sama. Sesuaikan ongkos tiap opsi."),[L("Rails","Palang"),"kg",L("Bars","Batang"),"IDR","mm","MPa","λ₁"],data);
+  $("alternatives").innerHTML=dataTable(L("Same external load, section, stock and labour rates. Check labour for each layout.","Beban luar, profil, stok, dan ongkos kerja sama. Sesuaikan ongkos tiap opsi."),[L("Rails","Palang"),"kg",L("Bars","Batang"),"IDR",L("Motion mm","Gerak mm"),"σ MPa","λ₁",L("Uplift N","Angkat N")],data);
+  $("alternatives").insertAdjacentHTML("beforeend",down("layoutFile",L("Comparison CSV","Perbandingan CSV")));
+  $("layoutFile").onclick=()=>save("comparison.csv",csv.join("\n"),"text/csv");
 }
 function analysisValues(){
   return Object.fromEntries(keys.map(k=>[k,validate(k,$(k).value)]));
@@ -214,7 +219,10 @@ function refreshAnalysis(q,v,errors) {
     const f=a.fatigue, outside=a.worstCycle>=v.yield;
     const label=v.fatigueType==="demo"?L("Illustration only","Hanya contoh"):L("User curve","Kurva pengguna");
     const info=[[label,a.cyclic.id],...f.bins.map((b,i)=>["Δσ · "+b.index,fmt(b.range,3)+" MPa"]) ];
-    for(const [i,b] of f.bins.entries())info.push(["D"+b.index,fmt(b.damage,6)]);
+    for(const b of f.bins){
+      info.push([L("S–N cycles at Δσ","Siklus S–N pada Δσ")+b.index,fmt(b.life,0)]);
+      info.push(["D"+b.index,fmt(b.damage,6)]);
+    }
     info.push([L("Miner damage Σ n/N","Kerusakan Miner Σ n/N"),fmt(f.damage,6)]);
     rows("fatigueResult",info,outside||f.damage>=1);
     warn(outside,"A cycle reaches nominal yield. Do not use the elastic fatigue estimate.","Siklus mencapai luluh nominal. Estimasi kelelahan elastis tidak berlaku.");

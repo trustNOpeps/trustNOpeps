@@ -5,6 +5,7 @@ from functools import partial
 import xml.etree.ElementTree as ET
 import cadquery as cq
 import ezdxf
+from reference import verify_frame
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
@@ -28,6 +29,7 @@ def verify_zip(path,count):
         assert len(solids)==count and all(x.isValid() for x in solids)
         assert math.isclose(sum(x.Volume() for x in solids),(s*s-(s-2*t)**2)*total,rel_tol=1e-7)
         report=json.loads(z.read("analysis.json"))
+        verify_frame(report)
         assert report["frame"]["balance"]<1e-6 and report["frame"]["lambda"]>0
         assert report["geometry"]["interfaces"]==2*(count-4)
         assert len(z.read("members.csv").decode().splitlines())==count+1
@@ -123,6 +125,9 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
             page.locator("#s").fill("32.1")
             page.locator("#h").fill("802.3")
             page.locator("#t").fill("1.8")
+            page.locator("#support").select_option("pinned")
+            page.locator("#fx").fill("-45")
+            page.locator("#fy").fill("65")
             with page.expect_download() as download:
                 page.locator("#package").click()
             path=pathlib.Path(td)/"fractional.zip"
@@ -155,6 +160,14 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
         assert "Modus" in page.locator("#scaleNote").inner_text()
         page.locator("#compareFrames").click()
         assert page.locator("#alternatives tbody tr").count()==3
+        if width==1440:
+            with page.expect_download() as download:
+                page.locator("#layoutFile").click()
+            assert download.value.suggested_filename=="fabframe-comparison.csv"
+            comparison=pathlib.Path(td)/"comparison.csv"
+            download.value.save_as(comparison)
+            rows=list(csv.reader(io.StringIO(comparison.read_text())))
+            assert len(rows)==4 and [int(r[2]) for r in rows[1:]]==[1,2,2]
         page.locator("#gravity").select_option("off")
         assert "0,16077" in page.locator("#globalResult").inner_text()
         page.locator("#support").select_option("pinned")

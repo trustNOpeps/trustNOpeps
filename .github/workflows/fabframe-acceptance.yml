@@ -23,6 +23,8 @@ jobs:
       - run: |
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || true)"
           if [ -z "$CHROMIUM_PATH" ]; then python -m playwright install --with-deps chromium; fi
+          export OPENBLAS_NUM_THREADS=1
+          node apps/fabframe/tests/sweep.cjs | python apps/fabframe/tests/reference.py --sweep
           FABFRAME_CAD_DIR="$RUNNER_TEMP/frame-cad" python apps/fabframe/tests/acceptance.py
       - name: Check STEP in headless FreeCAD and reopen native FCStd
         timeout-minutes: 10

@@ -4,10 +4,10 @@ base=sys.argv[1].rstrip('/')+'/'
 root=pathlib.Path(__file__).resolve().parents[1]/'apps/pumpops'
 for attempt in range(15):
     try:
-        for name in ('index.html','curve-core.js','curve-app.js','vendor/xlsx.full.min.js'):
-            with urllib.request.urlopen(base+name+'?v=3',timeout=20) as r:
+        for name in ('index.html','legacy-id.js','studio.html','studio.css','studio.js','pumps.js','hydro.js','maintenance.js','maintenance.html','network.html','network.js','lifecycle.html','lifecycle.js','curve-core.js','curve-app.js','vendor/xlsx.full.min.js'):
+            with urllib.request.urlopen(base+name+'?v=4',timeout=20) as r:
                 assert hashlib.sha256(r.read()).digest()==hashlib.sha256((root/name).read_bytes()).digest(),name
-        print('PASS runtime source bytes 4',flush=True)
+        print('PASS runtime source bytes 16',flush=True)
         break
     except Exception:
         if attempt==14: raise
@@ -20,7 +20,7 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('dialog',lambda d:d.accept())
-        assert page.goto(base+'?v=3',wait_until='domcontentloaded').ok
+        assert page.goto(base+'?v=4',wait_until='domcontentloaded').ok
         assert page.locator('#cv-rows tr').count()==2
         assert 'All profiles meet' in page.locator('#cv-error').inner_text()
         assert page.locator('#cv-summary > div').count()==10
@@ -77,3 +77,7 @@ with sync_playwright() as p:
         print('PASS viewport',width,'fixed duty, curves, VFD, service gate, CSV/JSON/XLSX, restore, print',flush=True)
         c.close()
     browser.close()
+
+# Run the system studio regression against this same base URL.
+import subprocess
+subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("pumpops_studio_qa.py")), base], check=True)

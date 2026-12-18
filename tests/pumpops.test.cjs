@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const html = fs.readFileSync("apps/pumpops/index.html","utf8");
+const html = fs.readFileSync("apps/pumpops/index.html","utf8").replace(/\r\n/g,"\n");
 const match = html.match(/function compute\(v\)\{[\s\S]*?\}\nfunction recalc/);
 assert.ok(match, "compute() must be present in the distributed app");
 const compute = vm.runInNewContext("(" + match[0].slice(0, - "\nfunction recalc".length) + ")", {});
@@ -18,3 +18,7 @@ near(r.npv,-100000+980665/(1.1)+980665/(1.1*1.1),0.00001);
 r=compute({...base,eff:100,motor:100,target:50,targetmotor:100,extra:0});
 assert.ok(r.annual<0);assert.equal(r.payback,null);
 console.log("PASS PumpOps: hydraulic power, energy, zero-rate NPV, discounted NPV, payback and negative savings");
+// The existing CI job calls this file directly. The node --test glob discovers each suite separately.
+if (!process.env.NODE_TEST_CONTEXT) {
+  for(const suite of ['hydro','selection','network','lifecycle','maintenance']) require('./pumpops-'+suite+'.test.cjs')
+}

@@ -1,0 +1,34 @@
+# PumpOps 4 | Pump system assessment
+
+[Launch Studio](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/studio.html) · [Energy & VFD](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/) · [Benchmarks, standards and pilot criteria](../../projects/pumpops-research.md)
+
+For MEP design reviews and facility energy screening. All calculations run in the browser. Save a separate project per scenario before leaving. No telemetry, cloud account, manufacturer catalogue or commercial performance guarantee. ID and EN interfaces share SI field names, CSV keys and some English messages.
+
+## Worked assessment
+
+1. Open Studio. The two units reproduce the earlier synthetic V3 curve, B on standby. Water at 20 °C, atmospheric free surfaces 2 and 18 m above the pump, 10 m of 150 mm suction pipe and 100 m of 100 mm discharge pipe. At 80 m³/h the system needs 24.79178 m, while A supplies 44 m. The unthrottled result is about 115.318 m³/h at 33.873 m, 15.804 kW electrical. Do not report savings against an 80 m³/h alternative without equalizing service.
+2. Edit boundaries, absolute or gauge kPa and local barometer. Use zero velocity at large free surfaces. For a closed loop specify pressure, elevation and velocity at the same reference node before suction losses. Supply measured custom fluid properties at the working temperature. Newtonian single-phase service only. A viscous fluid may need corrected vendor curves.
+3. Enter one pipe per line in flow order. S or D, material label, length m, internal diameter mm, roughness mm, sum of fitting K and **additional** equivalent metres. Do not count a fitting twice. Include entrance, exit and valves explicitly. Material names never silently set roughness. Diameter comparison holds target flow, K and extra lengths constant. Recheck fittings and capital cost separately.
+4. Download the CSV example. Keep the exact header. Use decimal points, one ID per physical unit and a source reference on every row. Enter flow m³/h, head m, efficiency %, NPSHr m or blank, speed %, trim % of original diameter, POR and AOR bounds at reference speed in m³/h, active 1 or 0. Repeat settings across the unit. Set every B row to 1 for series or parallel tests. Verify permissions, fluid, impeller, reference speed, test conditions and NPSH definition before use.
+5. Inspect the predicted intersections, BEP samples, unit loads, stage combinations and suction conditions. Click a pipe to inspect it. Use chart controls to zoom, pan and save SVG. Print in the browser to PDF, save results as CSV/XLSX or JSON, reload project or assessment JSON. The report prints the selected view. Keep the inputs with the results.
+6. Compare equivalent operating profiles in the VFD or lifecycle tools. The cost link transfers proposed grid kW only. Confirm duty independently. Trace each emissions factor to the applicable region and period. Import dated inspection data into Maintenance. Verify indicators with measurements and qualified personnel before maintenance decisions.
+
+## Engineering basis
+
+With Q converted to m³/s, v = 4Q/(πD²), Re = ρvD/μ. Darcy loss = [f(L+Le)/D + ΣK]v²/(2g). Laminar f = 64/Re, transitional interpolation from 2,000 to 4,000, then iterative Colebrook, with Haaland comparison. Water density and viscosity use [IAPWS liquid water](https://iapws.org/public/documents/fKF3T/LiquidWater.pdf) near 0.1 MPa with [saturation pressure](https://iapws.org/public/documents/6dGkr/Supp-sat.pdf). Zero °C uses triple-point vapour pressure. Verify pressure effects beyond ambient. SG uses 1000 kg/m³ as reference.
+
+TDH = Δz + Δp/(ρg) + Δ(v²)/(2g) + Σloss. EGL at segment ends is gauge total head including pump rise, HGL subtracts local velocity head. Intermediate elevations are required for local pressure interpretation. NPSHa = (p1 absolute − pv)/(ρg) + z1 + v1²/(2g) − suction loss. Minimum source elevation uses current flow and specified reserve only. Check the full operating envelope, intake geometry, uncertainty, temperature and vendor requirements. Joukowsky Δp = ρaΔv assumes sudden full arrest. No reflection, valve history or transient solver.
+
+Piecewise-linear curves, bounded sign scans and bisection. Tangencies between samples may be missed. A unique root does not prove stability. Series adds heads at equal flow with zero interstage loss. Parallel adds flows at common head with ideal check valves and zero branch losses. Check casing pressure, reverse flow, isolations and sequencing. Stages follow active CSV order, no automatic switching. Single mode uses first active unit. Ranking considers each unit individually, including standby. Score = η percent × min(Q/Qd,Qd/Q), gated by duty tolerance, positive duty, known power, known AOR violations and known NPSH deficits. A missing supplier limit still needs review. Sample BEP can differ from the true peak. No shutoff power estimate. Size motors against maximum absorbed power, service factor and site derating.
+
+Speed 1–100% and trim 95–100% are input guards only. Flow scales by their product as fractions, head by its square, efficiency assumed unchanged. Validate against vendor limits. NPSHr withheld after scaling. Hydraulic kW = ρgQH/1000. Divide by pump, motor and drive efficiencies as fractions to estimate grid input.
+
+Network uses a separate steady Hazen–Williams water model. Independent demand snapshots do not simulate tank storage, controls or transients. INP is an interchange export, native EPANET execution unverified. No coupling of network and pump solver. Do not infer acceptance, certification, real savings or confirmed faults.
+
+## Verification and recovery
+
+Run `node --test tests/pumpops*.cjs` from repository root with Node 22+. Serve `python -m http.server 8000 --directory apps/pumpops`. With Playwright and Chrome installed run `python scripts/pumpops_v3_qa.py http://localhost:8000/` for byte checks and both browser suites. Local Chrome checks cover 320–1920 px, data round-trip and print. Numerical tests include IAPWS, Hagen–Poiseuille, analytical intersections, network conservation and discounted cash flow. Retain actual duty readings and independently check supplier curves before a supervised pilot.
+
+Rollback by reverting the scoped PR and restoring only the changed PumpOps files from the preceding gh-pages commit, preserving unrelated projects. Run the same byte and browser checks after recovery.
+
+---

@@ -90,6 +90,7 @@ def verify_zip(path,count):
         if os.getenv("FABFRAME_CAD_DIR"):
             folder=pathlib.Path(os.environ["FABFRAME_CAD_DIR"])
             folder.mkdir(exist_ok=True,parents=True)
+            (folder/(path.stem+".FCMacro")).write_bytes(z.read("frame.FCMacro"))
             (folder/(path.stem+".step")).write_bytes(z.read("frame.step"))
             (folder/(path.stem+".json")).write_bytes(z.read("manifest.json"))
         cuts=list(csv.reader(io.StringIO(z.read("cuts.csv").decode())))

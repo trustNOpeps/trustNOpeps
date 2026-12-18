@@ -155,3 +155,83 @@ test('preflight rejects mismatched cuts, displaced solids and open shells',()=>{
     assert.throws(()=>Frame.inspect(q));
   }finally{Cad.tubeMesh=original}
 });
+
+const Data=require('../evidence.js');
+test('flat plate reference and axial tension does not trigger leg compression',()=>{
+  near(Frame.plate(102,1,210000,.3),75.92003385,.001);
+  const a=Frame.analyse(calculate(p),{...base,fz:-1000});
+  near(a.wall.compressionMPa,0,1e-7);
+});
+test('nonlinear tangent matches central differences including initial curvature',()=>{
+  const d=Array.from({length:12},(_,i)=>.002*Math.sin(i)),seed=d.map(x=>-2.3*x);
+  const e={L:135,local:Frame.element(135,Frame.section(30,2,200000,.3))};
+  const calc=d=>Frame.membrane(e,d,seed,44800000);
+  const {tangent}=calc(d);
+  for(let i=0;i<12;i++){
+    const perturb=h=>calc(d.map((x,j)=>j===i?x+h:x)).correction;
+    const a=perturb(1e-7),b=perturb(-1e-7);
+    for(let j=0;j<12;j++)near((a[j]-b[j])/2e-7,tangent[j][i],1e-4);
+  }
+});
+test('second order axial shortening, imperfection reversal and loss of stability',()=>{
+  const q=calculate(p),v={...base,order:'second',bow:0};
+  const r=Frame.analyse(q,v);
+  near(r.second[0].peakMM,250*685/(200000*224),1e-8);
+  const a=Frame.analyse(q,{...v,bow:1});
+  assert.equal(a.second.length,2);
+  for(const s of a.second){
+    assert.ok(s.converged&&s.ratio<1e-7&&s.peakMM>r.peakMM);
+  }
+  near(a.second[0].peakMM,a.second[1].peakMM,1e-5);
+  assert.equal(Frame.analyse(q,{...v,fz:0,bow:1}).second[0].reason,'no-mode');
+  assert.equal(Frame.analyse(q,{...v,fz:r.lambda*1100}).second[0].reason,'critical');
+});
+test('weld toe extrapolation, reversal, rainflow residuals, history validation',()=>{
+  const f=Data.weld([[0,0],[60,30],[0,0]],80,2e6,3);
+  near(f.range,80);near(f.damage,5e-7,1e-12);
+  const bins=Data.rainflow([0,1,1,4,2,5,0]);
+  assert.deepEqual(bins.map(b=>[b.range,b.n]),[[2,1],[5,.5],[5,.5]]);
+  assert.throws(()=>Data.weld([[0,0],[0,0]],80,2e6,3));
+  assert.throws(()=>Data.observations('1,','weld'));
+});
+test('load test residuals and distinct closed-offer cohorts',()=>{
+  const frame=Frame.analyse(calculate(p),base);
+  near(Data.observations('0,-0.1','trial',frame).rmseMM,.1);
+  assert.throws(()=>Data.observations('999999,1','trial',frame));
+  const groups=Data.observations('100,1\n100,0\n150,0','offers');
+  assert.deepEqual(groups.map(g=>g.conversion),[.5,0]);
+  assert.throws(()=>Data.observations('100,2','offers'));
+});
+
+// Independent closed-form reference for an initially sinusoidal pin-ended column.
+// At P/Pcr=1/2 the incremental lateral deflection equals the initial amplitude.
+test('second order reproduces amplification of a sinusoidally imperfect column',()=>{
+  const ctx={};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../frame.js'),'utf8')
+    .replace('const api={','const api={nonlinear,addBlock,'),ctx);
+  const {nonlinear,addBlock}=ctx.Frame3D;
+  const sec=Frame.section(30,2,200000,.3),L=2000,n=12,total=6*(n+1);
+  let size=0;
+  const free=Array.from({length:total},(_,i)=>{
+    const j=i%6;
+    return ((j===0&&i>0)||(j===1&&i>1&&i<6*n)||j===5)?size++:-1;
+  });
+  const K=Array.from({length:size},()=>new Float64Array(size));
+  const edges=Array.from({length:n},(_,i)=>{
+    const dofs=Array.from({length:12},(_,j)=>6*i+j);
+    const ids=dofs.map(k=>free[k]),local=Frame.element(L/n,sec);
+    addBlock(K,ids,local.K);
+    return {dofs,ids,local,L:L/n,weight:new Float64Array(12)};
+  });
+  const load=new Float64Array(total),seed=new Float64Array(total);
+  load[6*n]=-.5*Math.PI**2*sec.E*sec.I/L**2;
+  for(let i=0;i<=n;i++){
+    seed[6*i+1]=Math.sin(Math.PI*i/n);
+    seed[6*i+5]=Math.PI/L*Math.cos(Math.PI*i/n);
+  }
+  const expand=u=>free.map(k=>k<0?0:u[k]);
+  const shape=u=>Array.from({length:n+1},(_,i)=>u.slice(6*i,6*i+3));
+  const result=nonlinear(K,edges,free,load,sec,seed,expand,shape,2);
+  assert.ok(result.converged);
+  near(result.moved[n/2][1],2,.0001);
+});

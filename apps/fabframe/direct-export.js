@@ -64,7 +64,7 @@ function drawing(q) {
   const name=escapeXML($("projectname").value), rev=escapeXML($("revision").value);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930">
     <rect width="1200" height="930" fill="white"/><g font-family="Arial,sans-serif" fill="#183e36" font-size="16">
-    <text x="35" y="35" font-weight="bold" font-size="22">FABFRAME 4.0 / ${L("Frame layout","Susunan rangka")}</text>
+    <text x="35" y="35" font-weight="bold" font-size="22">FABFRAME 4.1 / ${L("Frame layout","Susunan rangka")}</text>
     <text x="35" y="60" font-size="14">${name}</text><text x="880" y="38" font-size="14">Rev. ${rev}</text>
     <path d="M20 75H1180M20 450H1180M20 830H1180M610 75V830" stroke="#9eb6ad" fill="none"/>
     ${views}<text x="638" y="476">${L("Member origins and cut lengths","Titik awal dan panjang potong")} · mm</text>

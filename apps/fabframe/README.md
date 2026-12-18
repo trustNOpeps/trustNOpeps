@@ -1,4 +1,4 @@
-# FABFRAME 4.0
+# FABFRAME 4.1
 
 [Open the planner](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Case study](../../projects/fabframe.md)
 
@@ -9,6 +9,10 @@ Plan one rectangular stand or bench made from square hollow sections. Set the ou
 [Frame model, load conventions, benchmarks and limitations](docs/analysis.md)
 
 Choose the force location, anchorage and gravity, then compare the three layouts under the same external load. Review the nodal movement, member stresses, reactions and first elastic buckling mode. For repeated proportional loading, select an example or specify an S–N curve. The analysis JSON includes the inputs, equilibrium residual, mesh and member results. The CSV uses the drawing IDs. These are preliminary estimates. Neither the global model nor the separate rail and weld panels establish a safe working load.
+
+Open **Wall buckling and second-order response** to inspect the plate estimate and include geometric nonlinearity. Enter a measured initial mode amplitude to compare both signs. Select a converged branch in the plot. The optional report page includes the results. Version 4 projects load with linear analysis by default if these fields are absent.
+
+Under **Fatigue**, paste signed weld toe stress pairs, measured displacements or anonymized paid pilot outcomes. Each tool exports a separate JSON with the source and calculation. Data stays in the open page until cleared or replaced. Save before changing language or project.
 
 ## Try a small job
 
@@ -37,6 +41,6 @@ node --test apps/fabframe/tests/check.cjs
 python apps/fabframe/tests/acceptance.py
 ```
 
-The [release workflow](../../.github/workflows/fabframe-acceptance.yml) pins the CAD and browser dependencies. The acceptance test checks Chromium downloads, archive integrity, member IDs, STEP geometry with Open CASCADE, DXF with ezdxf and macro syntax. It does not run the FreeCAD GUI or verify proprietary CAD imports.
+The [release workflow](../../.github/workflows/fabframe-acceptance.yml) pins the CAD and browser dependencies. The acceptance test checks Chromium downloads, archive integrity, member IDs, STEP geometry with Open CASCADE, DXF with ezdxf and macro syntax. The GUI test executes the generated FreeCAD macros in Xvfb and checks both outputs. A separate [Windows script](tests/native-cad.ps1) inspects imports in running installations of AutoCAD or SOLIDWORKS. See the engineering notes for prerequisites.
 
-Canonical source lives on main. The ten static files in gh-pages/apps/fabframe publish the app. Roll back a release by reverting its scoped commit on each branch, leaving unrelated portfolio paths unchanged.
+Canonical source lives on main. The eleven static files in gh-pages/apps/fabframe publish the app. Roll back a release by reverting its scoped commit on each branch, leaving unrelated portfolio paths unchanged.

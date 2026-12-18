@@ -202,3 +202,36 @@ test('load test residuals and distinct closed-offer cohorts',()=>{
   assert.deepEqual(groups.map(g=>g.conversion),[.5,0]);
   assert.throws(()=>Data.observations('100,2','offers'));
 });
+
+// Independent closed-form reference for an initially sinusoidal pin-ended column.
+// At P/Pcr=1/2 the incremental lateral deflection equals the initial amplitude.
+test('second order reproduces amplification of a sinusoidally imperfect column',()=>{
+  const ctx={};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../frame.js'),'utf8')
+    .replace('const api={','const api={nonlinear,addBlock,'),ctx);
+  const {nonlinear,addBlock}=ctx.Frame3D;
+  const sec=Frame.section(30,2,200000,.3),L=2000,n=12,total=6*(n+1);
+  let size=0;
+  const free=Array.from({length:total},(_,i)=>{
+    const j=i%6;
+    return ((j===0&&i>0)||(j===1&&i>1&&i<6*n)||j===5)?size++:-1;
+  });
+  const K=Array.from({length:size},()=>new Float64Array(size));
+  const edges=Array.from({length:n},(_,i)=>{
+    const dofs=Array.from({length:12},(_,j)=>6*i+j);
+    const ids=dofs.map(k=>free[k]),local=Frame.element(L/n,sec);
+    addBlock(K,ids,local.K);
+    return {dofs,ids,local,L:L/n,weight:new Float64Array(12)};
+  });
+  const load=new Float64Array(total),seed=new Float64Array(total);
+  load[6*n]=-.5*Math.PI**2*sec.E*sec.I/L**2;
+  for(let i=0;i<=n;i++){
+    seed[6*i+1]=Math.sin(Math.PI*i/n);
+    seed[6*i+5]=Math.PI/L*Math.cos(Math.PI*i/n);
+  }
+  const expand=u=>free.map(k=>k<0?0:u[k]);
+  const shape=u=>Array.from({length:n+1},(_,i)=>u.slice(6*i,6*i+3));
+  const result=nonlinear(K,edges,free,load,sec,seed,expand,shape,2);
+  assert.ok(result.converged);
+  near(result.moved[n/2][1],2,.0001);
+});

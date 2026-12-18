@@ -216,7 +216,13 @@ function printReport(){
       ${section(L("Rail and weld","Palang dan las"),["materialNote","beamresult","weldresult"])}
       <p>${proState.warnings.join(" ")}</p>
       <p>${Array.from($("checks").closest("section").querySelectorAll(".split p"),p=>p.textContent).join(" ")}</p>
-    </div>${analysisPrint()}`;
+    </div>${analysisPrint()}${$("order").value==="second"?`<div class="sheet">
+      <h2>${escapeXML($("projectname").value)} · ${L("Second-order response","Respons orde kedua")}</h2>
+      <p>${L("Initial mode amplitude","Amplitudo awal modus")} ±${fmt(val("bow"))} mm</p>
+      ${section(L("Plate and frame","Pelat dan rangka"),["advanced","structureAlert"])}
+      <p>${escapeXML($("secondPanel").querySelector("p").textContent)}</p>
+      ${section(L("Linear member forces","Gaya komponen linier"),["memberTable"])}
+      </div>`:""}`;
 }
 function bind() {
   bindEvidence();
@@ -289,7 +295,7 @@ function bind() {
       "drawing.svg":drawing(state), "cuts.csv":cutCSV(state),
       "frame.step":FabCad.step(state), "plan.dxf":planDXF(state),
       "README.txt":[
-        "FABFRAME 4.0 · "+$("projectname").value+" / "+$("revision").value,
+        "FABFRAME 4.1 · "+$("projectname").value+" / "+$("revision").value,
         $("material").selectedOptions[0].textContent+" · "+$("spec").textContent,
         $("bars").textContent+" · "+$("levels").textContent, $("packstatus").textContent,
         L("Preliminary geometry only. Check loads, joints, material grade and tolerances before cutting.",

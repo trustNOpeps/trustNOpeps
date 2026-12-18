@@ -52,7 +52,7 @@ function analysisPanel(){
     <div class="cols">
     ${select("order",L("Analysis","Analisis"),[["linear",L("Linear","Linier")],["second",L("Add geometric nonlinearity","Tambahkan nonlinieritas geometri")]])}
     ${input("bow",L("Initial mode amplitude ± (mm)","Amplitudo awal modus ± (mm)"),0,0,100)}</div>
-    <p>${L("The plate estimate applies peak linear compression uniformly to a long, simply supported flat wall. Check yield first. The optional elastic solution updates axial force and bending stiffness in four load steps. Enter a measured or specified deviation to test both signs of the first mode. The plot and layout comparison remain linear.","Estimasi pelat memakai tegangan tekan puncak linier secara merata pada dinding datar panjang bertumpu sederhana. Periksa luluh terlebih dahulu. Analisis elastis opsional memperbarui gaya aksial dan kekakuan lentur dalam empat tahap beban. Masukkan deviasi terukur atau sesuai spesifikasi untuk menguji kedua arah modus pertama. Grafik dan perbandingan susunan tetap linier.")}</p>
+    <p>${L("The plate estimate applies peak linear compression uniformly to a long, simply supported flat wall. Check yield first. The optional elastic solution updates axial force and bending stiffness in four load steps. Enter a measured or specified deviation to test both signs of the first mode. The comparison table uses linear results. Select a solved branch in the plot to see incremental movement.","Estimasi pelat memakai tegangan tekan puncak linier secara merata pada dinding datar panjang bertumpu sederhana. Periksa luluh terlebih dahulu. Analisis elastis opsional memperbarui gaya aksial dan kekakuan lentur dalam empat tahap beban. Masukkan deviasi terukur atau sesuai spesifikasi untuk menguji kedua arah modus pertama. Tabel perbandingan memakai hasil linier. Pilih cabang yang sudah dihitung pada grafik untuk melihat perpindahan tambahan.")}</p>
     <div id="advanced" class="result" role="status"></div>
   </details>
   <div class="row"><button id="compareFrames">${L("Compare three layouts","Bandingkan tiga susunan")}</button>
@@ -105,7 +105,8 @@ function analyseFrame(q,v){
 function diagram(a){
   const {nodes,segments,deformed,mode}=a.mesh;
   const isMode=$("shape").value==="mode";
-  const u=isMode?mode:deformed;
+  const branch=a.second.find(r=>r.converged&&"s"+r.amplitude===$("shape").value);
+  const u=branch?branch.moved:isMode?mode:deformed;
   $("deform").replaceChildren();
   $("scaleNote").textContent="";
   if(!u){$("scaleNote").textContent=L("No positive buckling mode found.","Tidak ditemukan modus tekuk positif.");return}
@@ -118,14 +119,14 @@ function diagram(a){
   const scale=Math.min(452/(bounds[0][1]-bounds[0][0]),236/(bounds[1][1]-bounds[1][0]));
   const xy=p=>proj(p).map((x,i)=>[255,143][i]+scale*(x-(bounds[i][0]+bounds[i][1])/2));
   const lines=(pts,base)=>segments.map(([i,j,m])=>{
-    const color=base?"#80948b":(!isMode&&a.members[m].id===a.critical.id?"#b04b1c":"#185344");
+    const color=base?"#80948b":(!branch&&!isMode&&a.members[m].id===a.critical.id?"#b04b1c":"#185344");
     return `<path d="M${xy(pts[i])} L${xy(pts[j])}" stroke="${color}" stroke-width="${base?1.4:3}" ${base?'stroke-dasharray="4 3"':""} stroke-linecap="round"/>`;
   }).join("");
   $("deform").innerHTML=lines(nodes,true)+lines(moved,false)+a.loaded.map(i=>{
     const [x,y]=xy(nodes[i]);return `<circle cx="${x}" cy="${y}" r="5" fill="#b04b1c" stroke="white"/>`;
   }).join("");
   $("scaleNote").textContent=(isMode?L("Mode 1 · arbitrary amplitude","Modus 1 · amplitudo bebas"):
-    L("Displacement","Perpindahan")+" × "+fmt(amp,2))+L(" · dots mark load points"," · titik menunjukkan lokasi beban");
+    (branch?L("Second order","Orde kedua")+" · "+fmt(branch.amplitude)+" mm":L("Displacement","Perpindahan"))+" × "+fmt(amp,2))+L(" · dots mark load points"," · titik menunjukkan lokasi beban");
 }
 const dataTable=(caption,labels,data)=>`<div class="tableScroll" tabindex="0" role="region" aria-label="${caption}"><table>
   <caption>${caption}</caption><thead><tr>${labels.map(x=>`<th>${x}</th>`).join("")}</tr></thead>
@@ -193,6 +194,12 @@ function refreshAnalysis(q,v,errors) {
   }
   a={...a,fatigue:a.fatigue?{...a.fatigue,bins:a.fatigue.bins.map(b=>({...b}))}:null};
   proState.frame=a;
+  const selected=$("shape").value;
+  while($("shape").options.length>2)$("shape").remove(2);
+  for(const r of a.second)if(r.converged){
+    const id="s"+r.amplitude;
+    $("shape").add(new Option(L("Second order","Orde kedua")+" · "+fmt(r.amplitude)+" mm",id,false,id===selected));
+  }
   $("shape").disabled=false;
   $("memberCSV").disabled=$("analysisFile").disabled=!!errors.length;
   $("compareFrames").disabled=!proState.quote;
@@ -218,7 +225,10 @@ function refreshAnalysis(q,v,errors) {
     if(!r.converged){
       flagged=true;
       warn(true,"Second-order solution unavailable. Check mode, stability and convergence.","Hasil orde kedua tidak tersedia. Periksa modus, stabilitas, dan konvergensi.");
-      extra.push([L("No solution","Tidak ada solusi"),r.reason]);continue;
+      extra.push([L("No solution","Tidak ada solusi"),{
+        "no-mode":L("No positive mode","Tanpa modus positif"),critical:L("Critical load reached","Beban kritis tercapai"),
+        tangent:L("Loss of stiffness","Kehilangan kekakuan"),iterations:L("Did not converge","Tidak konvergen")
+      }[r.reason]]);continue;
     }
     const x=fmt(r.amplitude)+" mm";
     extra.push([L("Movement","Perpindahan")+" · "+x,fmt(r.peakMM,5)+" mm"],
@@ -270,7 +280,7 @@ function refreshAnalysis(q,v,errors) {
 }
 function frameData(){
   return {format:"fabframe-analysis",version:"4.0",inputs:config(),units:["N","mm","MPa","N·mm"],
-    method:"3D rigid-joint beams, linear base solution, optional von Karman second order, k=4 plate screen. Ideal elastic buckling scales all loads. Single-slope nominal stress range S-N model only when selected.",
+    applicationVersion:"4.1",method:"3D rigid-joint beams, linear base solution, optional von Karman second order, k=4 plate screen. Ideal elastic buckling scales all loads. Single-slope nominal stress range S-N model only when selected.",
     limits:"No design rating. Includes plate screening and optional elastic second-order results. No contact or code compliance. External weld histories are reported separately.",
     warnings:proState.warnings,geometry:proState.geometryCheck,frame:proState.frame};
 }

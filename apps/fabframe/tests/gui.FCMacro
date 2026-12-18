@@ -41,9 +41,12 @@ def verify():
                     for size,key in zip([b.XLength,b.YLength,b.ZLength],['width','depth','height']):
                         assert abs(size-g['overallMm'][key])<1e-5
                 App.closeDocument(doc.Name)
-                print('PASS FreeCAD GUI',path.name,len(cuts),flush=True)
+                with open('/tmp/verified-macros.txt','a') as log:
+                    print('PASS FreeCAD GUI',path.name,len(cuts),file=log)
         os._exit(0)
     except BaseException:
+        with open('/tmp/gui-failure.txt','w') as log:
+            traceback.print_exc(file=log)
         traceback.print_exc()
         sys.stderr.flush()
         os._exit(1)

@@ -39,7 +39,11 @@ jobs:
               export LD_LIBRARY_PATH=/usr/lib/freecad-python3/lib
               python3 /verify.py /cases
               export LIBGL_ALWAYS_SOFTWARE=1
-              timeout 150 xvfb-run -a freecad /gui.FCMacro > /tmp/gui.log 2>&1 || { tail -c 2500 /tmp/gui.log; exit 1; }
+              useradd -m tester
+              mkdir -p /home/tester/.config/FreeCAD
+              echo "<FCParameters><FCParamGroup Name=\"Root\"><FCParamGroup Name=\"BaseApp\"><FCParamGroup Name=\"Preferences\"><FCParamGroup Name=\"General\"><FCText Name=\"AutoloadModule\">PartWorkbench</FCText></FCParamGroup></FCParamGroup></FCParamGroup></FCParamGroup></FCParameters>" > /home/tester/.config/FreeCAD/user.cfg
+              chown -R tester /home/tester/.config
+              timeout 110 runuser -u tester -- env HOME=/home/tester xvfb-run -a freecad /gui.FCMacro > /tmp/gui.log 2>&1 || { tail -c 2500 /tmp/gui.log; exit 1; }
               grep -ao "PASS FreeCAD GUI[^[:cntrl:]]*" /tmp/gui.log
               test "$(grep -ao "PASS FreeCAD GUI" /tmp/gui.log | wc -l)" = 4
             '

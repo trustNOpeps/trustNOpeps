@@ -6,7 +6,7 @@ function pack(cuts,stock,kerf,trim=0){
  finite(stock,1,12000,'stock');finite(kerf,0,10,'kerf');finite(trim,0,100,'end trim');
  const capacity=stock-2*trim;if(capacity<=0||!Array.isArray(cuts)||!cuts.length||cuts.length>24)throw Error('Invalid stock/cuts');
  const items=cuts.map(c=>({...c,cost:finite(c.l,0.01,12000,'cut length')+kerf})).sort((a,b)=>b.cost-a.cost);
- if(items.some(c=>c.cost>capacity))throw Error('Cut exceeds usable stock');
+ if(items.some(c=>c.cost>capacity+1e-8))throw Error('Cut exceeds usable stock');
  let best=[];for(const c of items){let b=best.find(b=>b.used+c.cost<=capacity+1e-8);if(!b){b={used:0,cuts:[]};best.push(b)}b.used+=c.cost;b.cuts.push(c)}
  const lower=Math.ceil((items.reduce((a,c)=>a+c.cost,0)-1e-8)/capacity);let nodes=0,limited=false;
  function dfs(i,bins){if(best.length===lower||limited)return;if(++nodes>200000){limited=true;return}if(i===items.length){if(bins.length<best.length)best=bins.map(b=>({used:b.used,cuts:b.cuts.slice()}));return}
@@ -33,9 +33,9 @@ function geometry(w,d,h,s,design){
  if(!['open','upper','mid'].includes(design))throw Error('Unknown design');
  const parts=[],rows=[['Leg',h,4]];for(const x of [0,w-s])for(const y of [0,d-s])parts.push([x,y,0,s,s,h,2]);
  const levels=design==='upper'?[h-s]:design==='mid'?[100,Math.floor(h/2),h-s]:[100,h-s];
- if(levels.some((z,i)=>i&&z-levels[i-1]<s))throw Error('Rail levels overlap');
+ if(levels.some((z,i)=>i&&z-levels[i-1]<s-1e-8))throw Error('Rail levels overlap');
  for(const z of levels){for(const y of [0,d-s])parts.push([s,y,z,w-2*s,s,s,0]);for(const x of [0,w-s])parts.push([x,s,z,s,d-2*s,s,1])}
- rows.push(['Width rail',w-2*s,2*levels.length],['Depth rail',d-2*s,2*levels.length]);return {parts,rows};
+ rows.push(['Width rail',w-2*s,2*levels.length],['Depth rail',d-2*s,2*levels.length]);return {parts:parts.map(part=>part.map(v=>+v.toFixed(8))),rows:rows.map(([name,l,n])=>[name,+l.toFixed(8),n])};
 }
 const api={pack,beam,weld,quote,geometry};root.FabPro=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

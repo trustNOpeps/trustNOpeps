@@ -1,144 +1,25 @@
-/* Manufacturing package and engineering UI; no remote processing. */
-const val = (k) => ($(k).value.trim() === "" ? NaN : Number($(k).value));
-const money = (n) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(n);
-let proState = null;
-function refreshPro() {
-  proState = null;
-  $("package").disabled = true;
-  $("quotecsv").disabled = true;
-  if (!state) {
-    for (const k of ["beamresult", "weldresult", "quoteresult", "packstatus"])
-      $(k).textContent = "Invalid frame";
-    return;
-  }
-  const q = state;
-  let beam, weld, quote;
-  const report = (id, fn, fmt) => {
-    try {
-      const a = fn();
-      $(id).textContent = fmt(a);
-      return a;
-    } catch (e) {
-      $(id).textContent = e.message;
-      return null;
-    }
-  };
-  beam = report(
-    "beamresult",
-    () =>
-      FabPro.beam({
-        s: q.s,
-        t: q.t,
-        L: q.w - 2 * q.s,
-        P: val("load"),
-        E: val("elastic"),
-        Fy: val("yield"),
-        limit: val("deflimit"),
-      }),
-    (a) =>
-      "Bending stress: " +
-      a.stress.toFixed(2) +
-      " MPa\nDeflection: " +
-      a.deflection.toFixed(3) +
-      " mm\nLimit: " +
-      a.limit.toFixed(3) +
-      " mm\nYield ratio: " +
-      (a.yieldRatio === null ? "N/A" : a.yieldRatio.toFixed(2)) +
-      "\nDeflection utilization: " +
-      (100 * a.deflectionRatio).toFixed(1) +
-      "%",
-  );
-  weld = report(
-    "weldresult",
-    () =>
-      FabPro.weld({
-        force: val("wforce"),
-        leg: val("wleg"),
-        length: val("wlength"),
-        count: val("wcount"),
-        allowable: val("wallow"),
-      }),
-    (a) =>
-      "Throat: " +
-      a.throat.toFixed(3) +
-      " mm\nEffective area: " +
-      a.area.toFixed(2) +
-      " mm²\nAverage shear: " +
-      a.stress.toFixed(2) +
-      " MPa\nUtilization: " +
-      (a.utilization * 100).toFixed(1) +
-      "%",
-  );
-  quote = report(
-    "quoteresult",
-    () =>
-      FabPro.quote({
-        bars: q.bins.length,
-        price: val("price"),
-        labor: val("labor"),
-        finish: val("finish"),
-        delivery: val("delivery"),
-        markup: val("markup"),
-        tax: val("tax"),
-      }),
-    (a) =>
-      "Cost: " +
-      money(a.cost) +
-      "\nMarkup: " +
-      money(a.profit) +
-      "\nTax: " +
-      money(a.taxAmount) +
-      "\nTotal: " +
-      money(a.total),
-  );
-  $("packstatus").textContent =
-    q.bins.length +
-    " stock bars · " +
-    (q.packing.optimal
-      ? "minimum bar count proven"
-      : "search limit reached; feasible allocation only") +
-    " · " +
-    q.packing.trim +
-    " mm trim per end";
-  $("quotecsv").disabled = !quote;
-  if (beam && weld && quote) {
-    proState = { beam, weld, quote };
-    $("package").disabled = false;
-  }
-}
+// All exports use the same validated state. Package schema 3.2, project schema 3.
 function quoteCSV(a) {
-  return (
-    "Item,IDR\n" +
-    Object.entries(a)
-      .map(([k, v]) => k + "," + v.toFixed(2))
-      .join("\n") +
-    "\n"
-  );
+  const rows = [
+    [L("Stock bars","Bahan"),a.material], [L("Labour","Ongkos kerja"),val("labor")],
+    ["Finishing",val("finish")],[L("Delivery","Pengiriman"),val("delivery")],
+    [L("Cost","Biaya"),a.cost],["Markup ("+val("markup")+"%)",a.profit],
+    ["Subtotal",a.subtotal],[L("Tax","Pajak")+" ("+val("tax")+"%)",a.taxAmount],["Total",a.total],
+  ];
+  return L("Item,IDR","Uraian,IDR")+"\n"+rows.map(([k,v])=>k+","+v.toFixed(2)).join("\n")+"\n";
 }
 function cutCSV(q) {
-  return (
-    "Part,Length_mm,Quantity,Total_mm\n" +
-    q.rows.map((r) => [...r, r[1] * r[2]].join(",")).join("\n") +
-    "\n\nBar,Part,Length_mm,Kerf_mm,Trim_each_end_mm\n" +
-    q.bins
-      .flatMap((b, i) =>
-        b.cuts.map((c) =>
-          [i + 1, c.name, c.l, q.kerf, q.packing.trim].join(","),
-        ),
-      )
-      .join("\n")
-  );
+  return L("Part,Length_mm,Quantity,Total_mm","Bagian,Panjang_mm,Jumlah,Total_mm")+"\n"+
+    q.rows.map(([name,l,n])=>[partName(name),l,n,round(l*n)].join(",")).join("\n")+
+    "\n\n"+L("Bar,Part,Length_mm,Kerf_mm,Trim_each_end_mm,ID,Offcut_mm","Batang,Bagian,Panjang_mm,Lebar_potong_mm,Pangkas_tiap_ujung_mm,ID,Sisa_mm")+"\n"+
+    q.bins.flatMap((b,i)=>b.cuts.map((c,j)=>[i+1,partName(c.name),c.l,q.kerf,q.packing.trim,c.id,
+      j===b.cuts.length-1?round(q.packing.capacity-b.used):""].join(","))).join("\n")+"\n";
 }
 function planDXF(q) {
   let s =
-    "999\nFABFRAME v3.1 top plan; units mm; origin outside lower-left; +X width, +Y depth, +Z up.\n0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
+    "999\nFABFRAME v3.2 top plan; units mm; origin outside lower-left; +X width, +Y depth, +Z up.\n0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
   for (const [x, y, z, a, b] of q.parts.filter(
-    (p) => p[2] === 0 || p[2] === q.h - q.s,
+    (p) => p[2] === 0 || Math.abs(p[2] - (q.h - q.s)) < 1e-8,
   )) {
     const pts = [
       [x, y],
@@ -220,27 +101,11 @@ function zipStore(files) {
   end.u32(16, offset);
   return new Blob([...chunks, ...central, end.a], { type: "application/zip" });
 }
-$("quotecsv").onclick = () => {
-  const a = FabPro.quote({
-    bars: state.bins.length,
-    price: val("price"),
-    labor: val("labor"),
-    finish: val("finish"),
-    delivery: val("delivery"),
-    markup: val("markup"),
-    tax: val("tax"),
-  });
-  save("quotation.csv", quoteCSV(a), "text/csv");
-};
-$("csv").onclick = () => save("cuts.csv", cutCSV(state), "text/csv");
-$("package").onclick = () => {
-  if (!state || !proState) return;
-  try {
-    const q = state,
-      a = proState;
+
+function archive(q,a) {
     const manifest = {
       format: "fabframe-manufacturing-package",
-      version: "3.1",
+      version: "3.2",
       project: $("projectname").value,
       revision: $("revision").value,
       units: "mm",
@@ -250,6 +115,13 @@ $("package").onclick = () => {
         y: "depth",
         z: "up",
       },
+      language: lang,
+      materialDensityKgM3: q.rho,
+      railAxis: $("axis").value,
+      members: q.parts.map(([x,y,z,a,b,c,axis], i)=>({
+        id:"M"+String(i+1).padStart(2,"0"), stepName:"Tube_"+(i+1),
+        originMm:[x,y,z], lengthMm:[a,b,c][axis], axis:"XYZ"[axis],
+      })),
       geometry: {
         members: q.parts.length,
         overallMm: { width: q.w, depth: q.d, height: q.h },
@@ -264,6 +136,7 @@ $("package").onclick = () => {
         minimumBarCountProven: q.packing.optimal,
         searchNodes: q.packing.nodes,
       },
+      warnings: a.warnings,
       checks: [
         "ZIP entries use CRC-32 integrity fields",
         "STEP: separate ideal hollow solids in millimetres",
@@ -286,26 +159,18 @@ $("package").onclick = () => {
       "frame.FCMacro": macro(q),
       "screening.json": JSON.stringify(a, null, 2),
       "manifest.json": JSON.stringify(manifest, null, 2),
-      "README.txt":
-        "FABFRAME preliminary manufacturing package v3.1\nProject and revision are recorded in manifest.json and drawing.svg. All geometry is in mm; origin is outside lower-left frame corner (+X width, +Y depth, +Z up). STEP contains separate hollow solids; DXF is a 2D top projection. ZIP entries include CRC-32 fields.\nNo design approval, weld geometry, weld or structural certification. Verify imported geometry, tolerances, loads, joints and material properties before production.\nStock optimization: " +
-        (q.packing.optimal
-          ? "proven minimum count"
-          : "bounded search fallback"),
+      "README.txt": [
+        "FABFRAME 3.2 · "+$("projectname").value+" / "+$("revision").value,
+        L("Preliminary layout in mm. X right, Y back, Z up. See manifest.json for member IDs, assumptions and warnings.",
+          "Rancangan awal dalam mm. X ke kanan, Y ke belakang, Z ke atas. Lihat manifest.json untuk ID komponen, asumsi, dan peringatan."),
+        L("Check materials, costs, joints, tolerances, load capacity and stability before fabrication. No design approval.",
+          "Periksa bahan, harga, sambungan, toleransi, daya dukung, dan stabilitas sebelum fabrikasi. Dokumen ini bukan persetujuan desain."),
+        $("packstatus").textContent, $("materialNote").textContent, ...a.warnings,
+      ].join("\n"),
     };
-    const url = URL.createObjectURL(zipStore(files));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "fabframe-manufacturing.zip";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch (e) {
-    $("packstatus").textContent = "Export failed: " + e.message;
-  }
-};
-document.querySelectorAll("input,select").forEach((el) => {
-  el.addEventListener("input", refreshPro);
-  el.addEventListener("change", refreshPro);
-});
-$("reset").addEventListener("click", refreshPro);
-$("preset").addEventListener("change", refreshPro);
-refreshPro();
+    return zipStore(files);
+}
+
+function macro(q) {
+  return `# FABFRAME 3.2 - editable boolean construction, millimetres\nimport FreeCAD as App\nimport Part, Import, os, tempfile\ntry:\n    from PySide import QtWidgets\nexcept ImportError:\n    from PySide import QtGui as QtWidgets\nfolder = QtWidgets.QFileDialog.getExistingDirectory(None, 'Choose parent export folder')\nif folder:\n    folder = tempfile.mkdtemp(prefix='fabframe-',dir=folder)\n    doc = App.newDocument('FabFrame')\n    parts = ${JSON.stringify(q.parts)}\n    t = ${q.t}\n    objects = []\n    for i, (x,y,z,a,b,c,axis) in enumerate(parts):\n        outer = doc.addObject('Part::Box','Outer_%02d' % i)\n        outer.Length, outer.Width, outer.Height = a,b,c\n        outer.Placement.Base = App.Vector(x,y,z)\n        dims = [a-2*t,b-2*t,c-2*t]\n        pos = [x+t,y+t,z+t]\n        dims[axis] = [a,b,c][axis]+2\n        pos[axis] = [x,y,z][axis]-1\n        inner = doc.addObject('Part::Box','Void_%02d' % i)\n        inner.Length,inner.Width,inner.Height = dims\n        inner.Placement.Base = App.Vector(*pos)\n        tube = doc.addObject('Part::Cut','Tube_%02d' % (i+1))\n        tube.Base, tube.Tool = outer,inner\n        doc.recompute()\n        if tube.Shape.isNull() or not tube.Shape.isValid():\n            raise RuntimeError('Invalid tube geometry')\n        outer.Visibility = False\n        inner.Visibility = False\n        objects.append(tube)\n    doc.recompute()\n    if App.GuiUp:\n        import FreeCADGui as Gui\n        Gui.activeDocument().activeView().viewAxonometric()\n        Gui.activeDocument().activeView().fitAll()\n    doc.saveAs(os.path.join(folder,'fabframe.FCStd'))\n    Import.export(objects,os.path.join(folder,'fabframe.step'))\n    App.Console.PrintMessage('Exported: '+folder+'\\n')\n`;
+}

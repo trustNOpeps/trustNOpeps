@@ -15,7 +15,7 @@ def verify_zip(path,count):
         assert z.testzip() is None
         assert set(z.namelist())=={"frame.step","plan.dxf","drawing.svg","cuts.csv","quotation.csv","project.json","frame.FCMacro","screening.json","manifest.json","README.txt"}
         manifest=json.loads(z.read("manifest.json"))
-        assert manifest["version"]=="3.1" and manifest["units"]=="mm"
+        assert manifest["version"]=="3.2" and manifest["units"]=="mm"
         assert manifest["geometry"]["members"]==count and manifest["cutStock"]["minimumBarCountProven"] is True
         p=json.loads(z.read("project.json"))
         assert p["version"]==3
@@ -36,12 +36,13 @@ def verify_zip(path,count):
         cuts=list(csv.reader(io.StringIO(z.read("cuts.csv").decode())))
         assert sum(int(x[2]) for x in cuts[1:4])==count
         assert math.isclose(sum(float(x[3]) for x in cuts[1:4]),total)
+        assert {row[5] for row in cuts[6:]}=={m["id"] for m in manifest["members"]}
         assert json.loads(z.read("screening.json"))["quote"]["total"]>=0
         compile(z.read("frame.FCMacro"),"frame.FCMacro","exec")
 with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
     for width in (320,390,768,1440):
-        context=browser.new_context(viewport={"width":width,"height":900},accept_downloads=True)
+        context=browser.new_context(locale="en-GB",viewport={"width":width,"height":900},accept_downloads=True)
         page=context.new_page()
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
@@ -68,6 +69,27 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
         assert page.locator("#package").is_disabled()
         page.locator("#load").fill("500")
         assert page.locator("#package").is_enabled()
+        page.locator("#id").click()
+        assert page.locator("html").get_attribute("lang")=="id"
+        assert page.locator("#mass").inner_text()=="11,11 kg"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        page.locator("#wcount").fill("1.5")
+        assert page.locator("#json").is_disabled()
+        assert page.evaluate("JSON.parse(localStorage.getItem('fabframe-v2')).wcount")=="2"
+        page.locator("#wcount").fill("2")
+        page.locator("#axis").select_option("depth")
+        assert "340" in page.locator("#beamresult").inner_text()
+        page.locator("#material").select_option("2700")
+        assert not page.locator("#elastic").input_value()
+        assert page.locator("#package").is_disabled()
+        if width==1440:
+            with page.expect_download() as download:
+                page.locator("#shop").click()
+            path=pathlib.Path(td)/"workshop.zip"
+            download.value.save_as(path)
+            with zipfile.ZipFile(path) as z:
+                assert z.testzip() is None
+                assert set(z.namelist())=={"plan.dxf","frame.step","drawing.svg","cuts.csv","README.txt"}
         assert not errors,errors
         print("PASS viewport",width,flush=True)
         context.close()

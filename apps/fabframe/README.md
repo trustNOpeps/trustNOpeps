@@ -1,15 +1,36 @@
-# FABFRAME 3.0 — Preliminary CAD & fabrication automation
+# FABFRAME 3.2
 
-Browser-local, dependency-free rectangular SHS frame studio. Three rail layouts (8/12/16 components), direct AP214 STEP solid export, top-plan DXF, orthographic SVG with principal dimensions and member labels, editable FreeCAD macro, CSV cut schedule, quotation, versioned JSON and manufacturing ZIP. The ZIP includes a revision/provenance manifest, coordinate convention and explicit checks/limitations. No account or API key.
+[Open the planner](https://trustnopeps.github.io/trustNOpeps/apps/fabframe/) · [Case study](../../projects/fabframe.md)
 
-## Engineering scope
-- Ideal sharp-corner hollow sections; butt joints; optional lower and intermediate rails. No weld geometry, fabrication tolerances, global frame stability, buckling, fatigue or design certification.
-- Stock optimizer minimizes purchased bar count if bounded search proves optimum; otherwise reports feasible fallback. Kerf per cut, trim per end; identical stock lengths.
-- Isolated simply supported rail, central static point load: elastic bending and deflection only. Fillet weld: uniform direct shear only. Material properties and allowable stress are user-entered assumptions; not recommendations. Quotation is illustrative user-supplied cost, markup and tax.
-- STEP contains separate solids, not native feature history; DXF is a 2D top plan, not CNC instructions. The coordinate convention is origin at the outside lower-left frame corner, +X width, +Y depth and +Z up. Verify imported geometry, tolerances and joints independently.
+Plan one rectangular stand or bench made from square hollow sections. Set the outside dimensions, choose one to three levels of rails and inspect the projected frame. The cut list, stock allocation, mass, cost and CAD exports use the same member coordinates. English and Indonesian are available throughout the interface. No account or third-party runtime is required.
 
-## Run / QA
-Open index.html or serve with a static HTTP server. Run node --test tests/check.cjs. Browser/CAD acceptance procedure: tests/acceptance.py. GitHub Actions runs these checks on PR. Proprietary CAD application imports require a separate licensed installation and are not certified by open-kernel tests.
+## Try a small job
 
-## Deployment
-Canonical main/apps/fabframe; gh-pages/apps/fabframe publishes static assets. https://trustnopeps.github.io/trustNOpeps/apps/fabframe/
+Start with 600 × 400 × 700 mm, 30 × 30 × 2 mm mild steel and two rail levels. The four legs are 700 mm long. Four rails measure 540 mm and another four measure 340 mm. The total is 6,320 mm and the ideal mass is 11.113 kg. For two 6 m bars the plan reserves 36 mm for cuts and 20 mm for end trims. The two remaining lengths are 320 mm and 5,304 mm. Compare alternative bar lengths under **Cut plan**. Update the price for the actual stock before using the estimate.
+
+## File handoff
+
+* **Save JSON** preserves parameters for later editing. Versions 2 and 3 are readable. The active valid project is stored locally, so keep separate copies when changing projects or devices.
+* **Workshop ZIP** includes STEP solids, a top view DXF, a dimensioned SVG with member origins, a cut CSV and notes. It omits the quote and editable project. The drawing still includes the project name and revision.
+* **Full ZIP** adds the editable JSON, quote CSV, FreeCAD macro, calculation results and manifest. The manifest maps the M01… member IDs to STEP solids in order. Coordinates are in millimetres from the front left floor corner, with X right, Y back and Z up.
+* **Print / PDF** includes the layout, cut plan, assumptions, estimate and checks. STEP carries separate solids. Use the FreeCAD macro for editable boolean features. DXF is a 1:1 top projection, not a CNC toolpath.
+
+## What the numbers mean
+
+* Ideal sharp corners, square cuts and butt joints. Rails fit between four full-height legs. The lower level starts at 100 mm and the optional middle level at half the height rounded down to a millimetre. Weld volume, corner radii, coatings, fixtures and manufacturing tolerances are excluded.
+* The optimizer searches for the fewest equal-length bars, with one kerf per piece and trim at both ends. The interface identifies a bounded search fallback. It does not combine different stock lengths, optimize reusable offcuts or choose a supplier.
+* The selected material determines density. Changing material clears the elastic modulus, yield strength and weld allowable. Supply values for the actual grade and process. An individual simply supported rail carries a static midspan point load. The weld check assumes equal legs and uniform direct shear with an independently entered force. These checks cannot rate the frame or establish compliance. Verify weld details, load paths, buckling, fatigue and stability independently.
+* IDR amounts are examples. Total equals stock, labour, finishing and delivery costs plus a markup on cost and tax on the subtotal. The model does not assign resale value to unused stock.
+
+## Run and verify
+
+Open index.html directly or serve this directory with a static server. There is no build step. From the repository root run:
+
+```sh
+node --test apps/fabframe/tests/check.cjs
+python apps/fabframe/tests/acceptance.py
+```
+
+The [release workflow](../../.github/workflows/fabframe-acceptance.yml) pins the CAD and browser dependencies. The acceptance test checks Chromium downloads, archive integrity, member IDs, STEP geometry with Open CASCADE, DXF with ezdxf and macro syntax. It does not run the FreeCAD GUI or verify proprietary CAD imports.
+
+Canonical source lives on main. The eight static files in gh-pages/apps/fabframe publish the app. Roll back a release by reverting its scoped commit on each branch, leaving unrelated portfolio paths unchanged.

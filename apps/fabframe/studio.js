@@ -1,175 +1,322 @@
-const keys = [
-  ...defs.map((x) => x[0]),
-  "stock",
-  "kerf",
-  "material",
-  "price",
-  "labor",
-  "projectname",
-  "revision",
-  "design",
-  "trim",
-  "load",
-  "elastic",
-  "yield",
-  "deflimit",
-  "wforce",
-  "wleg",
-  "wlength",
-  "wcount",
-  "wallow",
-  "finish",
-  "delivery",
-  "markup",
-  "tax",
-];
-function config() {
-  return {
-    format: "fabframe",
-    version: 3,
-    ...Object.fromEntries(keys.map((k) => [k, $(k).value])),
-  };
+let state, proState, turn = 0, toastTimer;
+const round = n => +n.toFixed(6);
+const val = k => $(k).valueAsNumber;
+const storageKey = "fabframe-v2";
+const keys = ["projectname","revision","design","material",...defs.map(d=>d[0]),
+  "stock","kerf","trim","price","labor","delivery","finish","markup","tax",
+  "load","elastic","yield","deflimit","axis","wforce","wleg","wlength","wcount","wallow"];
+const config = () => ({format:"fabframe",version:3,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
+const defaults = k => $(k).tagName==="SELECT" ? $(k).options[0].value : $(k).defaultValue;
+function toast(message) {
+  clearTimeout(toastTimer);
+  $("toast").textContent=message;
+  toastTimer=setTimeout(()=>$("toast").textContent="",5000);
 }
-function enrich() {
-  if (!state) {
-    ["formula", "stockvisual", "estimate"].forEach(
-      (k) => ($(k).textContent = ""),
-    );
-    return;
-  }
-  const q = state;
-  const area = q.s * q.s - (q.s - 2 * q.t) ** 2;
-  const used = q.total + q.parts.length * q.kerf;
-  const remaining = q.bins.length * (q.stock - 2 * q.packing.trim) - used;
-  $("formula").textContent =
-    `A = ${q.s}² − (${q.s} − 2 × ${q.t})² = ${area.toFixed(2)} mm²\nL = ${q.rows.map((r) => r[2] + " × " + r[1]).join(" + ")} = ${q.total} mm\nm = ${area.toFixed(2)} × ${q.total} × 10⁻⁹ × ${q.rho} = ${q.mass.toFixed(3)} kg`;
-  $("formula").style.whiteSpace = "pre-wrap";
-  $("stockvisual").innerHTML = q.bins
-    .map(
-      (b, i) =>
-        `<div>Batang ${i + 1}<div class="bar">${b.cuts.map((c) => `<span style="width:${((c.l + q.kerf) / q.stock) * 100}%" title="${c.name}: ${c.l} mm + kerf ${q.kerf} mm">${c.l}</span>`).join("")}</div></div>`,
-    )
-    .join("");
-  const price = $("price").value.trim() === "" ? NaN : Number($("price").value),
-    labor = $("labor").value.trim() === "" ? NaN : Number($("labor").value);
-  $("estimate").textContent =
-    Number.isFinite(price) && Number.isFinite(labor) && price >= 0 && labor >= 0
-      ? `Estimasi bahan + pengerjaan: ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(q.bins.length * price + labor)} · Pemanfaatan bersih ${((100 * q.total) / (q.bins.length * q.stock)).toFixed(1)}% · Sisa usable ${remaining.toFixed(1)} mm · Trim ${(2 * q.packing.trim * q.bins.length).toFixed(1)} mm · Kerf ${(q.parts.length * q.kerf).toFixed(1)} mm`
-      : "Masukkan biaya nonnegatif yang valid.";
-  try {
-    localStorage.setItem("fabframe-v2", JSON.stringify(config()));
-  } catch (e) {
-    $("status").textContent =
-      "Penyimpanan browser tidak tersedia. Gunakan ekspor JSON.";
-  }
-  const mode = $("viewmode").value;
-  if (mode !== "iso") {
-    const width = mode === "side" ? q.d : q.w,
-      height = mode === "top" ? q.d : q.h,
-      sc = Math.min(570 / width, 400 / height);
-    $("view").innerHTML =
-      q.parts
-        .map(([x, y, z, a, b, c]) => {
-          let xx = mode === "side" ? y : x,
-            yy = mode === "top" ? y : q.h - z - c,
-            ww = mode === "side" ? b : a,
-            hh = mode === "top" ? b : c;
-          return `<rect x="${65 + xx * sc}" y="${40 + yy * sc}" width="${ww * sc}" height="${hh * sc}" fill="#b4c5aa" fill-opacity=".6" stroke="#284e39"/>`;
-        })
-        .join("") +
-      `<text x="65" y="495" font-size="14">${mode.toUpperCase()} · ${width} × ${height} mm</text>`;
-  }
+function invalid(field,message) {
+  throw Object.assign(new Error(message),{field});
 }
-function applyConfig(p) {
-  if (!p || p.format !== "fabframe" || ![2, 3].includes(p.version))
-    throw Error("Gunakan file proyek FABFRAME v2/v3.");
-  const values = {};
-  for (const k of keys) {
-    if (p.version === 2 && p[k] == null)
-      p[k] =
-        $(k).defaultValue ||
-        ($(k).tagName === "SELECT" ? $(k).options[0].value : $(k).value);
-    if (k === "design") {
-      if (!["open", "upper", "mid"].includes(p[k]))
-        throw Error("Invalid design");
-      values[k] = p[k];
-    } else if (k === "projectname" || k === "revision") {
-      if (
-        typeof p[k] !== "string" ||
-        p[k].length > (k === "revision" ? 20 : 60)
-      )
-        throw Error(
-          k === "revision" ? "Revisi tidak valid." : "Nama proyek tidak valid.",
-        );
-      values[k] = p[k];
-    } else {
-      if (
-        p[k] == null ||
-        !["number", "string"].includes(typeof p[k]) ||
-        String(p[k]).trim() === "" ||
-        !Number.isFinite(Number(p[k]))
-      )
-        throw Error("Parameter hilang: " + k);
-      values[k] = Number(p[k]);
+function validate(k,value) {
+  const el=$(k), label=el.labels[0].firstChild.textContent.trim();
+  const err=()=>invalid(k,L("Check ","Periksa ")+label+".");
+  if(!["string","number"].includes(typeof value)||!String(value).trim()) err();
+  if(el.tagName==="SELECT"){
+    if(!Array.from(el.options).some(o=>o.value===String(value))) err();
+    return String(value);
+  }
+  if(el.type==="number"){
+    const probe=el.cloneNode();
+    probe.value=String(value);
+    if(!probe.validity.valid || !Number.isFinite(probe.valueAsNumber))
+      invalid(k,label+" · "+L("Enter a value from ","Masukkan nilai dari ")+num(+el.min)+"–"+num(+el.max)+
+        (el.step==="1"?L(" (whole numbers only)."," (bilangan bulat)."):el.step==="0.1"?L(" (one decimal place at most)."," (maksimal satu angka desimal).") : "."));
+    return probe.valueAsNumber;
+  }
+  if(typeof value!=="string"||value.length>el.maxLength||/[\x00-\x1f\ufffe\uffff]/.test(value)) err();
+  return value;
+}
+function model(v) {
+  const {w,d,h,s,t,design,stock,trim,kerf,material}=v;
+  if(2*t>=s) invalid("t",L("The wall must be thinner than half the tube side.","Tebal dinding harus kurang dari setengah sisi hollow."));
+  if(Math.min(w,d)<=2*s) invalid(w<=2*s?"w":"d",L("Width and depth must each exceed two tube widths.","Lebar dan kedalaman harus lebih dari dua kali sisi hollow."));
+  if(design!=="upper" && (h<=100+2*s || (design==="mid" && (Math.floor(h/2)<100+s || h-Math.floor(h/2)<2*s))))
+    invalid("h",L("The rails overlap. Increase the height or select fewer levels.","Palang bertumpuk. Tambah tinggi rangka atau kurangi tingkat palang."));
+  const minStock=Math.max(w-2*s,d-2*s,h)+kerf+2*trim;
+  if(stock+1e-8<minStock) invalid("stock",L("Use a bar at least ","Panjang batang minimal ")+num(minStock)+" mm.");
+  return calculate({w,d,h,s,t,stock,kerf,trim,design,rho:+material});
+}
+function readProject(p) {
+  if(!p||p.format!=="fabframe"||![2,3].includes(p.version))
+    throw Error(L("Choose a FABFRAME v2 or v3 JSON file.","Pilih berkas JSON FABFRAME v2 atau v3."));
+  const v={};
+  for(const k of keys) {
+    const optional=k==="axis" || (p.version===2 && !["w","d","h","s","t","material","stock","kerf"].includes(k));
+    v[k]=validate(k,p[k]===undefined && optional?defaults(k):p[k]);
+  }
+  model(v);
+  return v;
+}
+function assign(values) {
+  for(const k of keys) $(k).value=values[k];
+}
+function preview(q) {
+  const mode=$("viewmode").value;
+  $("rotate").disabled=mode!=="iso"||!q;
+  $("view").innerHTML=q?projection(q,mode,mode==="iso"?turn:0):"";
+  $("spec").textContent=q?`${num(q.w)} × ${num(q.d)} × ${num(q.h)} mm   /   SHS ${num(q.s)} × ${num(q.s)} × ${num(q.t)}`:"—";
+  $("view").setAttribute("aria-label",$("viewmode").selectedOptions[0].textContent+" · "+$("spec").textContent);
+}
+function cuts(q) {
+  const {packing,bins,parts,total,stock,kerf}=q;
+  const levels=[...new Set(parts.slice(4).map(p=>num(p[2])))].join(" / ");
+  $("levels").textContent=L("Rail undersides above floor","Sisi bawah palang dari lantai")+" · "+levels+" mm";
+  $("mass").textContent=num(q.mass,2)+" kg";
+  $("length").textContent=num(total/1000,4)+" m";
+  $("bars").textContent=bins.length+" × "+num(stock/1000,4)+" m";
+  $("piececount").textContent=parts.length+L(" pieces"," komponen");
+  $("bom").innerHTML=q.rows.map(([name,l,n])=>`<tr><th scope="row">${partName(name)}</th><td>${num(l)}</td><td>${n}</td><td>${num(l*n)}</td></tr>`).join("");
+  const totalStock=bins.length*stock, trim=bins.length*2*packing.trim, loss=parts.length*kerf;
+  $("cutplan").textContent=num(100*total/totalStock)+L("% material use","% bahan terpakai");
+  $("stockvisual").innerHTML=bins.map((b,i)=>`<div class="barrow">
+    <div class="row"><b>${L("Bar ","Batang ")}${i+1}</b><span>${L("Offcut ","Sisa ")}${num(packing.capacity-b.used)} mm</span></div>
+    <div class="bar" aria-hidden="true">${b.cuts.map(c=>`<span data-group="${c.name}" style="width:${100*c.cost/packing.capacity}%"></span>`).join("")}</div>
+    <div class="pieces">${b.cuts.map(c=>`<span>${c.id} <b>${num(c.l)}</b></span>`).join("")} mm</div></div>`).join("");
+  $("estimate").textContent=L("Total offcuts ","Total sisa ")+num(totalStock-total-trim-loss)+" mm · "+L("Saw loss ","Susut potong ")+num(loss)+" mm · "+L("End trim ","Pangkasan ")+num(trim)+" mm";
+  $("packstatus").textContent=packing.optimal ? L("Minimum number of bars for this stock length.","Jumlah batang minimum untuk panjang ini.") :
+    L("Search limit reached. A better arrangement may exist.","Pencarian mencapai batas. Susunan lain mungkin lebih hemat.");
+  $("compare").innerHTML=[...new Set([3000,6000,12000,stock])].sort((a,b)=>a-b).map(size=>{
+    try {
+      const test=size===stock?packing:FabPro.pack(bins.flatMap(b=>b.cuts),size,kerf,packing.trim);
+      return `<div class="row"><button data-stock="${size}" ${size===stock?"disabled":""}>${num(size/1000,4)} m</button><span>${test.bins.length} ${L("bars","batang")} · ${L("offcuts","sisa")} ${num(test.bins.length*test.capacity-total-loss)} mm${test.optimal?"":" *"}</span></div>`;
+    } catch {return `<p>${size/1000} m · ${L("too short","terlalu pendek")}</p>`;}
+  }).join("")+"<small>"+L("* Minimum not proven.","* Jumlah minimum belum terbukti.")+"</small>";
+  const area=q.s**2-(q.s-2*q.t)**2;
+  $("formula").textContent=`A = ${num(q.s)}² − (${num(q.s)} − 2 × ${num(q.t)})² = ${num(area,3)} mm²\nL = ${q.rows.map(r=>r[2]+" × "+num(r[1])).join(" + ")} = ${num(total)} mm\nm = ${num(area,3)} × ${num(total)} × 10⁻⁹ × ${num(q.rho)} = ${num(q.mass,3)} kg`;
+}
+function rows(id, data, warn=false) {
+  $(id).classList.toggle("warn",warn);
+  $(id).innerHTML=data.map(([key,value])=>`<div class="row"><span>${key}</span><b>${value}</b></div>`).join("");
+}
+function calculations(q,v) {
+  const warnings=[];
+  let quote,beam,weld;
+  const ready=keys=>keys.every(k=>v[k]!=null);
+  if(ready(["price","labor","finish","delivery","markup","tax"])) {
+    quote=FabPro.quote({...v,bars:q.bins.length});
+    rows("quoteresult",[[L("Material","Bahan"),money(quote.material)],[L("Total cost","Total biaya"),money(quote.cost)],
+      ["Markup",money(quote.profit)],[L("Tax","Pajak"),money(quote.taxAmount)],["Total",money(quote.total)]]);
+    $("total").textContent=money(quote.total);
+  }
+  if(ready(["load","elastic","yield","deflimit","axis"])) {
+    const span=round((v.axis==="depth"?q.d:q.w)-2*q.s);
+    beam=FabPro.beam({s:q.s,t:q.t,L:span,P:v.load,E:v.elastic,Fy:v.yield,limit:v.deflimit});
+    const over=beam.stress>=v.yield||beam.deflectionRatio>=1;
+    if(over) warnings.push(L("Rail stress or deflection meets or exceeds the entered limit.","Tegangan atau lendutan palang mencapai atau melampaui batas yang dimasukkan."));
+    rows("beamresult",[[L("Clear span","Bentang bersih"),num(span)+" mm"],[L("Bending stress","Tegangan lentur"),num(beam.stress,2)+" MPa"],
+      [L("Stress / yield","Tegangan / luluh"),num(100*beam.stress/v.yield)+"%"],
+      [L("Deflection / limit","Lendutan / batas"),num(beam.deflection,3)+" / "+num(beam.limit,3)+" mm"],
+      [L("Deflection ratio","Rasio lendutan"),num(100*beam.deflectionRatio)+"%"]],over);
+  }
+  if(ready(["wforce","wleg","wlength","wcount","wallow"])) {
+    weld=FabPro.weld({force:v.wforce,leg:v.wleg,length:v.wlength,count:v.wcount,allowable:v.wallow});
+    if(weld.utilization>=1) warnings.push(L("Weld shear meets or exceeds the entered limit.","Tegangan geser las mencapai atau melampaui batas yang dimasukkan."));
+    rows("weldresult",[[L("Throat","Tebal leher"),num(weld.throat,3)+" mm"],[L("Effective area","Luas efektif"),num(weld.area,2)+" mm²"],
+      [L("Average shear","Geser rata-rata"),num(weld.stress,2)+" MPa"],[L("Shear / allowable","Geser / batas izin"),num(weld.utilization*100)+"%"]],weld.utilization>=1);
+  }
+  return {quote,beam,weld,warnings};
+}
+function updateStudio(persist=true) {
+  state=null;
+  proState=null;
+  const v={}, errors=[];
+  for(const k of keys) {
+    $(k).removeAttribute("aria-invalid");
+    $(k).removeAttribute("aria-describedby");
+    try {v[k]=validate(k,$(k).value)} catch(e){ errors.push(e); }
+  }
+  if(["w","d","h","s","t","design","material","stock","kerf","trim"].every(k=>v[k]!=null)) {
+    try {state=model(v)} catch(e){errors.unshift(e)}
+  }
+  document.querySelectorAll(".validation").forEach(e=>e.remove());
+  for(const e of errors) if(e.field) {
+    $(e.field).setAttribute("aria-invalid","true");
+    const note=document.createElement("small");
+    note.className="validation";
+    note.id="error-"+e.field;
+    note.textContent=e.message;
+    $(e.field).setAttribute("aria-describedby",note.id);
+    $(e.field).labels[0].after(note);
+  }
+  const dims=[v.w,v.d,v.h].join(",");
+  $("preset").value=Array.from($("preset").options).some(o=>o.value===dims)?dims:"custom";
+  $("preset").querySelector('[value="custom"]').disabled=true;
+  for(const k of ["levels","piececount","stockvisual","cutplan","bom","estimate","packstatus","compare","formula","printout"]) $(k).textContent="";
+  for(const k of ["mass","length","bars","total","beamresult","weldresult","quoteresult"]) $(k).textContent="—";
+  preview(state);
+  if(state) {
+    cuts(state);
+    proState=calculations(state,v);
+  }
+  const msg=L("Material sets density only. Check the modulus, yield strength, weld allowable and price against your specifications.",
+    "Pilihan bahan hanya mengatur massa jenis. Sesuaikan modulus, tegangan luluh, batas geser las, dan harga dengan spesifikasi proyek.");
+  $("materialNote").textContent=$("material").selectedOptions[0].textContent+" · "+num(+v.material)+" kg/m³. "+msg;
+  $("error").replaceChildren();
+  if(errors.length){
+    const link=document.createElement("a");
+    link.href="#"+(errors[0].field||"parameters");
+    link.textContent=errors[0].message;
+    $("error").append(link);
+  } else if(proState?.warnings.length) {
+    const link=document.createElement("a");
+    link.href="#checks";
+    link.textContent=proState.warnings.join(" ");
+    $("error").append(link);
+  }
+  const blocked=!state||!!errors.length;
+  for(const k of ["json","report","package","zip"]) $(k).disabled=blocked;
+  for(const k of ["csv","step","dxf","cad"]) $(k).disabled=!state;
+  $("shop").disabled=$("drawing").disabled=!state||!v.projectname||!v.revision;
+  $("limitWarning").textContent=(proState?.warnings||[]).join(" ");
+  $("quotecsv").disabled=!proState?.quote;
+  if(blocked) $("status").textContent=L("Fix inputs to save or export ZIP","Perbaiki isian untuk menyimpan atau mengunduh ZIP");
+  else if(persist) {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify(config()));
+      $("status").textContent=L("Saved in this browser","Tersimpan di peramban ini");
+    } catch {
+      $("status").textContent=L("Storage unavailable. Save JSON.","Penyimpanan gagal. Simpan JSON.");
     }
   }
-  calculate(
-    Object.fromEntries(
-      [...defs.map((x) => x[0]), "stock", "kerf"]
-        .map((k) => [k, values[k]])
-        .concat([
-          ["rho", values.material],
-          ["design", values.design],
-          ["trim", values.trim],
-        ]),
-    ),
-  );
-  if (
-    ![7850, 2700, 8000].includes(values.material) ||
-    values.price < 0 ||
-    values.labor < 0
-  )
-    throw Error("Material atau biaya tidak valid.");
-  keys.forEach((k) => ($(k).value = values[k]));
+}
+function save(name,content,type="text/plain") {
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}));
+  link.download="fabframe-"+name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  toast(L("Download requested","Unduhan dimulai")+" · "+link.download);
+}
+function printReport(){
+  const section=(heading,ids)=>`<h2>${heading}</h2>${ids.map(k=>$(k).outerHTML.replace(/ id="[^"]+"/g,"")).join("")}`;
+  const fields=keys.filter(k=>!["projectname","revision","design","material"].includes(k)).map(k=>
+    `<div>${escapeXML($(k).labels[0].firstChild.textContent)}${defs.some(d=>d[0]===k)?" (mm)":""} · ${escapeXML($(k).selectedOptions?.[0].textContent ?? $(k).value)}</div>`).join("");
+  $("printout").innerHTML=`<div class="sheet">${drawing(state)}
+    <p>${escapeXML($("levels").textContent)}</p><p>${escapeXML(document.querySelector(".note").firstChild.textContent)}</p></div>
+    <div class="cutSheet">
+      ${section($("cutplan").textContent,["stockvisual","estimate","packstatus"])}
+      <p>${escapeXML($("spec").textContent)} · ${escapeXML($("mass").textContent)} · ${escapeXML($("bars").textContent)}</p></div>
+    <div class="sheet"><h2>${escapeXML($("projectname").value)} · Rev. ${escapeXML($("revision").value)}</h2>
+      <div class="params">${fields}</div>
+      ${section(L("Estimate","Estimasi"),["quoteresult"])}
+      ${section(L("Rail and weld","Palang dan las"),["materialNote","beamresult","weldresult"])}
+      <p>${proState.warnings.join(" ")}</p>
+      <p>${Array.from($("checks").closest("section").querySelectorAll(".split p"),p=>p.textContent).join(" ")}</p>
+    </div>`;
+}
+function bind() {
+  for(const k of keys) $(k).addEventListener("input",()=>{
+    if(k==="material") {
+      // A change of alloy must not silently reuse the previous design values.
+      for(const f of ["elastic","yield","wallow"]) $(f).value="";
+      toast(L("Enter properties for this material under Checks.","Isi sifat bahan di bagian Perhitungan."));
+    }
+    render();
+  });
+  $("preset").onchange=()=>{
+    if($("preset").value==="custom") return;
+    $("preset").value.split(",").forEach((n,i)=>$(["w","d","h"][i]).value=n);
+    render();
+  };
+  $("compare").onclick=e=>{
+    if(!e.target.dataset.stock)return;
+    $("stock").value=e.target.dataset.stock;
+    render();
+    $("stock").focus();
+    toast(L("Check the price per bar.","Periksa kembali harga per batang."));
+  };
+  $("rotate").onclick=()=>{turn=(turn+1)%4;preview(state)};
+  $("viewmode").onchange=()=>{turn=0;preview(state)};
+  $("reset").onclick=()=>{
+    const previous=config();
+    assign(Object.fromEntries(keys.map(k=>[k,defaults(k)])));
+    turn=0;
+    $("viewmode").value="iso";
+    render();
+    const undo=document.createElement("button");
+    undo.textContent=L("Undo reset","Batalkan");
+    undo.onclick=()=>{assign(previous);render();toast(L("Restored","Dipulihkan"))};
+    toast(L("Defaults restored. ","Nilai awal dipulihkan. "));
+    $("toast").append(undo);
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>$("toast").replaceChildren(),15000);
+  };
+  $("open").onclick=()=>$("import").click();
+  $("import").onchange=async event=>{
+    const f=event.target.files[0];
+    if(!f)return;
+    try{
+      if(f.size>100000)throw Error(L("File exceeds 100 KB.","Ukuran berkas melebihi 100 KB."));
+      const project=readProject(JSON.parse(await f.text()));
+      assign(project);
+      turn=0;
+      render();
+      toast(L("Project opened","Proyek dibuka"));
+    }catch(e){
+      toast(e instanceof SyntaxError?L("Invalid JSON file.","Format JSON tidak valid."):e.message);
+    }finally{event.target.value=""}
+  };
+  const downloads={
+    shop:()=>["workshop.zip",zipStore({
+      "drawing.svg":drawing(state), "cuts.csv":cutCSV(state),
+      "frame.step":FabCad.step(state), "plan.dxf":planDXF(state),
+      "README.txt":[
+        "FABFRAME 3.2 · "+$("projectname").value+" / "+$("revision").value,
+        $("material").selectedOptions[0].textContent+" · "+$("spec").textContent,
+        $("bars").textContent+" · "+$("levels").textContent, $("packstatus").textContent,
+        L("Preliminary geometry only. Check loads, joints, material grade and tolerances before cutting.",
+          "Geometri awal. Periksa beban, sambungan, mutu bahan, dan toleransi sebelum memotong."),
+        ...(proState?.warnings||[]),
+      ].join("\n"),
+    })],
+    package:()=>["manufacturing.zip",archive(state,proState)],
+    step:()=>["frame.step",FabCad.step(state),"application/step"],
+    drawing:()=>["drawing.svg",drawing(state),"image/svg+xml"],
+    csv:()=>["cuts.csv",cutCSV(state),"text/csv"],
+    dxf:()=>["plan.dxf",planDXF(state),"application/dxf"],
+    cad:()=>["frame.FCMacro",macro(state)],
+    json:()=>["project.json",JSON.stringify(config(),null,2),"application/json"],
+    quotecsv:()=>["quotation.csv",quoteCSV(proState.quote),"text/csv"],
+  };
+  downloads.zip=downloads.package;
+  for(const [k,make] of Object.entries(downloads)) $(k).onclick=()=>{
+    try { save(...make()) } catch(e){toast(L("Export failed. Check your inputs.","Ekspor gagal. Periksa isian proyek."));console.error(e)}
+  };
+  $("report").onclick=()=>window.print();
+  for(const k of ["en","id"]) $(k).onclick=()=>{
+    if(lang===k)return;
+    const p=config(),mode=$("viewmode").value;
+    const isExample=p.projectname===defaults("projectname")&&p.revision==="A";
+    lang=k;
+    try{localStorage.setItem("fabframe-lang",lang)}catch{}
+    layout();bind();
+    if(isExample)p.projectname=defaults("projectname");
+    assign(p);
+    $("viewmode").value=mode;
+    $("toast").replaceChildren();
+    render();
+  };
+}
+window.addEventListener("beforeprint",()=>{
+  if(!$("report").disabled) printReport();
+  else $("printout").textContent=$("error").textContent;
+});
+window.addEventListener("afterprint",()=>$("printout").replaceChildren());
+layout();
+bind();
+try{
+  const raw=localStorage.getItem(storageKey);
+  if(raw)assign(readProject(JSON.parse(raw)));
   render();
-  enrich();
-  if (typeof refreshPro === "function") refreshPro();
+}catch(e){
+  updateStudio(false);
+  $("status").textContent=L("Could not restore the last project. Showing defaults.","Proyek terakhir gagal dimuat. Nilai awal ditampilkan.");
 }
-$("json").onclick = () =>
-  save("project.json", JSON.stringify(config(), null, 2), "application/json");
-$("import").onchange = async () => {
-  try {
-    const f = $("import").files[0];
-    if (!f) return;
-    if (f.size > 100000) throw Error("Ukuran file maksimal 100 KB.");
-    applyConfig(JSON.parse(await f.text()));
-    $("status").textContent = "Proyek berhasil dibuka.";
-  } catch (e) {
-    $("status").textContent = e.message;
-  }
-  $("import").value = "";
-};
-document
-  .querySelectorAll("input,select")
-  .forEach((e) => e.addEventListener("input", enrich));
-["reset", "rotate"].forEach((k) => $(k).addEventListener("click", enrich));
-$("preset").addEventListener("change", enrich);
-$("viewmode").onchange = () => {
-  render();
-  enrich();
-};
-$("report").onclick = () => {
-  if (state) window.print();
-};
-function macro(q) {
-  return `# FABFRAME v2 - editable boolean construction, millimetres\nimport FreeCAD as App\nimport Part, Import, os, tempfile\ntry:\n    from PySide import QtWidgets\nexcept ImportError:\n    from PySide import QtGui as QtWidgets\nfolder = QtWidgets.QFileDialog.getExistingDirectory(None, 'Choose parent export folder')\nif folder:\n    folder = tempfile.mkdtemp(prefix='fabframe-',dir=folder)\n    doc = App.newDocument('FabFrame')\n    parts = ${JSON.stringify(q.parts)}\n    t = ${q.t}\n    objects = []\n    for i, (x,y,z,a,b,c,axis) in enumerate(parts):\n        outer = doc.addObject('Part::Box','Outer_%02d' % i)\n        outer.Length, outer.Width, outer.Height = a,b,c\n        outer.Placement.Base = App.Vector(x,y,z)\n        dims = [a-2*t,b-2*t,c-2*t]\n        pos = [x+t,y+t,z+t]\n        dims[axis] = [a,b,c][axis]+2\n        pos[axis] = [x,y,z][axis]-1\n        inner = doc.addObject('Part::Box','Void_%02d' % i)\n        inner.Length,inner.Width,inner.Height = dims\n        inner.Placement.Base = App.Vector(*pos)\n        tube = doc.addObject('Part::Cut','Tube_%02d' % (i+1))\n        tube.Base, tube.Tool = outer,inner\n        doc.recompute()\n        if tube.Shape.isNull() or not tube.Shape.isValid():\n            raise RuntimeError('Invalid tube geometry')\n        outer.Visibility = False\n        inner.Visibility = False\n        objects.append(tube)\n    doc.recompute()\n    if App.GuiUp:\n        import FreeCADGui as Gui\n        Gui.activeDocument().activeView().viewAxonometric()\n        Gui.activeDocument().activeView().fitAll()\n    doc.saveAs(os.path.join(folder,'fabframe.FCStd'))\n    Import.export(objects,os.path.join(folder,'fabframe.step'))\n    App.Console.PrintMessage('Exported: '+folder+'\\n')\n`;
-}
-$("cad").onclick = () => save("frame.FCMacro", macro(state));
-try {
-  const p = localStorage.getItem("fabframe-v2");
-  if (p) applyConfig(JSON.parse(p));
-} catch (e) {
-  $("status").textContent =
-    "Proyek tersimpan tidak dapat dibaca; memakai konfigurasi awal.";
-}
-enrich();

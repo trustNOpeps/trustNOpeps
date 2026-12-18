@@ -1,0 +1,51 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PumpOps | Water networks</title><meta name="description" content="Balance steady water distribution networks, inspect signed flows and compare demand scenarios.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#173443;font:16px/1.5 system-ui}
+header{background:#173443;color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center}
+a{color:inherit}header a{text-decoration:none;font-size:20px}main{width:min(1160px,94%);margin:auto;padding:30px 0}
+h1{font:normal clamp(30px,5vw,58px)/1.1 Georgia;margin:10px 0}h2{font-size:18px;margin:12px 0}
+p{max-width:86ch;margin:10px 0 18px;color:#3f5661}small{letter-spacing:.12em;color:#00685d;font-weight:bold}
+article{display:grid;grid-template-columns:2fr 3fr;gap:16px}
+section{background:white;border:1px solid #cad4d3;border-radius:10px;padding:clamp(12px,2vw,24px);min-width:0}
+label{display:block;font-size:14px;margin-bottom:12px}b{display:block;font-size:16px}
+textarea,input{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #849897;background:#f7faf9;border-radius:5px;font:16px/1.45 monospace;color:inherit}
+button{font:600 14px system-ui;color:white;background:#00685d;border:1px solid transparent;border-radius:6px;padding:11px 14px;cursor:pointer;margin:2px}
+button:hover{background:#124854}button:disabled{opacity:.5}header button{border-color:white;background:none}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid #dbe3e1;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:#315562;background:#edf4f2}section>div{overflow:auto}#status{font-size:14px;overflow-wrap:anywhere}.bad{color:#912d09;background:#fff1de;padding:10px}
+#plot{max-height:300px}figure{margin:5px 0;display:grid;grid-template-columns:minmax(55px,1fr) 2fr 75px;align-items:center;font:14px monospace;gap:8px}
+figure span{overflow-wrap:anywhere}figure i{height:12px;background:#08746a}figure strong{text-align:right}
+@media(max-width:840px){article{grid-template-columns:1fr}}
+@media print{article{display:block}header,button,textarea{display:none}section>div,#plot{max-height:none;overflow:visible}section{border:none}tr{break-inside:avoid}figure i{print-color-adjust:exact}}
+</style><script defer src="network.js"></script></head>
+<body><header><a href="studio.html">← PumpOps</a><button id="lang">English</button></header>
+<main><small>HYDRAULICS / HAZEN–WILLIAMS</small>
+<h1 data-en="Water distribution">Distribusi air</h1>
+<p data-en="Balance branches, loops and fixed-head reservoirs. The example is synthetic. Use full pipes with turbulent water flow near room temperature. Fixed demands ignore pressure limits. No pumps, controls, fittings, storage dynamics or transients in this solver.">Hitung aliran cabang, loop, dan reservoir bertekanan tetap. Contoh menggunakan data sintetis. Gunakan untuk pipa penuh dengan aliran air turbulen mendekati suhu ruang. Kebutuhan tetap mengabaikan batas tekanan. Model ini tidak memasukkan pompa, kontrol, fitting, perubahan volume tangki, atau transien.</p>
+<article><section>
+<label><b data-en="01  Nodes">01  Simpul</b>
+<span data-en="ID, R, elevation (m), fixed head (m)">ID, R, elevasi (m), tinggi energi tetap (m)</span><br>
+<span data-en="ID, J, elevation (m), demand (L/s)">ID, J, elevasi (m), kebutuhan (L/s)</span>
+<textarea id="nodes" rows="5" spellcheck="false">West,R,0,44
+East,R,0,42
+A,J,10,4
+B,J,12,7
+C,J,15,8</textarea></label>
+<label><b data-en="02  Pipes">02  Pipa</b>
+<span data-en="From, to, length (m), bore (mm), C">Dari, ke, panjang (m), diameter dalam (mm), C</span>
+<textarea id="pipes" rows="5" spellcheck="false">West,A,320,150,125
+East,B,280,150,125
+A,B,200,100,120
+A,C,320,100,120
+B,C,240,100,120</textarea></label>
+<label><b data-en="03  Demand multipliers">03  Faktor kebutuhan</b>
+<span data-en="Independent snapshots (0–10). Details and INP use the first factor.">Skenario terpisah (0–10). Detail dan INP memakai faktor pertama.</span>
+<input id="factors" value="1,0.6,1.5"></label>
+<button id="run" data-en="Balance">Hitung</button><button id="export">EPANET .inp</button><button id="print" data-en="Print">Cetak</button>
+<p data-en="Start each ID with a letter. Use decimal points. Export follows EPANET 2.2 input syntax. Check in EPANET before use.">Awali ID dengan huruf. Gunakan titik desimal. Ekspor mengikuti format masukan EPANET 2.2. Periksa di EPANET sebelum digunakan.</p>
+<a href="https://epanet-manual.readthedocs.io/en/latest/3_network_model.html">EPANET · Network model</a></section>
+<section aria-live="polite"><div id="status"></div><div id="results"></div></section>
+</article></main></body></html>

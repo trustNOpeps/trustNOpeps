@@ -38,7 +38,7 @@ function parse(csv){
       const por=range(pl,pu,'POR'),aor=range(al,au,'AOR');
       check(!por||!aor||(por[0]>=aor[0]&&por[1]<=aor[1]),'POR must be within AOR');
       check(active==='0'||active==='1','Active must be 1 or 0');
-      groups.set(id,{id,source,tag,scale,por,aor,active:active==='1',data:[]});
+      groups.set(id,{id,source,tag,scale,speed:+speed,por,aor,active:active==='1',data:[]});
     }
     const u=groups.get(id);
     check(u.tag===tag,'Inconsistent settings for '+id);
@@ -129,12 +129,12 @@ function analyze(csv,system,options={}){
       else if(p.q===data[0].q)flags.push('lower curve limit');
       if(aor&&!inRange(aor)){flags.push('outside AOR');eligible=false}
       if(por)flags.push(inRange(por)?'POR':'outside POR');
-      if(!aor||!por)flags.push('verify limits');
+      if(!aor||!por){flags.push('verify limits');eligible=false}
       if(!motorMin)flags.push('power unknown');
-      if(p.npshr==null||available==null)flags.push('verify NPSH');
+      if(p.npshr==null||available==null){flags.push('verify NPSH');eligible=false}
       if(p.npshr!=null){
         required=Math.max(required??-Infinity,p.npshr-boost);
-        if(available!=null&&available+boost-p.npshr<reserve){flags.push('NPSH shortfall');eligible=false}
+        if(available!=null&&(available+boost<=p.npshr||available+boost-p.npshr<reserve)){flags.push('NPSH shortfall');eligible=false}
       }
       if(available!=null&&available+boost<=0){eligible=false;flags.push('nonpositive NPSHa')}
       const row={id,q:p.q,h:p.h,bep:best?.q??null,eff:p.eff,npshr:p.npshr,kw,motorMin,
@@ -214,7 +214,49 @@ function analyze(csv,system,options={}){
     return {ids:set.map(u=>u.id).join(' + '),...solve(set).summary};
   });
   const bep=all.filter(u=>u.best).map(u=>({id:u.id,...u.best}));
-  return {rank,points,curve,warnings,bep,stages};
+  // Match the same useful duty for one unit at a time. The baseline has
+  // a discharge valve and no drive. The alternative removes the valve loss.
+  function control(u){
+    const target=system(duty),d=u.data;
+    const row={id:u.id,q:duty,head:target};
+    const stop=status=>({...row,status});
+    if(!(target>0&&duty>0))return stop('positive duty required');
+    if(duty<d[0].q||duty>d.at(-1).q)return stop('outside curve');
+    if(d.some((p,i)=>i&&p.h>d[i-1].h))return stop('nonmonotone curve');
+    const base=interpolate(d,duty);
+    if(base.h<target)return stop('insufficient head');
+    row.valve_m=base.h-target;
+    const inside=(r,q)=>!r||(q>=r[0]&&q<=r[1]);
+    if(!inside(u.aor,duty))return stop('outside AOR');
+    const suction=npsha?.(duty);
+    if(suction!=null){
+      check(Number.isFinite(suction),'Invalid NPSHa');
+      if(suction<=0)return stop('nonpositive NPSHa');
+      if(base.npshr!=null&&(suction<=base.npshr||suction-base.npshr<reserve))return stop('NPSH shortfall');
+    }
+    // H(s) = s² Href(Q/s) increases with s for decreasing head.
+    // Bound speed by the last measured flow and the parser's 1% guard.
+    let lo=Math.max(duty/d.at(-1).q,1/u.speed),hi=1;
+    const atSpeed=s=>interpolate(d,Math.min(d.at(-1).q,duty/s));
+    if(lo*lo*atSpeed(lo).h>target+1e-9)return stop('speed outside curve');
+    for(let i=0;i<60;i++){
+      const s=(lo+hi)/2;
+      if(s*s*atSpeed(s).h<target)lo=s;else hi=s;
+    }
+    const v=atSpeed(hi);
+    if(Math.abs(hi*hi*v.h-target)>1e-6)return stop('unresolved speed');
+    row.speed_pct=hi*u.speed;
+    if(!inside(u.aor,v.q))return stop('outside AOR');
+    if(!v.eff||!base.eff)return stop('power unknown');
+    const factor=rho*9.80665*duty/3.6e6*10000/motor;
+    const valve_kW=factor*base.h/base.eff,vfd_kW=factor*target/v.eff*100/drive;
+    check(Number.isFinite(valve_kW)&&Number.isFinite(vfd_kW),'Invalid control power');
+    const flags=['verify NPSH','verify speed'];
+    if(!u.aor||!u.por)flags.push('verify limits');
+    if(!inside(u.por,duty)||!inside(u.por,v.q))flags.push('outside POR');
+    return {...row,valve_kW,vfd_kW,delta_kW:valve_kW-vfd_kW,status:flags.join(' · ')};
+  }
+  return {rank,points,curve,warnings,bep,stages,controls:all.map(control)};
 }
 const api={demo,analyze,parse,header};
 if(typeof module!=='undefined')module.exports=api;

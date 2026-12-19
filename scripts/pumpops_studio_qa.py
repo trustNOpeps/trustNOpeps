@@ -34,6 +34,15 @@ def exercise(page, name):
     elif name == 'network':
         assert page.locator('#results table').count() >= 3
         assert page.locator('#export').is_enabled()
+        page.locator('#example').click()
+        assert '72.000' in page.locator('#results').inner_text()
+        assert '108.000' in page.locator('#results').inner_text()
+        page.locator('#factors').fill('0')
+        assert page.locator('#hourly').is_disabled()
+        page.locator('#run').click()
+        assert page.locator('#export').is_disabled()
+        page.locator('#example').click()
+        assert page.locator('#hourly').is_enabled()
     elif name == 'maintenance':
         before = page.locator('#run').inner_text()
         page.locator('#lang').click()

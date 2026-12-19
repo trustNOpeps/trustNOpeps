@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install wntr==1.4.0
+      - run: python -m pip install wntr==1.4.0 six==1.17.0 setuptools==80.9.0
       - run: python scripts/pumpops_epanet_qa.py
   browser:
     runs-on: ubuntu-24.04

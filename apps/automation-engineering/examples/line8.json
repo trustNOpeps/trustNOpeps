@@ -1,0 +1,21 @@
+{
+  "name": "line8",
+  "station": "line",
+  "version": 1,
+  "revision": 0,
+  "data": {
+    "line": {
+      "caseNo": 8,
+      "speed": 0.4,
+      "stroke": 0.6,
+      "fill": 2,
+      "flow": 250,
+      "feed": 1,
+      "pack": 1.5,
+      "cap": 3,
+      "demand": 480,
+      "kw": 1.5,
+      "tariff": 1450
+    }
+  }
+}

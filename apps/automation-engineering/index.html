@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A browser workshop for production sequencing, PLC scans, PID response, instrument scaling and preliminary machine sizing by Muhamad Hamka.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Automation Engineering Lab · haammkaki</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header><div class="wrap row">
+<a href="https://trustnopeps.github.io/trustNOpeps/" class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M1 23H9V7H21V23H31M1 28H31" stroke="#9ee4c5" stroke-width="3" fill="none"/></svg>haammkaki</a>
+<span id="tag"></span><button id="lang"></button><button id="wide"></button></div></header>
+<main class="wrap">
+<div class="row banner"><h1>Automation Engineering Lab</h1><span role="status" id="status"></span></div>
+<section class="row tools"><select id="recent"></select><button id="files"></button><button id="back">↶</button><button id="next">↷</button><button id="report"></button><button id="export"></button></section>
+<dialog id="panel"><form method="dialog"><div class="row"><h2 id="manager"></h2><button aria-label="Close">×</button></div></form>
+<div id="ops" class="row"></div><input id="upload" type="file" hidden accept=".json,application/json"></dialog>
+<nav id="tabs"></nav>
+<div class="row intro"><span id="hint"></span><button id="guide"></button></div>
+<article id="station"></article>
+<footer><span id="warning"></span> · <a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/automation-engineering">GitHub ↗</a> · Muhamad Hamka</footer>
+</main>
+<script src="init.js"></script><script src="line.js"></script><script src="control.js"></script><script src="plc.js"></script><script src="io.js"></script><script src="sizing.js"></script><script src="export.js"></script><script src="app.js"></script>
+</body></html>
+
+

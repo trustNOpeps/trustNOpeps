@@ -78,3 +78,34 @@ test('partial curve data unavailable across gaps, invalid extreme efficiency fai
   a.equal(r.points[0].kw,null);a.equal(r.points[0].margin,null);
   a.throws(()=>analyze(A.replace('80,3','1e-318,3'),30));
 });
+
+test('no ranking for missing limits, unknown suction, or zero NPSH margin',()=>{
+  const opts={duty:60,margin:0,npsha:()=>8};
+  for(const rows of [A.replaceAll(',40,80,15,100,',',,,15,100,'),
+    A.replaceAll(',40,80,15,100,',',40,80,,,'),A.replace('80,3','80,')])
+    a.equal(analyze(rows,30,opts).rank[0].score,null);
+  for(const npsha of [undefined,()=>3])
+    a.equal(analyze(A,30,{...opts,npsha}).rank[0].score,null);
+});
+test('equal service: H=60s²−24s at 48 m3/h, s=0.8 gives 19.2 m',()=>{
+  const c=analyze(A,19.2,{duty:48,rho:1000,motor:90,drive:95}).controls[0];
+  near(c.speed_pct,80);near(c.valve_m,16.8);
+  const k=9.80665*48/3600/.9;
+  near(c.valve_kW,k*36/.64);near(c.vfd_kW,k*19.2/.8/.95);
+  near(c.delta_kW,c.valve_kW-c.vfd_kW);
+  a.match(c.status,/verify NPSH/);
+});
+test('no throttling: conversion loss can increase input power',()=>{
+  const c=analyze(A,30,{duty:60,drive:95}).controls[0];
+  near(c.speed_pct,100);near(c.valve_m,0);
+  near(c.vfd_kW,c.valve_kW/.95);a.ok(c.delta_kW<0);
+});
+test('reject invalid controls and known suction or AOR deficits',()=>{
+  for(const [duty,h,opts] of [[0,30],[60,0],[130,5],[60,31],[60,25,{npsha:()=>3}],[105,6]])
+    a.equal(analyze(A,h,{duty,...opts}).controls[0].delta_kW,undefined);
+  a.match(analyze(lines('Y',10,10).replace('60,10,80','60,40,80'),20,{duty:60}).controls[0].status,/nonmonotone/);
+});
+test('speed is relative to original rpm, never extrapolate beyond last flow',()=>{
+  near(analyze(lines('X',60,0,90),19.2,{duty:48}).controls[0].speed_pct,80);
+  a.match(analyze(B,1,{duty:60}).controls[0].status,/speed outside/);
+});

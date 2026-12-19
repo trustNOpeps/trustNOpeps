@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/pumpops.test.cjs && node --test tests/pumpops-curve.test.cjs && node --check apps/pumpops/curve-app.js
+      - run: node --test tests/pumpops*.cjs && node --check apps/pumpops/curve-app.js && node --check apps/pumpops/studio.js
   browser:
     runs-on: ubuntu-24.04
     steps:

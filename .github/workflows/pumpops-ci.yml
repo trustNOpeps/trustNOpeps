@@ -17,6 +17,11 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/pumpops*.cjs && node --check apps/pumpops/curve-app.js && node --check apps/pumpops/studio.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install wntr==1.4.0
+      - run: python scripts/pumpops_epanet_qa.py
   browser:
     runs-on: ubuntu-24.04
     steps:

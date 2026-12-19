@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+:root{--ink:#153736;--teal:#007668;--line:#cbd5d0;--muted:#506463;--paper:#f5f5ef;--accent:#bb5026;color:var(--ink);background:var(--paper);font:15px/1.46 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0} .wrap{width:min(96%,1540px);margin:auto}header{background:#143332;color:white;padding:10px 0}header button{background:transparent;border-color:#658580;color:white}header button:hover{color:#143332}
+.brand{display:flex;align-items:center;gap:10px;font:21px Georgia;color:white;text-decoration:none;margin-right:auto}
+#tag,small,#status,footer{font:12px/1.6 Consolas,monospace;letter-spacing:.02em}#tag{color:#b9ebdc;margin-right:12px}
+h1,h2,h3,h4,p{margin:0 0 .65em}h1{font:normal clamp(28px,3.1vw,48px)/1.14 Georgia;letter-spacing:-.035em;margin:0 auto 0 0}
+h2{font:normal 25px/1.2 Georgia}h3{font-size:17px}p{max-width:86ch}a{color:#006759}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.row>*{min-width:0;max-width:100%}.banner{margin:22px 0 16px}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%;min-width:0;background:white;border:1px solid #aebfb9;padding:7px 10px;border-radius:5px;min-height:38px}
+button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}button,summary{font-size:14px;font-weight:600}
+button:hover,summary:hover{background:#e5f0e9}button:disabled{opacity:.5;cursor:default}button.primary,button[aria-pressed=true]{background:#00695e;color:white;border-color:#00695e}
+:focus-visible{outline:3px solid #c36b21;outline-offset:2px}
+label{display:grid;gap:4px;color:#355352;font-size:14px;min-width:0}input,textarea,pre,code,output,.metric{font-family:Consolas,monospace}input[type=number]{width:100%;min-width:68px}input[type=checkbox],input[type=radio]{min-height:0;accent-color:#007668}input[type=range]{accent-color:#007668}
+.tools{gap:6px}.tools select{max-width:min(310px,100%);font-weight:600}.tools #report{margin-left:auto}
+#tabs{margin:18px 0 0;display:flex;flex-wrap:wrap;border-bottom:1px solid #a3b9ae;gap:4px}
+#tabs button{flex:auto;background:none;border:none;border-radius:0;padding:12px 8px;color:#425b59;border-bottom:3px solid transparent}#tabs button:hover{background:#ebede7}#tabs button[aria-current]{color:#005b50;background:#e0eee6;border-color:#007668}
+#tabs span{font:12px Consolas,monospace;margin-right:9px}
+.intro{margin:12px 0;justify-content:space-between;color:#435c59;font-size:14px}#guide{background:none;border:0;text-decoration:underline;color:#006457;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.grid>*{min-width:0}.card,dialog{background:#fff;border:1px solid var(--line);border-radius:8px;padding:clamp(12px,1.5vw,24px);min-width:0;overflow:auto}
+.card+.card:not(.grid>.card){margin-top:12px}.card>.row,.card>.grid{margin:10px 0}.metric{font-size:22px;color:#00685e}
+details{margin:12px 0}summary{padding:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}svg,canvas{max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d9e1de}th{color:#43605e;background:#f4f7f5}
+dialog{width:min(450px,94vw);color:inherit}dialog::backdrop{background:#16333077}dialog form .row{justify-content:space-between}footer{padding:18px 0;margin:22px 0;border-top:1px solid var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{width:94%}.tools #report{margin:0}#tag{display:none}#tabs button{padding:8px 4px}.banner{margin:14px 0}.intro{gap:0}input,select{font-size:16px}}
+@media(max-width:520px){#tabs span{display:none}#tabs button{font-size:13px}#recent{width:100%;max-width:100%}button{padding:6px 8px}.brand{font-size:17px}.metric{font-size:17px}.card{padding:10px}.row{gap:5px}#report,#export{flex:auto}}
+@media print{header,.tools,nav,button,#guide,#status{display:none!important}.wrap{width:100%}.card{overflow:visible;break-inside:avoid}.grid{display:block}.card{margin:10px 0}body{background:white}details>*{display:block}*{print-color-adjust:exact}}
+#station>.card+.grid,#station>.grid+.card{margin-top:16px}
+#station form .row{margin-bottom:10px}
+#station .card>svg{display:block;margin:12px auto}

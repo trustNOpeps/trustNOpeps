@@ -29,7 +29,13 @@ The search stops at the last supplied flow or the 1% input guard. It rejects ris
 
 Speed 1–100% and trim 95–100% are input guards only. Flow scales by their product as fractions, head by its square, efficiency assumed unchanged. Validate against vendor limits. NPSHr withheld after scaling. Hydraulic kW = ρgQH/1000. Divide by pump, motor and drive efficiencies as fractions to estimate grid input.
 
-Network uses a separate steady Hazen–Williams water model. Independent demand snapshots do not simulate tank storage, controls or transients. INP is an interchange export, native EPANET execution unverified. No coupling of network and pump solver. Do not infer acceptance, certification, real savings or confirmed faults.
+Open [Network](https://trustnopeps.github.io/trustNOpeps/apps/pumpops/network.html) and load the synthetic network. Studio CSV or saved JSON transfers curves only. Define reservoir heads, junction elevations and demands, pipes and an additional directed pump link separately. A pump in series with a pipe needs a junction between them. One active unit with strictly decreasing head is supported. The Newton balance includes the pump rise and signed Hazen-Williams pipe drops. Only forward solutions above 0.000001 L/s within curve bounds and with positive head are accepted. Check NPSH, operating limits and absolute pressure independently. Low pressure means specified demands may be infeasible.
+
+At factor 1 the branches draw 8 and 12 L/s. The pump delivers 72 m³/h at 45.6 m. At 1.5 the total is 108 m³/h at 36.8 m. Read the critical junction and pressure difference against the editable target. Unknown limits show ?. The hourly EPANET export uses the factors as a repeating demand pattern, one hour each, for one cycle. The terminal time returns to the first factor. Extra collinear points preserve linear interpolation in EPANET. The regular export uses the first factor only. Independent steady states do not model storage dynamics, controls or transients.
+
+Run `python scripts/pumpops_epanet_qa.py` from the repository root with wntr 1.4.0, six 1.17.0 and setuptools 80.9.0 to check the exported example directly against EPANET 2.2. Tolerances are 0.001 L/s and 0.1 m for this fixture only. The [EPANET comparison](https://github.com/trustNOpeps/trustNOpeps/actions/runs/50468858313/job/155725042553) on 19 December 2026 covered three hourly loads. At factors 1.0, 0.6 and 1.5 the largest absolute junction head differences were 0.02470, 0.00959 and 0.05234 m, respectively. The maximum difference in pump flow was below 0.001 L/s. Fixed demands constrain the flow in this example. The comparison primarily tests head and pattern handling. At 1.5, node C has a predicted pressure head of −9.40 m. The fixed demand cannot be assumed deliverable. Test the actual service envelope with supplier curves and field measurements.
+
+Do not infer acceptance, certification, real savings or confirmed faults.
 
 ## Verification and recovery
 

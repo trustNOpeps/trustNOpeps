@@ -1,0 +1,40 @@
+{
+  "name": "io7",
+  "station": "io",
+  "version": 1,
+  "revision": 0,
+  "data": {
+    "io": {
+      "sensor": 0,
+      "mode": 0,
+      "raw": 5,
+      "value": 25,
+      "bits": 12,
+      "gain": 1,
+      "offset": 0,
+      "noise": 0,
+      "tau": 0,
+      "band": 0,
+      "threshold": 30,
+      "hyst": 3,
+      "delay": 1,
+      "fault": 0,
+      "unit": 1,
+      "addr": 0,
+      "kind": 0,
+      "word": 1,
+      "latency": 40,
+      "timeout": 500,
+      "loss": 0,
+      "bad": 0,
+      "board": 0,
+      "trig": 7,
+      "echo": 8,
+      "servo": 9,
+      "led": 13,
+      "cm": 20,
+      "limit": 30,
+      "margin": 3
+    }
+  }
+}

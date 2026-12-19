@@ -1,0 +1,34 @@
+{
+  "name": "controlmotor",
+  "station": "control",
+  "version": 1,
+  "revision": 0,
+  "data": {
+    "control": {
+      "model": "motor",
+      "K": 1500,
+      "tau": 0.8,
+      "target": 1100,
+      "kp": 0.001,
+      "ki": 0.0015,
+      "load": 0.18,
+      "duration": 16,
+      "at": 8,
+      "mode": "auto",
+      "z": 0.5,
+      "wn": 2,
+      "kd": 0,
+      "dead": 0,
+      "delay": 0,
+      "dt": 0.02,
+      "noise": 0,
+      "seed": 42,
+      "filter": 0.1,
+      "limit": 1,
+      "manual": 1,
+      "handoff": 2,
+      "dry": 0,
+      "fan": 0
+    }
+  }
+}

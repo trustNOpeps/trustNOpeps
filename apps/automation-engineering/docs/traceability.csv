@@ -1,0 +1,33 @@
+ID,Module,Description,Priority,Implementation,Test,Method,Result,Evidence,Status,Remaining action
+A,plc,PLC cycle,P0,plc.js,07,Node,Timers and I/O image,plc.checks.cjs,PARTIAL,Extend task scheduling
+B,plc,Ladder editor,P0,plc.js,07,Node,Editable rows and branches,plc.checks.cjs,PARTIAL,Free wiring
+C,plc,ST and blocks,P1,plc.js,07,Node,Typed subset and built-in blocks,plc.checks.cjs,PARTIAL,FBD and functions
+D,control,PID tuning,P0,control.js,05,Node,Disturbance and gain controls,control.checks.cjs,PARTIAL,Hardware comparison
+E,control,Linear response,P1,control.js,06,Node,Step and P margins,control.checks.cjs,PARTIAL,General transfer functions
+F,line,Plant simulation,P0,line.js,09,Node,Four state machines,line.checks.cjs,PARTIAL,Configurable plant
+G,sizing,Motor selection,P1,sizing.js,03/04,Node,Torque and starters,sizing.checks.cjs,PARTIAL,Transient current
+H,sizing,Fluid power,P1,sizing.js,02,Node,Quasi-static cylinder,sizing.checks.cjs,PARTIAL,Valve dynamics
+I,io,Signal chain,P0,io.js,01,Node,Scaling and faults,io.checks.cjs,PARTIAL,Physical calibration
+J,line,HMI,P1,line.js,08,Node,Fixed panels and trends,line.checks.cjs,PARTIAL,Layout editor
+K,line,Sequencing,P1,line.js,08,Node,State transitions,line.checks.cjs,PARTIAL,User sequence compiler
+L,io,Industrial communications,P2,io.js,IO,Node,Memory register map,io.checks.cjs,PARTIAL,Other protocol emulators
+M,io,Embedded gate,P1,io.js,IO,Node,Code generated,io.checks.cjs,PARTIAL,AVR toolchain blocked
+N,line,Fault diagnosis,P0,line.js,08,Node,Fault and recovery advice,line.checks.cjs,PARTIAL,Multiple interacting faults
+O,plc,Inhibit restart,P0,plc.js,08,Node,Explicit start required,plc.checks.cjs,PARTIAL,No safety certification
+P,line,OEE,P0,line.js,09,Node,Exact benchmark,line.checks.cjs,PARTIAL,Shift calendar
+Q,sizing,BOM,P1,sizing.js,02,Node,Editable estimates,sizing.checks.cjs,PARTIAL,Supplier verification
+R,export,Reports,P1,export.js,UI,Chrome,Six downloads and print,docs/verification.md,PARTIAL,Full report pagination
+UI,app,Responsive and bilingual,P1,app.js,UI,Chrome,Chrome 11 widths,docs/verification.md,PARTIAL,Screen reader and translation review
+DATA,app,Save and restore,P0,app.js,UI,Chrome,9 imports and reload,docs/verification.md,PARTIAL,Long-term storage durability
+BUS,docs/research,Commercial validation,P1,docs/research.md,Review,Research,Desk research,docs/research.md,PARTIAL,Customer commitments
+SEC,app,Input protection,P1,app.js,UI,Chrome,Three invalid imports rejected,docs/verification.md,PARTIAL,Independent review
+V1,Verification,Benchmark 1,P0,core.test.cjs,1,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V2,Verification,Benchmark 2,P0,core.test.cjs,2,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V3,Verification,Benchmark 3,P0,core.test.cjs,3,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V4,Verification,Benchmark 4,P0,core.test.cjs,4,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V5,Verification,Benchmark 5,P0,core.test.cjs,5,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V6,Verification,Benchmark 6,P0,core.test.cjs,6,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V7,Verification,Benchmark 7,P0,core.test.cjs,7,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V8,Verification,Benchmark 8,P0,core.test.cjs,8,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V9,Verification,Benchmark 9,P0,core.test.cjs,9,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes
+V10,Verification,Benchmark 10,P0,core.test.cjs,10,Node,Within stated tolerance,docs/verification.md,PASS,Retest after changes

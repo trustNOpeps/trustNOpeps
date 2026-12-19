@@ -1,0 +1,23 @@
+name: Automation Lab checks
+on:
+  pull_request:
+    branches: [main]
+    paths: ['apps/automation-engineering/**']
+  push:
+    branches: [main]
+    paths: ['apps/automation-engineering/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: apps/automation-engineering
+        run: |
+          for f in *.js; do node --check "$f"; done
+          node --test core.test.cjs

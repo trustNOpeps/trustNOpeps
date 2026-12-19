@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "PLC - automatic and manual drive",
+  "revision": 0,
+  "station": "plc",
+  "data": {
+    "plc": {
+      "mode": "st",
+      "st": "// I0 starts in manual. AUTO uses the AI threshold. I1 overrides both.\nIF AUTO THEN M0 := AI >= 50; ELSE M0 := I0 OR Q0; END_IF;\nQ0 := M0 AND NOT I1;\nQ1 := TON(Q0,500);\nAQ := LIMIT(0,AI,100);\nN := CTU(Q1,5,I3);",
+      "rows": [
+        [
+          "I0",
+          "Q0",
+          "NOT I1",
+          "OUT",
+          "Q0",
+          500,
+          "Run latch"
+        ],
+        [
+          "Q0",
+          "",
+          "",
+          "TON",
+          "Q1",
+          500,
+          "Drive ready"
+        ],
+        [
+          "I2",
+          "",
+          "",
+          "CTU",
+          "N",
+          10,
+          "Parts / I3 reset"
+        ],
+        [
+          "",
+          "",
+          "",
+          "MOVE",
+          "AQ",
+          "LIMIT(0,AI,100)",
+          "Drive %"
+        ]
+      ]
+    }
+  }
+}

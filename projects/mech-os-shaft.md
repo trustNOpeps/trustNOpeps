@@ -1,4 +1,24 @@
-# MECH.OS — Shaft Studio V1
+# MECH.OS · Shaft Studio
+
+[Open Shaft Studio FEM](https://mech-os-shaft-studio-preview.vercel.app/studio.html) · [Bahasa Indonesia](https://mech-os-shaft-studio-preview.vercel.app/studio.html?lang=id) · [Source and methods](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os/fem)
+
+**Muhamad Hamka · Mechanical engineering and software development · Public beta**
+
+## From shaft geometry to a design decision
+
+I built an offline workbench to see how bearing placement, shaft steps and torque paths change a preliminary design. Start with case 02, pin the results, then change a bearing position or a bore. Compare the resulting deflection, fatigue factor and mass. The examples are teaching studies using illustrative inputs.
+
+A shared SI model drives two-plane beam finite elements, axial and torsional response, rotating fatigue checks and a lateral rotor model. The same dimensions generate a 3D preview, a section drawing and neutral geometry files. The CalculiX export prepares a solid model for a separate solver.
+
+## What I checked
+
+For a 1 m simply supported shaft with a 50 mm diameter, E = 200 GPa and a central load of 1 kN, both reactions are 500 N. The computed deflection of 0.339531 mm matches PL³/(48EI). [Numerical and browser checks](https://github.com/trustNOpeps/Mechlabs/actions/runs/50557300442) include the original workbench and the new analysis modules. [Review the implementation](https://github.com/trustNOpeps/Mechlabs/pull/6).
+
+These calculations support preliminary comparisons. They still require verified material and bearing data, detailed local stress checks and independent validation before engineering sign-off. External CAD round trips and physical testing remain open.
+
+---
+
+## Original V1 case study
 
 [Public workbench](https://mech-os-shaft-studio-preview.vercel.app/) · [Canonical source](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os)
 

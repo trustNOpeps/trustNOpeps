@@ -4,6 +4,14 @@
 
 **Muhamad Hamka · Mechanical engineering and software development · Public beta**
 
+![Gearbox example, stepped hollow shaft and computed design checks](shaft-fem.png)
+
+## Coba dalam Bahasa Indonesia
+
+Pilih contoh 02, lalu klik **Bandingkan**. Ubah diameter luar segmen tengah dari 60 menjadi 55 mm. Amati perubahan massa, defleksi dan faktor Goodman terhadap desain awal. Parameter contoh bersifat ilustratif. Angka ini perlu diverifikasi sebelum digunakan dalam desain nyata.
+
+[Production checks across four viewport widths](https://github.com/trustNOpeps/Mechlabs/actions/runs/50557399281)
+
 ## From shaft geometry to a design decision
 
 I built an offline workbench to see how bearing placement, shaft steps and torque paths change a preliminary design. Start with case 02, pin the results, then change a bearing position or a bore. Compare the resulting deflection, fatigue factor and mass. The examples are teaching studies using illustrative inputs.

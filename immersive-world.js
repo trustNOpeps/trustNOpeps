@@ -8,7 +8,19 @@
   const desktopLinks = [...document.querySelectorAll('.progress-rail a, .nav-links a, .mobile-navigation nav a')];
   const mobileMenu = document.querySelector('.mobile-navigation');
   const siteHeader = document.querySelector('.site-header');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = preference.matches;
+  const motionControl = document.getElementById('motion-control');
+  let paused = false;
+  let resume = () => {};
+  function syncMotion() {
+    reducedMotion = preference.matches;
+    if (!reducedMotion) startDesktop();
+    motionControl.hidden = reducedMotion || mobileExhibits.matches || !document.body.classList.contains('world-ready');
+    motionControl.textContent = paused ? 'Resume 3D' : 'Pause 3D';
+    resume();
+  }
+  motionControl.onclick = () => { paused = !paused; syncMotion(); };
   const mobileExhibits = window.matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1100px)');
   let activeIndex = -1;
   let goalPosition = 0;
@@ -74,9 +86,9 @@
     if (!hash || !hash.startsWith('#')) return false;
     const target = document.getElementById(hash.slice(1));
     if (!target) return false;
-    const phone = mobileExhibits.matches;
+    const phone = window.innerWidth <= 900;
     const destination = target.classList.contains('chapter')
-      ? ((phone && target.querySelector('.mobile-exhibit')) || target.querySelector('.content') || target)
+      ? ((phone && window.innerWidth <= 710 && window.innerHeight >= 540 && target.querySelector('.mobile-exhibit')) || target.querySelector('.content') || target)
       : target;
     const headerHeight = siteHeader?.getBoundingClientRect().height || (phone ? 67 : 77);
     const gap = phone ? 20 : 34;
@@ -124,13 +136,16 @@
   });
   enqueueRead();
 
-  if (reducedMotion || !viewportCanvas || !window.WebGLRenderingContext) return;
+  mobileMenu?.addEventListener('focusout', event => {
+    if (event.relatedTarget && !mobileMenu.contains(event.relatedTarget)) mobileMenu.open = false;
+  });
+  if (!viewportCanvas || !window.WebGLRenderingContext) return;
 
   let desktopStarted = false;
   function startDesktop() {
-    if (desktopStarted || mobileExhibits.matches) return;
+    if (desktopStarted || reducedMotion || mobileExhibits.matches) return;
     desktopStarted = true;
-    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(THREE => {
+    import('./three.r170.js').then(THREE => {
     const spacing = 12;
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x0b1116,19,40);
@@ -375,6 +390,7 @@
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
       renderer.setSize(window.innerWidth,window.innerHeight,false);
+      wakeDesktop?.();
     }
     window.addEventListener('resize',onResize,{passive:true});
     onResize();
@@ -382,11 +398,21 @@
     const copyObserver = new ResizeObserver(onResize);
     layouts.filter(layout => !layout.gallery).forEach(layout => copyObserver.observe(layout.content));
     window.addEventListener('pointermove',e=>{
-      if(mobileExhibits.matches||reducedMotion)return;
+      if(mobileExhibits.matches||reducedMotion||paused)return;
       pointer.x=clamp(e.clientX/window.innerWidth*2-1,-1,1);
       pointer.y=clamp(e.clientY/window.innerHeight*2-1,-1,1);
     },{passive:true});
     document.body.classList.add('world-ready');
+    viewportCanvas.addEventListener('webglcontextlost', () => {
+      document.body.classList.remove('world-ready');
+      motionControl.hidden = true;
+      cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    });
+    viewportCanvas.addEventListener('webglcontextrestored', () => {
+      document.body.classList.add('world-ready');
+      syncMotion();
+    });
 
     function renderDesktopColumn(index) {
       const current = layouts[index];
@@ -414,13 +440,13 @@
     let animationFrame = 0;
     let galleryWasHidden = true;
     wakeDesktop = () => {
-      if (!animationFrame && !document.hidden && !mobileExhibits.matches && !layouts[activeIndex]?.gallery) {
+      if (document.body.classList.contains("world-ready") && !animationFrame && !document.hidden && !mobileExhibits.matches && !layouts[activeIndex]?.gallery) {
         animationFrame = requestAnimationFrame(loop);
       }
     };
     function loop(now){
       animationFrame = 0;
-      if (document.hidden || mobileExhibits.matches) return;
+      if (document.hidden || mobileExhibits.matches || !document.body.classList.contains('world-ready')) return;
       if (activeIndex < 0) { enqueueRead(); return; }
       const dt=Math.min(.045,(now-lastTime)/1000||.016);
       lastTime=now;
@@ -455,7 +481,7 @@
         desiredPosition.z += (1 - conceptsReveal) * .9;
         desiredPosition.y += (1 - conceptsReveal) * .16;
       }
-      if (enteringFromGallery) { cameraPos.copy(desiredPosition); cameraTarget.copy(desiredTarget); }
+      if (enteringFromGallery || paused || reducedMotion) { cameraPos.copy(desiredPosition); cameraTarget.copy(desiredTarget); }
       cameraPos.lerp(desiredPosition,Math.min(1,dt*5.6));
       cameraTarget.lerp(desiredTarget,Math.min(1,dt*5.6));
       camera.position.copy(cameraPos);camera.lookAt(cameraTarget);
@@ -464,13 +490,14 @@
         const distance=Math.abs(effectivePosition-i);
         const weight=Math.max(0,1-distance);
         worlds[i].art.rotation.y=(i%2?-.18:.13)+effectivePosition*.06+pointer.x*.012;
-        worlds[i].art.position.y=(reducedMotion?0:Math.sin(now*.0004+i*.7)*.055)*weight;
+        worlds[i].art.position.y=(paused||reducedMotion?0:Math.sin(now*.0004+i*.7)*.055)*weight;
       }
-      if(!reducedMotion){moving.forEach(({mesh,speed,axis})=>{
+      if(!reducedMotion && !paused){moving.forEach(({mesh,speed,axis})=>{
         if(axis==='y')mesh.rotation.y+=dt*speed;
         else mesh.rotation.z+=dt*speed;
       });}
       renderDesktopColumn(activeIndex);
+      if (paused || reducedMotion) return;
       animationFrame = requestAnimationFrame(loop);
     }
     // First render before entering the animation loop to avoid an empty canvas flash.
@@ -484,8 +511,8 @@
       animationFrame = requestAnimationFrame(loop);
     }
     document.addEventListener('visibilitychange', resumeDesktop);
-    mobileExhibits.addEventListener('change', resumeDesktop);
-    resumeDesktop();
+    resume = resumeDesktop;
+    syncMotion();
     enqueueRead();
   }).catch(error=>{
     console.warn('3D mode unavailable; displaying the lightweight visual fallback.', error);
@@ -493,8 +520,9 @@
     viewportCanvas.hidden=true;
   });
   }
-  mobileExhibits.addEventListener('change', startDesktop);
-  startDesktop();
+  preference.addEventListener('change', syncMotion);
+  mobileExhibits.addEventListener('change', syncMotion);
+  syncMotion();
 })();
 
 

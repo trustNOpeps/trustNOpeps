@@ -8,7 +8,7 @@
     }());
   
 const viewer = document.querySelector('#viewer');
-if (viewer.showModal) {
+if (viewer?.showModal) {
   const image = viewer.querySelector('img');
   const pane = viewer.querySelector('.pane');
   const zoom = viewer.querySelector('#zoom');
@@ -16,6 +16,7 @@ if (viewer.showModal) {
     pane.classList.toggle('full', on);
     zoom.textContent = on ? 'Fit' : 'Zoom in';
     pane.scrollTo(0, 0);
+    if (on) pane.focus({preventScroll:true});
   }
   zoom.onclick = () => setZoom(!pane.classList.contains('full'));
   viewer.querySelector('#dismiss').onclick = () => viewer.close();
@@ -27,7 +28,9 @@ if (viewer.showModal) {
     button.className = 'expand';
     button.setAttribute('aria-label', 'Enlarge ' + title);
     button.setAttribute('aria-haspopup', 'dialog');
-    button.innerHTML = '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>';
+    const icon = '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>';
+    const svg = new DOMParser().parseFromString(icon, 'image/svg+xml');
+    button.append(document.importNode(svg.documentElement, true));
     button.onclick = () => {
       image.src = shot.src;
       image.alt = shot.alt;

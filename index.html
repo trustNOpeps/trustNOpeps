@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js; img-src 'self' data:; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-src 'none'; worker-src 'none'"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#0b1116" name="theme-color"/>
 <meta content="dark" name="color-scheme"/>
@@ -23,18 +23,22 @@
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1116'/%3E%3Ctext x='11' y='46' font-size='44' font-family='Arial,sans-serif' font-weight='700' fill='%23c4f06b'%3Eh%3C/text%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link rel="preload" href="./assets/type/LibreBaskerville.woff" as="font" type="font/woff" crossorigin/>
 <link rel="preload" href="./assets/type/Inter.woff" as="font" type="font/woff" crossorigin/>
-<title>haammkaki | Mechanical engineering & software</title>
-<link href="./immersive-world.css?v=ink-1213" rel="stylesheet"/>
+<title>haammkaki | Muhamad Hamka, mechanical engineering and software</title>
+<link href="./immersive-world.css?v=qa1222a" rel="stylesheet"/>
 
-<link href="./project-showcase.css?v=folio-1222" rel="stylesheet"/>
-<link rel="stylesheet" href="./studies.css?v=ink-1213"/>
-<script type="module" src="./folio.js?v=1222"></script></head>
+<link href="./project-showcase.css?v=qa1222a" rel="stylesheet"/>
+<link rel="stylesheet" href="./studies.css?v=qa1222a"/>
+<script type="module" src="./folio.js?v=qa1222a"></script>
+<meta property="og:image:alt" content="haammkaki engineering and digital portfolio"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://trustnopeps.github.io/trustNOpeps/","mainEntity":{"@type":"Person","name":"Muhamad Hamka","alternateName":"haammkaki","url":"https://trustnopeps.github.io/trustNOpeps/","sameAs":["https://github.com/trustNOpeps","https://www.linkedin.com/in/muhamad-hamka/en/"]}}</script>
+</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div aria-hidden="true" class="world-stage">
-<div class="world-fallback"><div class="fallback-object"></div></div>
+
 <canvas aria-hidden="true" id="world-canvas"></canvas>
 </div>
+<button hidden type="button" id="motion-control">Pause 3D</button>
 <header class="site-header">
 <div class="nav-shell">
 <a aria-label="haammkaki, back to beginning" class="brand" href="#top">haammkaki<b>_</b></a>
@@ -51,7 +55,7 @@
 <summary>MENU <span aria-hidden="true">☰</span></summary>
 <nav aria-label="Mobile navigation">
 <a href="#engineering">Engineering</a>
-<a href="#playground">Digital Playground</a>
+<a href="#playground">Digital products</a>
 <a href="#studio">Creative Practice</a>
 <a href="#concepts">Concept Studies</a>
 <a href="#about">About</a>
@@ -97,42 +101,42 @@
 <span class="chapter-num">01 / ENGINEERING WORKBENCH</span>
 <h2 class="chapter-title" id="engineering-heading">Engineering<br/><em>case studies.</em></h2>
 <p class="chapter-desc">Try a sample calculation, then check the assumptions behind it. The results are preliminary and need independent verification.</p>
-<div aria-label="Engineering projects" class="project-list">
+<div role="group" aria-label="Engineering projects" class="project-list">
 <article class="project-entry showcase-row feature" id="project-fabframe">
-<div class="plate"><a class="art" aria-label="View FABFRAME" href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/"><img loading="eager" decoding="async" width="1300" height="900" src="./assets/folio/fabframe.webp" fetchpriority="high" alt="An adjustable steel frame with its dimensions and material estimate"/></a></div>
+<div class="plate"><a class="art" aria-label="View FABFRAME" href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/fabframe.webp" alt="An adjustable steel frame with its dimensions and material estimate"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">01</span>CAD automation</div>
 <h3>FABFRAME</h3><p>Change the width of a steel frame and the drawing, cut list and quote update together. The checks cover individual rails and welds. The complete frame still needs a structural review.</p><details class="method"><summary>Method &amp; limits</summary><h4>Can one set of dimensions drive both geometry and purchasing?</h4><p>I kept the part list at the centre of the workflow. It feeds the hollow sections, stock allocation and quotation. A STEP file carries solid geometry but loses the editable feature history.</p><p>Export the sample and compare member lengths with the cut list. A successful download says nothing about the load capacity of the assembled frame.</p></details>
-<div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/fabframe.md">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/fabframe/" aria-label="Open app for FABFRAME">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/fabframe.md" aria-label="Case study for FABFRAME">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/fabframe" aria-label="Source for FABFRAME">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row feature" id="project-pumpops">
 <div class="plate"><a class="art" aria-label="View PumpOps" href="./apps/pumpops/studio.html"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/pumpops.webp" alt="Pump and system curves intersecting at the operating point"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">02</span>Pump hydraulics</div>
 <h3>PumpOps</h3><p>Where does the pump curve meet the system curve? Change the speed to see how the operating point shifts, then compare energy costs at the same flow and head.</p><details class="method"><summary>Method &amp; limits</summary><h4>Would the retrofit deliver the same service?</h4><p>A lower electricity bill can simply mean pumping less water. I separated a fixed flow and head comparison from the curve model, which finds an operating point for each duty period.</p><p>Check flow, head and annual hours before comparing costs. Use measured input power and manufacturer curves to test a projection for your site.</p></details>
-<div class="entry-actions"><a href="./apps/pumpops/studio.html">Open studio ↗</a><a href="./apps/pumpops/">Energy costs ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/pumpops.md">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/pumpops">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/pumpops/studio.html" aria-label="Open studio for PumpOps">Open studio ↗</a><a href="./apps/pumpops/" aria-label="Energy costs for PumpOps">Energy costs ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/pumpops.md" aria-label="Case study for PumpOps">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/pumpops" aria-label="Source for PumpOps">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row feature" id="project-mech-os-shaft">
 <div class="plate"><a class="art" aria-label="View MECH.OS Shaft Studio" href="https://mech-os-shaft-studio-preview.vercel.app/studio.html"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/shaft.webp" alt="Three dimensional stepped shaft with the gearbox example loaded"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">03</span>Shaft design</div>
 <h3>MECH.OS Shaft Studio</h3><p>Compare stepped and hollow shafts under load. Inspect bending, deflection and fatigue, then check how the geometry affects critical speed.</p><details class="method"><summary>Method &amp; limits</summary><h4>Where does a shaft see the largest bending load?</h4><p>I split transverse loads into two planes, computed the support reactions and combined bending moments along the span. Separating fatigue from static checks makes the material assumptions visible.</p><p>Start with a central point load and check that the reactions are equal. Use a uniform shaft with simple supports for this check. Review material assumptions and verify the design independently before fabrication.</p></details>
-<div class="entry-actions"><a href="https://mech-os-shaft-studio-preview.vercel.app/studio.html">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mech-os-shaft.md">Case study ↗</a><a href="https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://mech-os-shaft-studio-preview.vercel.app/studio.html" aria-label="Open app for MECH.OS Shaft Studio">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mech-os-shaft.md" aria-label="Case study for MECH.OS Shaft Studio">Case study ↗</a><a href="https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os" aria-label="Source for MECH.OS Shaft Studio">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row feature" id="project-machinescope">
 <div class="plate"><a class="art" aria-label="View MachineScope" href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/machinescope.webp" alt="Frequency peaks in the synthetic vibration recording"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">04</span>Vibration analysis</div>
 <h3>MachineScope</h3><p>The sample recording contains two tones and three spikes. Find them in the spectrum and time history, or load a sensor file to investigate your own signal.</p><details class="method"><summary>Method &amp; limits</summary><h4>Is the peak real or a sampling artefact?</h4><p>I separate the DC offset from the changing signal and check the sample interval before computing the spectrum. The synthetic demo includes 32 Hz and 64 Hz tones and three injected spikes.</p><p>Inspect the spectrum CSV and compare the dominant frequencies with those inputs. A flagged sample needs context from the machine and its operating conditions.</p></details>
-<div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/machinescope.md">Case study ↗</a><a href="https://github.com/trustNOpeps/machinescope">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://trustnopeps.github.io/trustNOpeps/apps/machinescope/" aria-label="Open app for MachineScope">Open app ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/machinescope.md" aria-label="Case study for MachineScope">Case study ↗</a><a href="https://github.com/trustNOpeps/machinescope" aria-label="Source for MachineScope">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-mechlabs">
 <div class="plate"><a class="art" aria-label="View MechLabs" href="https://mechlabs-engineering.lovable.app/"><img alt="Engineering stress and strain workbench in MechLabs" decoding="async" height="750" loading="lazy" src="./assets/showcase/mechlabs.webp" width="1200"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">05</span>Engineering education</div>
 <h3>MechLabs</h3><p>Plot stress against strain, switch units and compare test runs. The browser keeps your records for the next session.</p>
-<div class="entry-actions"><a href="https://mechlabs-engineering.lovable.app/">Open app ↗</a><a href="https://github.com/trustNOpeps/mechlabs">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://mechlabs-engineering.lovable.app/" aria-label="Open app for MechLabs">Open app ↗</a><a href="https://github.com/trustNOpeps/mechlabs" aria-label="Source for MechLabs">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-tensile-desk">
 <div class="plate"><a class="art" aria-label="View Tensile Desk" href="./apps/tensile-desk/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/tensile-desk.webp" alt="Synthetic tensile test with the elastic region selected"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">06</span>Materials testing</div>
 <h3>Tensile Desk</h3><p>Turn force and extension readings into a stress and strain curve. Try the synthetic specimen, select the elastic region and export the results.</p>
-<div class="entry-actions"><a href="./apps/tensile-desk/">Try tool ↗</a><a href="https://github.com/trustNOpeps/tensile-desk">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/tensile-desk/" aria-label="Try tool for Tensile Desk">Try tool ↗</a><a href="https://github.com/trustNOpeps/tensile-desk" aria-label="Source for Tensile Desk">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row feature" id="project-mechatronics-lab">
 <div class="plate"><a class="art" aria-label="View Automation Engineering Lab" href="./apps/automation-engineering/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/automation-engineering.webp" alt="Conveyor simulation with sensors and emergency stop controls"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">07</span>Controls and mechatronics</div>
-<h3>Automation Engineering Lab</h3><p>Stop a conveyor and measure the production lost during recovery. Explore PLC logic and tank control in the simulator. The companion Arduino study covers a distance sensor and servo.</p><details class="method" id="automation-engineering"><summary>Automation Engineering Lab</summary><p>What happens after a conveyor jams? Trip the line, clear the cause and measure lost production. In separate exercises, step through a PLC scan or tune a tank controller. These are educational simulations.</p></details>
-<div class="entry-actions"><a href="./apps/automation-engineering/">Open lab ↗</a><a href="https://github.com/trustNOpeps/mechatronics-lab">Arduino study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/automation-engineering">Source ↗</a></div></div></article>
+<h3>Automation Engineering Lab</h3><p>Stop a conveyor and measure the production lost during recovery. Explore PLC logic and tank control in the simulator. The companion Arduino study covers a distance sensor and servo.</p><details class="method" id="automation-engineering"><summary>Simulation notes</summary><p>What happens after a conveyor jams? Trip the line, clear the cause and measure lost production. In separate exercises, step through a PLC scan or tune a tank controller. These are educational simulations.</p></details>
+<div class="entry-actions"><a href="./apps/automation-engineering/" aria-label="Open lab for Automation Engineering Lab">Open lab ↗</a><a href="https://github.com/trustNOpeps/mechatronics-lab" aria-label="Arduino study for Automation Engineering Lab">Arduino study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/automation-engineering" aria-label="Source for Automation Engineering Lab">Source ↗</a></div></div></article>
 </div>
 </div>
 </div>
@@ -143,53 +147,53 @@
 <span class="chapter-num">02 / DIGITAL PRODUCTS</span>
 <h2 class="chapter-title" id="digital-heading">Digital products<br/><em>and applied AI.</em></h2>
 <p class="chapter-desc">Tools for choosing a job, planning a trip and comparing quotes, alongside a few experiments in play.</p>
-<div aria-label="Digital experiments" class="project-list">
+<div role="group" aria-label="Digital experiments" class="project-list">
 <article class="project-entry showcase-row feature" id="project-apply-os">
-<div class="plate"><a class="art" aria-label="View APPLY.OS" href="https://apply-os-career.vercel.app/"><div class="print match"><small>APPLY.OS &nbsp; / &nbsp; MATCHING LAB</small><b>Words<br/><i>in context.</i></b><span>Keywords &nbsp; × &nbsp; Sentence BERT</span></div></a></div>
+<div class="plate"><a class="art" aria-label="View APPLY.OS" href="https://apply-os-career.vercel.app/"><div class="print match" aria-hidden="true"><small>APPLY.OS &nbsp; / &nbsp; MATCHING LAB</small><b>Words<br/><i>in context.</i></b><span>Keywords &nbsp; × &nbsp; Sentence BERT</span></div></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">08</span>Applied AI</div>
 <h3>APPLY.OS</h3><p>Compare keyword matching with Sentence BERT on the same job description. Applications stay in your browser. You decide which roles fit and what to send. The source is private.</p>
-<div class="entry-actions"><a href="https://apply-os-career.vercel.app/">Open app ↗</a><a href="https://apply-os-career.vercel.app/matching/">AI matching lab ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/apply-os.md">Case study ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://apply-os-career.vercel.app/" aria-label="Open app for APPLY.OS">Open app ↗</a><a href="https://apply-os-career.vercel.app/matching/" aria-label="AI matching lab for APPLY.OS">AI matching lab ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/apply-os.md" aria-label="Case study for APPLY.OS">Case study ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-bourn">
 <div class="plate"><a class="art" aria-label="View BOURN" href="./bourn/"><img alt="BOURN mobile homepage with Bali trip planning" decoding="async" height="844" loading="lazy" src="./assets/showcase/bourn.webp" width="390"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">09</span>Travel planning</div>
 <h3>BOURN</h3><p>Plan a trip around Bali, estimate the budget and download a personal itinerary. This prototype doesn’t take bookings.</p>
-<div class="entry-actions"><a href="./bourn/">Live demo ↗</a><a href="https://github.com/trustNOpeps/bourn">Source + case study ↗</a></div></div></article>
+<div class="entry-actions"><a href="./bourn/" aria-label="Live demo for BOURN">Live demo ↗</a><a href="https://github.com/trustNOpeps/bourn" aria-label="Source + case study for BOURN">Source + case study ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-request-desk">
 <div class="plate"><a class="art" aria-label="View Request Desk" href="./apps/request-desk/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/request-desk.webp" alt="Request Desk with a sample quotation request and two suppliers"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">10</span>Procurement</div>
 <h3>Request Desk</h3><p>Prepare a request for quotes, then weigh price, delivery time and quality across suppliers. Export the comparison for review before placing an order.</p>
-<div class="entry-actions"><a href="./apps/request-desk/">Open app ↗</a><a href="https://github.com/trustNOpeps/Request-Desk">Source + method ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/request-desk/" aria-label="Open app for Request Desk">Open app ↗</a><a href="https://github.com/trustNOpeps/Request-Desk" aria-label="Source + method for Request Desk">Source + method ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-elsewhere">
 <div class="plate"><a class="art" aria-label="View ELSEWHERE" href="./apps/elsewhere/"><img loading="lazy" decoding="async" width="1300" height="900" src="./assets/folio/elsewhere.webp" alt="Three choices plotted in the decision atlas"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">11</span>Decision support</div>
 <h3>ELSEWHERE</h3><p>How much would your priorities have to change for a different option to win? Adjust the weights, compare scenarios and save your reasoning in a private journal.</p>
-<div class="entry-actions"><a href="./apps/elsewhere/">Try tool ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/elsewhere.md">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/elsewhere">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/elsewhere/" aria-label="Try tool for ELSEWHERE">Try tool ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/elsewhere.md" aria-label="Case study for ELSEWHERE">Case study ↗</a><a href="https://github.com/trustNOpeps/trustNOpeps/tree/main/apps/elsewhere" aria-label="Source for ELSEWHERE">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-procurement-platform">
-<div class="plate"><a class="art" aria-label="View B2B Procurement Platform" href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/procurement-website.md"><div class="print rfq"><small>PROCUREMENT &nbsp; / &nbsp; CASE STUDY</small><b>Request<br/>for quote.</b><span>Item &nbsp; / &nbsp; Specification &nbsp; / &nbsp; Quantity</span></div></a></div>
+<div class="plate"><a class="art" aria-label="View B2B Procurement Platform" href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/procurement-website.md"><div class="print rfq" aria-hidden="true"><small>PROCUREMENT &nbsp; / &nbsp; CASE STUDY</small><b>Request<br/>for quote.</b><span>Item &nbsp; / &nbsp; Specification &nbsp; / &nbsp; Quantity</span></div></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">12</span>Interface study</div>
 <h3>B2B Procurement Platform</h3><p>I designed a catalogue for buyers who need a quote before they can order. The study follows a request from product specifications to the supplier handoff. Delivery hasn’t been verified.</p>
-<div class="entry-actions"><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/procurement-website.md">Case study ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/procurement-website.md" aria-label="Case study for B2B Procurement Platform">Case study ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-tamuform-studio">
 <div class="plate"><a class="art" aria-label="View Tamuform Studio" href="./tamuform/"><img alt="Tamuform inquiry workspace with fictional sample prospects" decoding="async" height="750" loading="lazy" src="./assets/showcase/tamuform.webp" width="1200"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">13</span>Hospitality</div>
 <h3>Tamuform Studio</h3><p>Follow a guest inquiry from a bilingual website to the team’s inbox. The walkthrough uses a fictional property and sample conversations.</p>
-<div class="entry-actions"><a href="./tamuform/">Case study ↗</a><a href="./tamuform/previews/workspace.html">CRM preview ↗</a></div></div></article>
+<div class="entry-actions"><a href="./tamuform/" aria-label="Case study for Tamuform Studio">Case study ↗</a><a href="./tamuform/previews/workspace.html" aria-label="CRM preview for Tamuform Studio">CRM preview ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-vi-fieldnotes">
 <div class="plate"><a class="art" aria-label="View VI Fieldnotes" href="https://vi-fieldnotes.pages.dev/"><img alt="VI Fieldnotes editorial homepage and guide navigation" decoding="async" height="750" loading="lazy" src="./assets/showcase/fieldnotes.webp" width="1200"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">14</span>Independent publishing</div>
 <h3>VI Fieldnotes</h3><p>A searchable collection of GTA VI guides with a storage calculator and a launch checklist that remembers your progress.</p>
-<div class="entry-actions"><a href="https://vi-fieldnotes.pages.dev/">Live website ↗</a><a href="https://github.com/trustNOpeps/vi-fieldnotes/blob/main/docs/portfolio-case-study.md">Case study ↗</a><a href="https://github.com/trustNOpeps/vi-fieldnotes">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="https://vi-fieldnotes.pages.dev/" aria-label="Live website for VI Fieldnotes">Live website ↗</a><a href="https://github.com/trustNOpeps/vi-fieldnotes/blob/main/docs/portfolio-case-study.md" aria-label="Case study for VI Fieldnotes">Case study ↗</a><a href="https://github.com/trustNOpeps/vi-fieldnotes" aria-label="Source for VI Fieldnotes">Source ↗</a></div></div></article>
 
 <article class="project-entry showcase-row " id="project-pixel-pad">
 <div class="plate"><a class="art" aria-label="View Pixel Pad" href="./apps/pixel-desk/"><img alt="Pixel Pad canvas, drawing tools and colour palette" decoding="async" height="750" loading="lazy" src="./assets/showcase/pixel.webp" width="1200"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">15</span>Creative tools</div>
 <h3>Pixel Pad</h3><p>Sketch one pixel at a time, experiment with palettes and undo a stroke. Save an editable project or export the finished image as a PNG.</p>
-<div class="entry-actions"><a href="./apps/pixel-desk/">Open demo ↗</a><a href="https://github.com/trustNOpeps/pixel-desk">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/pixel-desk/" aria-label="Open demo for Pixel Pad">Open demo ↗</a><a href="https://github.com/trustNOpeps/pixel-desk" aria-label="Source for Pixel Pad">Source ↗</a></div></div></article>
 <article class="project-entry showcase-row " id="project-little-world">
 <div class="plate"><a class="art" aria-label="View Little World" href="./apps/little-world/"><img alt="Little World isometric pixel office" decoding="async" height="655" loading="lazy" src="./assets/little-world-preview.webp" width="1000"/></a></div>
 <div class="showcase-copy"><div class="folio-meta"><span class="showcase-number">16</span>Interactive environments</div>
 <h3>Little World</h3><p>Meet nine coworkers in an isometric office. Select a desk to see a work report or try the optional local AI drafting feature.</p>
-<div class="entry-actions"><a href="./apps/little-world/">Explore ↗</a><a href="https://github.com/trustNOpeps/little-world">Source ↗</a></div></div></article>
+<div class="entry-actions"><a href="./apps/little-world/" aria-label="Explore for Little World">Explore ↗</a><a href="https://github.com/trustNOpeps/little-world" aria-label="Source for Little World">Source ↗</a></div></div></article>
 </div>
 </div>
 </div>
@@ -271,6 +275,6 @@
 <span>© 2026 haammkaki. Independent work from Bali.</span>
 <span><a href="#top">BACK TO THE BEGINNING ↑</a></span>
 </footer>
-<script src="./immersive-world.js?v=ink-1213" type="module"></script>
-<dialog id="viewer" aria-labelledby="viewer-title"><div class="tools"><strong id="viewer-title"></strong><button id="zoom">Zoom in</button><button id="dismiss" autofocus>Close</button></div><div class="pane"><img alt=""/></div></dialog></body>
+<script src="./immersive-world.js?v=qa1222a" type="module"></script>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="tools"><strong id="viewer-title"></strong><button id="zoom">Zoom in</button><button id="dismiss" autofocus>Close</button></div><div class="pane" tabindex="0" role="region" aria-label="Image preview. Use the arrow keys to pan when zoomed."><img alt=""/></div></dialog></body>
 </html>

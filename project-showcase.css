@@ -43,7 +43,7 @@
 .print {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:7%;color:#181731;background:#c0b5fd;overflow:hidden}
 .print:after {content:'';position:absolute;right:-6%;top:13%;width:44%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#24214f 0 .32cqw,transparent .36cqw 1.5cqw);transform:skewY(-24deg)}
 .print b {font:400 9.2cqw/.98 var(--display);letter-spacing:-.065em}
-.print small,.print span,.imprint span,.imprint small {font:500 2cqw/1.3 monospace;letter-spacing:.06em}
+.print small,.print span,.imprint span,.imprint small {font:500 clamp(9px,2cqw,14px)/1.3 monospace;letter-spacing:.06em}
 .rfq {background:#ffcb97;color:#3a211c}
 .rfq:after {background:repeating-linear-gradient(90deg,#422720 0 .65cqw,transparent .7cqw 2cqw);border-radius:0;right:7%;width:28%;top:26%;transform:skewY(-22deg)}
 .editions .folio-meta {margin-top:26px}
@@ -51,9 +51,9 @@
 .garments {background:#f5ebe1}
 .garments img {width:100%;height:100%;position:absolute;object-fit:contain}
 .imprint {background:linear-gradient(130deg,#a5b8a8,#6c8276);color:#f3ecd5}
-.imprint>div {display:flex;flex-direction:column;justify-content:space-between;width:37%;aspect-ratio:.71;background:linear-gradient(90deg,#182d27,#41594c 3%,#1a362c 5%,#244237 8%,#183127);padding:5% 4%;transform:rotate(-8deg);box-shadow:2px 2px #dedbc5,4px 4px #d4cdb4,7px 7px #152a21,12px 18px 24px #14201f66}
+.imprint>div {display:flex;flex-direction:column;justify-content:space-between;width:37%;aspect-ratio:.71;background:#203e34;padding:5% 4%;transform:rotate(-8deg);box-shadow:inset 1cqw 0 #182d27,inset 1.35cqw 0 #41594c,inset 1.9cqw 0 #1a362c,2px 2px #dedbc5,4px 4px #d4cdb4,7px 7px #152a21,12px 18px 24px #14201f66}
 .imprint b {font:400 6.1cqw/1.18 var(--display);letter-spacing:-.05em}
-.imprint small,.imprint span {font-size:1.45cqw}
+.imprint small,.imprint span {font-size:clamp(6px,1.65cqw,12px)}
 .imprint i {color:#e5bf83}
 #viewer {width:min(96vw,1440px);max-width:none;max-height:96dvh;background:var(--ink);color:var(--paper);padding:0;border:1px solid var(--line);border-radius:12px}
 #viewer::backdrop {background:#03070bec}
@@ -85,7 +85,7 @@ html:has(#viewer[open]) {overflow:hidden}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
 .art:hover img {transform:scale(1.035)}
 }
-@keyframes enter-plate {from{opacity:.68;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes enter-plate {from{transform:translateY(18px)}to{transform:none}}
 @supports (animation-timeline:view()){
 @media(prefers-reduced-motion:no-preference){
 .plate,.garments,.imprint {animation:enter-plate linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
@@ -94,10 +94,48 @@ html:has(#viewer[open]) {overflow:hidden}
 #project-pumpops .entry-actions {display:grid;grid-template-columns:max-content max-content;column-gap:26px}
 .art:focus-visible {outline:3px solid var(--lime);outline-offset:-5px}
 @media(min-width:901px) {
-body:not(.world-ready) :is(#concepts,#contact,#about) .mobile-exhibit {display:block;position:absolute;width:31vw;left:4vw;top:50%;transform:translateY(-50%);height:22vw;background:center/contain no-repeat}
+body:not(.world-ready) :is(#concepts,#contact,#about) .mobile-exhibit {display:block;flex:1;min-width:0;height:min(24vw,370px);background:center/contain no-repeat}
 body:not(.world-ready) #concepts .mobile-exhibit {background-image:url('./assets/exhibits/concepts.webp')}
 body:not(.world-ready) #contact .mobile-exhibit {background-image:url('./assets/exhibits/contact.webp')}
-body:not(.world-ready) #about .mobile-exhibit {left:55vw;background-image:url('./assets/exhibits/about.webp')}
+body:not(.world-ready) #about .mobile-exhibit {order:2;background-image:url('./assets/exhibits/about.webp')}
 body:not(.world-ready) :is(#concepts,#about,#contact) .mobile-exhibit img {display:none}
 }
 @media(min-width:1150px) and (max-width:1430px){.progress-rail {right:18px}.progress-rail a {font-size:9px}}
+
+/* Keep touch tablets in the same two-column layout as laptops. */
+@media (min-width:901px) and (pointer:coarse) and (max-width:1100px) {
+  .chapter:not(.showcase-chapter) .chapter-container {display:flex}
+  .hero .mobile-exhibit {display:none}
+  body.world-ready .chapter:not(.showcase-chapter) .mobile-exhibit {flex:1;min-width:0}
+  body.world-ready #about .mobile-exhibit {order:2}
+}
+.mobile-navigation:not([open]) nav {display:none}
+.mobile-navigation[open] nav {max-height:calc(100dvh - 88px);overscroll-behavior:contain}
+.nav-links a,.brand {display:inline-flex;align-items:center;min-height:44px}
+.pane:focus-visible {outline:2px solid var(--lime);outline-offset:-3px}
+#motion-control {position:fixed;bottom:16px;right:20px;z-index:48;min-height:44px;padding:0 13px;background:var(--ink);border:1px solid var(--line);color:var(--muted);font:12px Inter,sans-serif;cursor:pointer;border-radius:24px}
+#motion-control:hover {border-color:var(--lime);color:var(--lime)}
+body:has(.progress-rail :is([href="#engineering"],[href="#playground"],[href="#studio"])[aria-current]) #motion-control:not(:focus) {display:none}
+@media(max-height:460px){.tools {padding:5px 9px}.pane,.pane img {max-height:calc(90dvh - 66px)}}
+@media(max-width:480px){.tools strong{font-size:13px;line-height:1.35}.tools button{padding:0 11px}}
+
+@media (scripting:none) and (max-width:900px) {
+  .site-header {position:relative}
+  .mobile-navigation[open] nav {top:100%;max-height:none}
+  .scroll-progress {display:none}
+  html {scroll-padding-top:0}
+  .chapter {scroll-margin-top:0}
+}
+@media(min-width:901px) {
+  body:has(.progress-rail a[href="#contact"][aria-current]) #motion-control:not(:focus) {right:auto;left:18px}
+}
+@media(max-height:480px) and (max-width:710px) {
+  .chapter:not(.hero) .mobile-exhibit {display:none}
+  .hero .mobile-exhibit {height:90px}
+}
+
+.hero .content,.progress-rail a {background-color:var(--ink)}
+.print>* {position:relative;z-index:1;width:fit-content;background-color:inherit}
+.print small,.print span {letter-spacing:.025em}
+@media(max-width:480px){.print small,.print span{font-size:clamp(8px,2.45cqw,11px)}}
+@media (forced-colors:active) {.plate,.imprint>div,.print,.tools button,.expand {border:1px solid CanvasText}}

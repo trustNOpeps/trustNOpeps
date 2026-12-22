@@ -118,3 +118,12 @@ td:not(:first-child),th{white-space:nowrap}
   .row,h3{break-after:avoid}
   .tag{display:inline-block}
 }
+
+.language{margin-left:auto;display:flex;border:1px solid #93a599;border-radius:7px;padding:2px;gap:2px}
+.language button{font-size:12px;letter-spacing:.04em;min-width:40px;min-height:34px;padding:5px 8px;border:0;background:transparent;color:#244c38}
+.language button:hover{background:#e1ebdf}
+.language button[aria-pressed=true]{background:#244c38;color:#fff}
+.language button:focus-visible{outline:2px solid #914220;outline-offset:2px}
+@media(max-width:420px){header{font-size:12px;padding-inline:12px}header strong{letter-spacing:0}.language button{min-width:36px;min-height:38px}}
+
+#refit{margin-top:12px}

@@ -6,3 +6,10 @@ aside{overflow:auto}.guide{color:var(--muted);line-height:1.65;font-size:13px;ma
 #source,.note,#message,td,pre{overflow-wrap:anywhere}.chart-wrap{overflow-x:auto}.chart-wrap svg{min-width:740px}.note{font-size:13px;line-height:1.6}.tablewrap td{max-width:34ch}
 @media(max-width:760px){aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.brand{grid-column:1/-1;margin-bottom:10px}.nav{display:flex;align-items:center;font-size:12px;min-height:44px;padding:6px;margin:0;background:var(--panel)}.nav:last-of-type{font-size:11px}.chart-wrap svg{min-width:690px}.metrics small{font-size:12px}.sourcebar{flex-wrap:wrap}.guide summary{padding:10px 0}}
 @media print{#printsheet svg{min-width:0;width:100%}}
+
+#language{background:var(--panel);color:var(--green);border:1px solid #63765e;border-radius:6px;font:14px Arial,sans-serif;padding:8px;min-height:44px;cursor:pointer}
+header{gap:10px}header .tag{margin-left:auto}
+@media(max-width:620px){header .tag{display:none}#language{font-size:16px}header>span:first-child{line-height:1.6}}
+@media(max-width:480px){.hero>div,.nav{min-width:0;overflow-wrap:anywhere}.hero h1{font-size:clamp(26px,7.8vw,36px)}}
+#language{width:auto;min-width:120px;flex:none}
+@media(max-width:620px){.sourcebar #sourceType{display:table;margin:8px 0}}

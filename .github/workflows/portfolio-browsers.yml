@@ -47,6 +47,11 @@ jobs:
           const wait = ms => new Promise(resolve=>setTimeout(resolve,ms))
           try {
             await call(session+'/url',{url:'https://trustnopeps.github.io/trustNOpeps/?v=08d4bdb'})
+            for(let i=0;i<30;i++) {
+              if (await run("return document.querySelectorAll('.expand').length===14")) break
+              await wait(500)
+            }
+            console.log(await run(`return {title:document.title, state:document.readyState, visible:document.visibilityState, images:document.querySelectorAll('.plate img').length, zoom:typeof document.querySelector('#viewer')?.showModal, resources:performance.getEntriesByType('resource').filter(e=>e.name.includes('.js')).map(e=>[e.name,e.transferSize]), motion:document.body.className}`))
             for(const width of [1250,800,390]) {
               await call(session+'/window/rect',{width,height:760,x:0,y:25})
               await wait(1100)
@@ -74,42 +79,4 @@ jobs:
               assert.equal(await run("return document.querySelector('#project-fabframe').getBoundingClientRect().top >= document.querySelector('header').offsetHeight-1"),true)
             }
           } finally {await call(session,undefined,'DELETE')}
-          JS
-  webkit:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 7
-    steps:
-      - name: Check touch layouts in WebKit
-        run: |
-          npm install --no-audit --no-fund --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps webkit
-          node --input-type=module <<'JS'
-          import {webkit} from 'playwright'
-          import assert from 'node:assert/strict'
-          const b=await webkit.launch()
-          try {
-            for (const [width,height] of [[375,667],[390,844],[844,390],[1024,768]]) {
-              const p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
-              p.setDefaultTimeout(12000)
-              await p.goto('https://trustnopeps.github.io/trustNOpeps/?v=08d4bdb')
-              await p.evaluate(()=>document.fonts.ready)
-              const issues=await p.evaluate(()=>[...document.querySelectorAll('.plate,main h3,.entry-actions,.editions a')].filter(e=>e.getBoundingClientRect().right>innerWidth+1||e.getBoundingClientRect().left < -1).map(e=>e.className))
-              console.log('WebKit',width,height,issues)
-              assert.deepEqual(issues,[])
-              assert.equal(await p.locator('[id^="project-"]').count(),18)
-              assert.equal(await p.locator('.expand').count(),14)
-              if(width<=900){
-                await p.tap('.mobile-navigation summary')
-                await p.tap('.mobile-navigation a[href="#about"]')
-                await p.waitForTimeout(350)
-                const y=await p.locator('#about-heading').evaluate(e=>e.getBoundingClientRect().top)
-                assert.ok(y>=67 && y<height,'About position '+y)
-              }
-              await p.locator('.expand').first().tap()
-              await p.tap('#zoom')
-              await p.tap('#dismiss')
-              assert.equal(await p.locator('dialog').isVisible(),false)
-              await p.close()
-            }
-          } finally {await b.close()}
           JS

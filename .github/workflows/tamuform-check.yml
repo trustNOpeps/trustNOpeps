@@ -1,0 +1,40 @@
+name: Tamuform public browser checks
+on:
+  push:
+    branches: [qa/tamuform-20261223]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test local public files only
+        run: |
+          mkdir "$RUNNER_TEMP/tamu-qa"
+          cp tamuform/check.cjs "$RUNNER_TEMP/tamu-qa/"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory tamuform >/dev/null 2>&1 &
+          cd "$RUNNER_TEMP/tamu-qa"
+          npm install --no-save --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
+          npx playwright install --with-deps firefox webkit
+          node check.cjs
+      - name: Lighthouse
+        if: always()
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory tamuform >/dev/null 2>&1 &
+          cd "$RUNNER_TEMP/tamu-qa"
+          for path in index.html id.html; do
+            for preset in mobile desktop; do
+              args=()
+              if [ "$preset" = desktop ]; then args+=(--preset=desktop); fi
+              npx --no-install lighthouse "http://127.0.0.1:8766/$path" "${args[@]}" --quiet --chrome-flags="--headless" --output=json --output-path=./check.json
+              echo "$preset $path"
+              node -e "const r=require('./check.json'); for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const k of ['largest-contentful-paint','cumulative-layout-shift']) console.log(k,r.audits[k].displayValue)"
+            done
+          done

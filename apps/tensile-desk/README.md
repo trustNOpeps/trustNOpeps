@@ -1,4 +1,4 @@
-![Tensile Desk project cover](https://raw.githubusercontent.com/trustNOpeps/trustNOpeps/main/assets/tensile-desk-cover.svg)
+![Tensile Desk synthetic tensile analysis](https://raw.githubusercontent.com/trustNOpeps/Tensile-Desk/main/preview.jpg)
 
 [Open the live workbench](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/)
 
@@ -16,10 +16,18 @@ No account, API key, server, telemetry, or uploaded data is required.
 - Calculates engineering stress (`MPa`), engineering strain, and strain (%), retaining acquisition order.
 - Computes engineering UTS as the maximum supplied engineering-stress point.
 - Fits `σ = Eε + b` by ordinary least squares over the point-index range selected by the user and reports `E`, intercept, point count, and `R²`.
-- Compares any number of analyzed specimens, including mean and sample standard deviation (`n − 1`) for UTS and fitted modulus.
+- Compares up to 20 analyzed specimens, including mean and sample standard deviation (`n − 1`) for UTS and fitted modulus.
 - Exports the current plot as PNG, all summaries and data sheets as XLSX, and a browser print/PDF report.
 - Saves a project to browser storage and supports portable JSON backup/restore.
 - Includes a clearly labelled synthetic example, never presented as experimental material data.
+
+## Worked example
+
+Choose **Contoh sintetis** to load 11 points. With 10 mm² and 50 mm, the 3,000 N peak gives 300 MPa. Select points 0–6 and apply the range for a 200 GPa linear fit. A high R² alone cannot establish elasticity. Keep the original export and check the strain channel before reporting a result.
+
+The table excludes built-in examples from statistics when measured inputs are present. A missing fit has no modulus and does not contribute to the modulus mean. Check the two sample sizes. Loaded files are limited to 5 MB, 100 columns and 2–5,000 data rows. Use ungrouped numbers and semicolon delimiters for decimal commas. Use trusted files only.
+
+[Review evidence and rollback](https://github.com/trustNOpeps/Tensile-Desk/blob/main/RELEASE.md) · [Engineering references and commercial pilot](RESEARCH.md)
 
 ## Method
 
@@ -44,8 +52,8 @@ ASTM E8/E8M describes metallic-material tension tests and notes that standardize
 1. Enter initial area and gauge length, choosing their units.
 2. Choose a CSV/XLSX file or paste tabular data, then select **Baca & pilih kolom**.
 3. Explicitly select the force and extension columns and their source units.
-4. Select **Analisis spesimen**. Update the regression start/end point indices if needed.
-5. Add another specimen by changing name/geometry/data and analyzing again. Use **Buka** to revisit one.
+4. Select **Tambahkan hasil**. Update the regression start/end point indices and click **Terapkan rentang**.
+5. Choose **Input baru** to clear the draft before changing name/geometry/data and analyzing again. Use **Buka** to review a saved curve independently of the input form. Each analysis appends a new result.
 6. Save locally, back up JSON, or export PNG/XLSX/print-PDF.
 
 Malformed cells, missing mapping, invalid geometry, negative inputs, nonfinite values, mismatched mapping, and more than 5,000 imported rows are rejected rather than silently discarded.

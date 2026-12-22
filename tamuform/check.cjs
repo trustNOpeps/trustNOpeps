@@ -8,7 +8,7 @@ for(const engine of [firefox,webkit]){
  page.setDefaultTimeout(12000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const path of ['index.html','id.html']){
- await page.goto('http://127.0.0.1:8765/'+path);
+ await page.goto('https://trustnopeps.github.io/trustNOpeps/tamuform/'+path);
  const metrics=await page.evaluate(async()=>{
  await document.fonts.ready;
  const r=s=>document.querySelector(s).getBoundingClientRect();

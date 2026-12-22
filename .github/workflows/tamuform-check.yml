@@ -6,13 +6,13 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Test local public files only
@@ -35,6 +35,6 @@ jobs:
               if [ "$preset" = desktop ]; then args+=(--preset=desktop); fi
               npx --no-install lighthouse "http://127.0.0.1:8766/$path" "${args[@]}" --quiet --chrome-flags="--headless" --output=json --output-path=./check.json
               echo "$preset $path"
-              node -e "const r=require('./check.json'); for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const k of ['largest-contentful-paint','cumulative-layout-shift']) console.log(k,r.audits[k].displayValue)"
+              node -e "const r=require('./check.json'); for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const a of Object.values(r.audits))if(a.score!==null&&a.score<1)console.log(a.id,a.displayValue||'');for(const k of ['largest-contentful-paint','cumulative-layout-shift']) console.log(k,r.audits[k].displayValue)"
             done
           done

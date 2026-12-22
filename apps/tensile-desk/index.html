@@ -1,1 +1,161 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Local-first tensile-testing research workbench: import, analyse, compare, and export."><title>Tensile Desk — Material Testing Workbench</title><link rel="stylesheet" href="styles.css"><script src="vendor/xlsx.full.min.js" defer></script><script src="core.js" defer></script><script src="app.js" defer></script></head><body><header><strong>haammkaki / LABS</strong><a href="https://trustnopeps.github.io/trustNOpeps/">Project index ↗</a></header><main><div class="eyebrow">01 / Engineering tools</div><h1>Tensile Desk<span>.</span></h1><p class="intro">Workbench lokal untuk mengubah data gaya–pertambahan panjang menjadi engineering stress–strain, memilih rentang regresi elastis, membandingkan spesimen, dan menghasilkan berkas riset yang dapat ditinjau kembali.</p><p id="notice" class="status" role="status" aria-live="polite"></p><div class="workspace"><section class="panel editor"><h2>1. Data &amp; geometri</h2><label for="specimen-name">Nama spesimen</label><input id="specimen-name" value="Specimen 1" maxlength="80"><div class="grid2"><div><label for="area">Luas awal A₀</label><input id="area" type="number" min="0.0000001" step="any" value="10"></div><div><label for="area-unit">Satuan</label><select id="area-unit"><option value="mm2">mm²</option><option value="cm2">cm²</option><option value="m2">m²</option><option value="in2">in²</option></select></div><div><label for="length">Panjang ukur L₀</label><input id="length" type="number" min="0.0000001" step="any" value="50"></div><div><label for="length-unit">Satuan</label><select id="length-unit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option></select></div></div><label for="file">Impor CSV / XLSX</label><input id="file" type="file" accept=".csv,.txt,.xlsx,.xls" aria-describedby="file-hint"><p id="file-hint" class="hint">Berkas hanya dibaca di perangkat ini. CSV dengan koma, titik koma, tab, dan tanda kutip didukung; lembar pertama Excel digunakan.</p><label for="data">Atau tempel data tabular</label><textarea id="data" rows="7" spellcheck="false" placeholder="force_N,extension_mm&#10;0,0&#10;1000,0.5"></textarea><div id="mapping" hidden><h3>2. Mapping eksplisit</h3><div class="grid2"><div><label for="force-column">Kolom gaya</label><select id="force-column"></select></div><div><label for="force-unit">Satuan gaya</label><select id="force-unit"><option>N</option><option>kN</option><option>lbf</option></select></div><div><label for="extension-column">Kolom ΔL</label><select id="extension-column"></select></div><div><label for="extension-unit">Satuan ΔL</label><select id="extension-unit"><option>mm</option><option>cm</option><option>m</option><option>in</option></select></div></div></div><div class="actions"><button id="prepare" type="button" class="secondary">Baca &amp; pilih kolom</button><button id="analyse" type="button">Analisis spesimen ↗</button><button id="sample" type="button" class="secondary">Contoh sintetis</button></div><details><summary>Catatan metode dan batas penggunaan</summary><p class="hint">σ = F/A₀ dan ε = ΔL/L₀; engineering stress memakai luas awal. Modulus adalah slope regresi linear σ terhadap ε pada rentang yang Anda pilih. Nilai R² membantu memeriksa kecocokan garis, bukan membuktikan validitas pengujian. Hindari menentukan modulus hanya dari crosshead displacement bila akurasi strain elastis tidak memadai.</p><p class="hint">Tool ini tidak menerapkan atau menyatakan kepatuhan ASTM/ISO, tidak menentukan yield strength, tidak mengoreksi compliance/toe region, dan tidak menggantikan prosedur, kalibrasi, atau review laboratorium.</p></details></section><section class="panel results"><div class="row"><h2>3. Hasil &amp; kurva</h2><span id="source" class="tag">BELUM ADA DATA</span></div><div class="metrics"><div class="metric"><small>UTS engineering / MPa</small><strong id="uts">—</strong></div><div class="metric"><small>Modulus E / GPa</small><strong id="modulus">—</strong></div><div class="metric"><small>R²</small><strong id="r2">—</strong></div><div class="metric"><small>Titik data</small><strong id="count">0</strong></div></div><div id="chart" class="empty">Impor data atau gunakan contoh sintetis untuk mulai.</div><div id="fit-controls" hidden><h3>Rentang regresi elastis (indeks titik)</h3><div class="grid2"><div><label for="fit-start">Mulai</label><input id="fit-start" type="number" min="0" value="0"></div><div><label for="fit-end">Akhir</label><input id="fit-end" type="number" min="1" value="1"></div></div><p id="fit-note" class="hint"></p></div><div class="actions export-actions"><button id="png" class="secondary" disabled>Unduh plot PNG</button><button id="xlsx" class="secondary" disabled>Ekspor XLSX</button><button id="print" class="secondary" disabled>Print / PDF</button></div><p class="hint">Garis menghubungkan titik sesuai urutan akuisisi. UTS ditampilkan sebagai maksimum engineering stress dari titik yang tersedia.</p><div class="scroll"><table><thead><tr><th>#</th><th>F / N</th><th>ΔL / mm</th><th>σ / MPa</th><th>ε / %</th></tr></thead><tbody id="results"></tbody></table></div></section></div><section class="panel compare"><div class="row"><h2>4. Perbandingan spesimen</h2><button id="remove" class="secondary" disabled>Hapus spesimen aktif</button></div><p class="hint">Mean dan SD adalah sample standard deviation (n−1); hasil satu spesimen tidak memiliki SD sampel.</p><div class="scroll"><table><thead><tr><th>Spesimen</th><th>Titik</th><th>UTS / MPa</th><th>E / GPa</th><th>R²</th><th></th></tr></thead><tbody id="comparison"></tbody><tfoot id="stats"></tfoot></table></div></section><section class="panel project"><h2>5. Proyek lokal</h2><p class="hint">Simpan kumpulan spesimen di browser ini, atau ekspor berkas JSON untuk backup dan pemulihan di perangkat lain. Tidak ada akun atau server.</p><div class="actions"><button id="save" class="secondary">Simpan lokal</button><button id="download-project" class="secondary">Backup JSON</button><label class="button secondary">Pulihkan JSON<input id="restore" type="file" accept="application/json,.json" hidden></label><button id="clear-project" class="secondary">Kosongkan proyek</button></div></section><footer class="footer">Independent learning project · AI-assisted development · 2026 · Data tetap di browser.<br>Gunakan hasil sebagai bantuan analisis; periksa geometri, channel pengukuran, satuan, dan metode pengujian sebelum keputusan engineering.</footer></main></body></html>
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4f3ed">
+<title>Tensile Desk | Analisis Uji Tarik dan Modulus Young</title>
+<meta name="description" content="Analisis data uji tarik di browser. Buat kurva tegangan dan regangan, tinjau modulus Young, bandingkan spesimen, lalu ekspor hasil ke Excel atau PNG.">
+<link rel="canonical" href="https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Tensile Desk | Analisis Uji Tarik">
+<meta property="og:description" content="Impor data gaya dan pertambahan panjang, bandingkan kurva, dan tinjau regresi elastis langsung di browser.">
+<meta property="og:url" content="https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/">
+<meta property="og:image" content="https://raw.githubusercontent.com/trustNOpeps/Tensile-Desk/main/preview.jpg">
+<meta property="og:image:alt" content="Tampilan aplikasi Tensile Desk">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244c38'/%3E%3Cpath d='M6 25L12 12Q18 4 26 10' stroke='%23fffef9' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=3">
+<script src="vendor/xlsx.full.min.js?v=3" defer></script>
+<script src="core.js?v=3" defer></script>
+<script src="app.js?v=3" defer></script>
+</head>
+<body><a class="skip" href="#workspace">Langsung ke analisis</a>
+<header><strong>haammkaki / LABS</strong><a href="https://trustnopeps.github.io/trustNOpeps/">Project index ↗</a></header>
+<main>
+<div class="eyebrow">01 / Analisis material</div>
+<h1>Tensile Desk<span>.</span></h1>
+<p class="intro">Ubah data gaya dan pertambahan panjang menjadi kurva tegangan dan regangan teknik. Pilih rentang elastis untuk menghitung modulus Young, lalu bandingkan hasil antarspesimen. Semua data diproses di perangkat ini.</p>
+<p id="notice" class="status" role="status" aria-live="polite"></p>
+<noscript>Aktifkan JavaScript untuk memproses data di perangkat ini.</noscript>
+<div class="workspace" id="workspace" tabindex="-1">
+<section class="panel editor">
+<h2>1. Data &amp; geometri</h2>
+<label for="specimen-name">Nama spesimen</label>
+<input id="specimen-name" value="Specimen 1" maxlength="80">
+<div class="grid2">
+<div>
+<label for="area">Luas awal A₀</label>
+<input id="area" type="number" min="0.0000001" step="any" value="10">
+</div>
+<div>
+<label for="area-unit">Satuan luas</label>
+<select id="area-unit"><option value="mm2">mm²</option><option value="cm2">cm²</option><option value="m2">m²</option><option value="in2">in²</option></select>
+</div>
+<div>
+<label for="length">Panjang ukur L₀</label>
+<input id="length" type="number" min="0.0000001" step="any" value="50">
+</div>
+<div>
+<label for="length-unit">Satuan panjang</label>
+<select id="length-unit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option></select>
+</div>
+</div>
+<label for="file">Impor CSV, TXT, XLS, atau XLSX</label>
+<input id="file" type="file" accept=".csv,.txt,.xlsx,.xls" aria-describedby="file-hint">
+<p id="file-hint" class="hint">Maksimal 5 MB, 5.000 titik, dan 100 kolom. Gunakan baris pertama untuk nama kolom. Pisahkan kolom dengan koma, titik koma, atau tab. Untuk Excel, hanya lembar pertama yang dibaca.</p>
+<label for="data">Atau tempel tabel beserta nama kolom</label>
+<textarea maxlength="2000000" id="data" rows="7" spellcheck="false" placeholder="force_N,extension_mm&#10;0,0&#10;1000,0.5"></textarea>
+<div id="mapping" hidden>
+<h3>2. Periksa kolom dan satuan</h3>
+<div class="grid2">
+<div>
+<label for="force-column">Kolom gaya</label>
+<select id="force-column"></select>
+</div>
+<div>
+<label for="force-unit">Satuan gaya</label>
+<select id="force-unit"><option>N</option><option>kN</option><option>lbf</option></select>
+</div>
+<div>
+<label for="extension-column">Kolom ΔL</label>
+<select id="extension-column"></select>
+</div>
+<div>
+<label for="extension-unit">Satuan ΔL</label>
+<select id="extension-unit"><option>mm</option><option>cm</option><option>m</option><option>in</option></select>
+</div>
+</div>
+</div>
+<div class="actions">
+<button id="prepare" type="button" class="secondary">Baca &amp; pilih kolom</button>
+<button id="analyse" type="button">Analisis spesimen →</button>
+<button id="sample" type="button" class="secondary">Contoh sintetis</button>
+</div>
+<details>
+<summary>Metode dan batas penggunaan</summary>
+<p class="hint">Tegangan teknik σ = F/A₀ memakai luas penampang awal. Regangan teknik ε = ΔL/L₀ memakai panjang ukur awal. Modulus Young E adalah kemiringan garis regresi σ terhadap ε dalam bentuk desimal.</p>
+<p class="hint">Pilih bagian linier yang elastis setelah spesimen terpasang rapat. Dua titik dengan regangan dan tegangan berbeda selalu memberikan R² = 1. Periksa lebih banyak titik dan pastikan pengukuran regangan memadai. Gerak kepala mesin bisa mencakup deformasi alat dan selip penjepit.</p>
+<p class="hint">Aplikasi ini tidak menentukan kekuatan luluh atau mengoreksi kelenturan mesin dan bagian awal kurva secara otomatis. Hasil perlu ditinjau di laboratorium dan tidak menyatakan kepatuhan terhadap ASTM atau ISO.</p>
+</details>
+</section>
+<section class="panel results">
+<div class="row">
+<h2>3. Hasil &amp; kurva</h2><span id="source" class="tag">BELUM ADA DATA</span>
+</div>
+<div class="metrics">
+<div class="metric"><small>UTS / MPa</small><strong id="uts">—</strong>
+</div>
+<div class="metric"><small>Modulus Young / GPa</small><strong id="modulus">—</strong>
+</div>
+<div class="metric"><small>R²</small><strong id="r2">—</strong>
+</div>
+<div class="metric"><small>Titik data</small><strong id="count">0</strong>
+</div>
+</div>
+<div id="chart" class="empty" tabindex="0" role="region" aria-label="Grafik tegangan dan regangan">Impor data atau gunakan contoh sintetis untuk mulai.</div>
+<div id="fit-controls" hidden>
+<h3>Rentang regresi elastis (indeks mulai dari 0)</h3>
+<div class="grid2">
+<div>
+<label for="fit-start">Mulai</label>
+<input id="fit-start" type="number" min="0" value="0">
+</div>
+<div>
+<label for="fit-end">Akhir</label>
+<input id="fit-end" type="number" min="1" value="1">
+</div>
+</div>
+<p aria-live="polite" id="fit-note" class="hint"></p>
+</div>
+<div class="actions export-actions">
+<button id="png" class="secondary" disabled>Unduh kurva PNG</button>
+<button id="xlsx" class="secondary" disabled>Ekspor XLSX</button>
+<button id="print" class="secondary" disabled>Cetak / PDF</button>
+</div>
+<p class="hint">Kurva mengikuti urutan pengukuran. UTS adalah tegangan teknik tertinggi yang tercatat. Jika pengujian berhenti sebelum beban puncak, nilainya bisa terlalu rendah.</p>
+<div class="scroll" role="region" aria-label="Data spesimen aktif" tabindex="0">
+<table aria-label="Data spesimen aktif">
+<thead><tr><th scope="col">#</th><th scope="col">F / N</th><th scope="col">ΔL / mm</th><th scope="col">σ / MPa</th><th scope="col">ε / %</th></tr></thead>
+<tbody id="results"></tbody></table>
+</div>
+</section>
+</div>
+<section class="panel compare">
+<div class="row">
+<h2>4. Perbandingan spesimen</h2>
+<button id="remove" class="secondary" disabled>Hapus spesimen aktif</button>
+</div>
+<p class="hint">[S] menandai contoh sintetis. Jika ada data pengguna, statistik hanya mencakup data pengguna. Bandingkan spesimen dengan kondisi uji yang setara. Simpangan baku sampel (SD) menggunakan penyebut n − 1 dan memerlukan setidaknya dua spesimen.</p>
+<div class="scroll" role="region" aria-label="Ringkasan antarspesimen" tabindex="0">
+<table aria-label="Ringkasan antarspesimen">
+<thead><tr><th scope="col">Spesimen</th><th scope="col">Titik</th><th scope="col">UTS / MPa</th><th scope="col">E / GPa</th><th scope="col">R²</th><th scope="col">Tindakan</th></tr></thead>
+<tbody id="comparison"></tbody>
+<tfoot id="stats"></tfoot></table>
+</div>
+</section>
+<section class="panel project">
+<h2>5. Proyek lokal</h2>
+<p class="hint">Simpan proyek di browser ini atau unduh cadangan JSON untuk membukanya di perangkat lain. Data lokal bisa hilang jika Anda menghapus data situs.</p>
+<div class="actions">
+<button id="save" class="secondary">Simpan lokal</button>
+<button id="download-project" class="secondary">Unduh cadangan JSON</button>
+<label class="button secondary restore">Pulihkan JSON<input id="restore" type="file" accept="application/json,.json" class="visually-hidden"></label>
+<button id="clear-project" class="secondary">Kosongkan proyek</button>
+</div>
+</section>
+<footer class="footer">Proyek pembelajaran mandiri · Dikembangkan dengan bantuan AI · 2026<br>Periksa geometri, sumber pengukuran, satuan, dan metode uji sebelum menggunakan hasil untuk keputusan teknis.</footer>
+</main>
+</body>
+</html>
+

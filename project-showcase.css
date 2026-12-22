@@ -135,7 +135,9 @@ body:has(.progress-rail :is([href="#engineering"],[href="#playground"],[href="#s
 }
 
 .hero .content,.progress-rail a {background-color:var(--ink)}
-.print>:not(.motif) {position:relative;z-index:1;width:fit-content;background-color:inherit}
+.print>:not(.motif) {position:relative;z-index:1;width:fit-content}
+/* The cover supplies one solid backdrop, including the full font ascenders. */
+.print>small,.print>span {background-color:inherit}
 .print small,.print span {letter-spacing:.025em}
 @media(max-width:480px){.print small,.print span{font-size:clamp(8px,2.45cqw,11px)}}
 @media (forced-colors:active) {.plate,.imprint>div,.print,.tools button,.expand {border:1px solid CanvasText}}

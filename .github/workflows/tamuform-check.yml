@@ -1,13 +1,13 @@
-name: Tamuform Edge and Safari
+name: Tamuform public browser checks
 on:
   push:
-    branches: [qa-tamuform-native-20261223]
+    branches: [qa-tamuform-fonts-20261223]
 permissions:
   contents: read
 jobs:
-  edge:
-    runs-on: windows-2022
-    timeout-minutes: 8
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
@@ -15,25 +15,26 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - shell: bash
+      - name: Test local public files only
         run: |
-          python -m http.server 8765 --bind 127.0.0.1 --directory tamuform >/dev/null 2>&1 &
-          mkdir qa-edge && cp tamuform/edge.cjs qa-edge/
-          cd qa-edge
-          npm install --no-save --ignore-scripts playwright@1.56.1
-          node edge.cjs
-  safari:
-    runs-on: macos-15
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Desktop Safari
-        run: |
+          mkdir "$RUNNER_TEMP/tamu-qa"
+          cp tamuform/check.cjs "$RUNNER_TEMP/tamu-qa/"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory tamuform >/dev/null 2>&1 &
-          python3 -m venv "$RUNNER_TEMP/qa"
-          source "$RUNNER_TEMP/qa/bin/activate"
-          pip install selenium==4.36.0
-          sudo safaridriver --enable
-          python tamuform/safari.py
+          cd "$RUNNER_TEMP/tamu-qa"
+          npm install --no-save --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
+          npx playwright install --with-deps firefox webkit
+          node check.cjs
+      - name: Lighthouse
+        if: always()
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory tamuform >/dev/null 2>&1 &
+          cd "$RUNNER_TEMP/tamu-qa"
+          for path in index.html id.html; do
+            for preset in mobile desktop; do
+              args=()
+              if [ "$preset" = desktop ]; then args+=(--preset=desktop); fi
+              npx --no-install lighthouse "http://127.0.0.1:8766/$path" "${args[@]}" --quiet --chrome-flags="--headless" --output=json --output-path=./check.json
+              echo "$preset $path"
+              node -e "const r=require('./check.json'); for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const k of ['largest-contentful-paint','cumulative-layout-shift']) console.log(k,r.audits[k].displayValue)"
+            done
+          done

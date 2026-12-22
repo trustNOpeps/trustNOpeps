@@ -1,0 +1,75 @@
+name: Portfolio browser checks
+on:
+  push:
+    branches: ['qa/folio-browsers']
+permissions: {}
+jobs:
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [safari, firefox]
+    runs-on: macos-15
+    timeout-minutes: 6
+    steps:
+      - name: Check public gallery and navigation
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          if [ "$BROWSER" = safari ]; then
+            sudo safaridriver --enable
+            safaridriver -p 4444 &
+          else
+            geckodriver --port 4444 &
+          fi
+          driver=$!
+          trap 'kill "$driver" || true' EXIT
+          sleep 3
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const browserName = process.env.BROWSER
+          async function call(path, body, method='POST') {
+            const res = await fetch('http://127.0.0.1:4444'+path, {
+              method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+            })
+            const {value} = await res.json()
+            if (!res.ok) throw Error(value.message)
+            return value
+          }
+          const caps = {browserName}
+          if (browserName === 'firefox') caps['moz:firefoxOptions']={args:['-headless']}
+          const s = await call('/session',{capabilities:{alwaysMatch:caps}})
+          console.log(browserName,s.capabilities.browserVersion)
+          const session = '/session/'+s.sessionId
+          const run = script => call(session+'/execute/sync',{script,args:[]})
+          const wait = ms => new Promise(resolve=>setTimeout(resolve,ms))
+          try {
+            await call(session+'/url',{url:'https://trustnopeps.github.io/trustNOpeps/?v=08d4bdb'})
+            for(const width of [1250,800,390]) {
+              await call(session+'/window/rect',{width,height:760,x:0,y:25})
+              await wait(850)
+              const info = await run(`return {
+                width:innerWidth,
+                content:document.documentElement.scrollWidth,
+                projects:document.querySelectorAll('[id^="project-"]').length,
+                previews:document.querySelectorAll('.expand').length,
+                clipped:[...document.querySelectorAll('.plate,main h3,.entry-actions,.editions a')].filter(e=>e.getBoundingClientRect().right>innerWidth+1 || e.getBoundingClientRect().left < -1).length
+              }`)
+              console.log(info)
+              assert.equal(info.projects,18)
+              assert.equal(info.previews,14)
+              assert.equal(info.clipped,0)
+              assert.ok(info.content<=info.width+1)
+              await run("document.querySelector('.expand').click()")
+              assert.equal(await run("return document.querySelector('#viewer').open"),true)
+              await run("document.querySelector('#zoom').click()")
+              assert.equal(await run("return document.activeElement.classList.contains('pane')"),true)
+              await run("document.querySelector('#dismiss').click()")
+              assert.equal(await run("return document.querySelector('#viewer').open"),false)
+              await run("document.querySelector('.index-link').click()")
+              await wait(1500)
+              assert.equal(await run("return location.hash"),'#project-fabframe')
+              assert.equal(await run("return document.querySelector('#project-fabframe').getBoundingClientRect().top >= document.querySelector('header').offsetHeight-1"),true)
+            }
+          } finally {await call(session,undefined,'DELETE')}
+          JS

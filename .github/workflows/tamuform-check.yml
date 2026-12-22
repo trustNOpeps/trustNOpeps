@@ -1,7 +1,7 @@
 name: Tamuform public browser checks
 on:
   push:
-    branches: [qa/tamuform-20261223]
+    branches: [qa-tamuform-20261223]
 permissions:
   contents: read
 jobs:

@@ -1,7 +1,7 @@
 name: Tamuform public post-release checks
 on:
   push:
-    branches: [qa-tamuform-live-20261223]
+    branches: [qa-tamuform-regression-20261223]
 permissions:
   contents: read
 jobs:
@@ -46,12 +46,15 @@ jobs:
         run: |
           
           cd "$RUNNER_TEMP/tamu-qa"
-          for path in index.html id.html; do
+          round=0
+          for path in index.html id.html index.html index.html; do
+            round=$((round+1))
             for preset in mobile desktop; do
+              if [[ "$round" -gt 2 && "$preset" = desktop ]]; then continue; fi
               args=()
               if [ "$preset" = desktop ]; then args+=(--preset=desktop); fi
               npx --no-install lighthouse "https://trustnopeps.github.io/trustNOpeps/tamuform/$path" "${args[@]}" --quiet --chrome-flags="--headless" --output=json --output-path=./check.json
               echo "$preset $path"
-              node -e "const r=require('./check.json'); if(r.runtimeError)throw Error(r.runtimeError.message);for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const k of ['largest-contentful-paint','cumulative-layout-shift']) console.log(k,r.audits[k].displayValue)"
+              node -e "const r=require('./check.json'); if(r.runtimeError)throw Error(r.runtimeError.message);for(const c of Object.values(r.categories))console.log(c.title,c.score); for(const k of ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time','speed-index']) console.log(k,r.audits[k].displayValue)"
             done
           done

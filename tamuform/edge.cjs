@@ -16,6 +16,11 @@ for(const engine of [chromium]){
  });
  assert.equal(metrics[0],0);assert(metrics[1]>30);
  await page.click('a[href*="workspace"]');
+ await page.waitForLoadState('domcontentloaded');
+ if(!(await page.locator('script[src*="20261223e"]').count())){
+   await page.reload({waitUntil:'domcontentloaded'});
+ }
+ assert.equal(await page.locator('script[src*="20261223e"]').count(),1,'new CRM build expected');
  const card=page.locator('.lead-card').first();
  await card.locator('select').selectOption('won');await card.locator('button').click();
  await page.fill('[name=q]','zzz');await page.click('#preview-filter [type=submit]');

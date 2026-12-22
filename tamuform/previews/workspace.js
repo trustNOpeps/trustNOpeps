@@ -60,6 +60,8 @@ while(walker.nextNode()){
   const key=node.data.trim();
   if(Object.hasOwn(labels,key)) nodes.push([node,node.data,node.data.replace(key,labels[key])]);
 }
+// Do not accept input until defaults can be captured in this same task.
+document.querySelectorAll('form input,form select,form textarea').forEach(field=>field.disabled=false);
 const read = form => Object.fromEntries(new FormData(form));
 const records = Array.from(document.querySelectorAll('.lead-card'),card=>{
   const form=card.querySelector('form');

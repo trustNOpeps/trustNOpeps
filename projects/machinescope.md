@@ -1,4 +1,4 @@
-# MachineScope V2 — Machine Condition Analysis Workbench
+# MachineScope V2.1 — Machine Condition Analysis Workbench
 
 [Live application](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) · [Canonical source and detailed methods](https://github.com/trustNOpeps/machinescope)
 
@@ -18,7 +18,9 @@ References: [NIST outlier detection](https://www.itl.nist.gov/div898/handbook/ed
 
 ## Acceptance evidence
 
-Canonical merged commit: 8a13fe33f5e6dd9fe9b70f4cce0f5d81ea2b3d3c. [Release CI](https://github.com/trustNOpeps/machinescope/actions/runs/46806975687) passed 30 unit tests and four Chromium viewports (320/390/768/1440): FFT, channel/time mapping, irregular timestamp rejection, CSV/PNG export, JSON restoration, trend and print content.
+[Version 2.1](https://github.com/trustNOpeps/machinescope/commit/7a095f52925f73cbfc245c81023d16e275ca4768) adds local spectral peaks, fixed-speed shaft orders, explicit missing-record preservation and safer backup handling. See [41 tests and Edge review](https://github.com/trustNOpeps/machinescope/blob/main/docs/release.md).
+
+Previous 2.0 commit: 8a13fe33f5e6dd9fe9b70f4cce0f5d81ea2b3d3c. [Release CI](https://github.com/trustNOpeps/machinescope/actions/runs/46806975687) passed 30 unit tests and four Chromium viewports (320/390/768/1440): FFT, channel/time mapping, irregular timestamp rejection, CSV/PNG export, JSON restoration, trend and print content.
 
 Canonical source is dist/ in the standalone repo. Published runtime is copied unchanged into portfolio gh-pages/apps/machinescope. A dedicated live acceptance workflow verifies deployed bytes and synthetic demo behavior.
 

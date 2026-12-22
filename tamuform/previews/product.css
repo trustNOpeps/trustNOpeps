@@ -9,3 +9,19 @@
 .preview-message{padding:28px;background:#f1f0e6}.preview-message p{margin:20px 0}
 #preview-status{padding:12px 0}
 @media(max-width:600px){input,select,textarea{font-size:16px!important}.admin-header-right{flex-wrap:wrap}.filters{flex-wrap:wrap}.filters label{min-width:0;max-width:100%}.preview-banner{font-size:12px}}
+
+/* Keep the original sage palette at readable contrast. */
+.brand small,.languages,.languages a,.hero-copy>p,.hero-note,.visual-card>span,.visual-caption,.intro-section p,.section-head>p,.card-top,.card-top>span:last-child,.service-card>p,.service-includes,.service-price small,.concept-content>p,.concept-steps small,.mock-header,.mock-info small,.mock-caption,.process-number,.process-card p,.consent,.form-foot,.result-page p,.admin-header-right,.login-box>p,.login-box>small,.admin-title p,.metric-grid small,.lead-detail small,.lead-message small,.filters>a,.empty-state p,.lead-id,.lead-head p,.admin-foot,input::placeholder,textarea::placeholder{color:#455e50}
+.hero h1 em,.visual-card i,.symbol,.intro-icon{color:#476e56}
+.footer-main small,.footer-bottom,.contact-decoration span:last-child{color:#c3d8c9}
+.stage-proposal{color:#704507}.stage-lost{color:#833425}.stage-won{color:#215d36}
+:focus-visible{outline:3px solid #21644d;outline-offset:3px;box-shadow:0 0 0 3px white}
+.admin-header .header-inner,.admin-header-right,.filters{flex-wrap:wrap;height:auto;gap:12px}
+.admin-header .header-inner{padding-block:14px}
+.admin-header-right,.lead-head>div,.filters>label,.lead-update>label,.lead-detail>div,.admin-title>div{min-width:0;max-width:100%}
+.lead-card,.admin-header,.admin-title,.metric-grid,.login-box,h1,h2,h3{overflow-wrap:anywhere}
+.filters input,.filters select,.lead-update input,.lead-update select{min-width:0;max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:580px){.admin-header .header-inner{justify-content:center}.admin-header-right{justify-content:center}.filters,.lead-update{display:grid;grid-template-columns:minmax(0,1fr)}.metric-grid small{letter-spacing:.04em}.filters>a{padding:10px}.header-inner{gap:8px}.header-actions{display:flex}.header-actions .header-cta{display:none}.languages a{padding:8px 4px}.brand small{letter-spacing:.05em}.languages{gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+#preview-status{margin:1rem 0;color:#274536}#clear-filter,#switch-language{background:none;color:inherit;font:inherit;border:0;text-decoration:underline;cursor:pointer;padding:10px}.preview-banner{line-height:1.6}

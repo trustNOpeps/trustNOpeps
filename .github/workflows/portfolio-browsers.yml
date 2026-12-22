@@ -8,8 +8,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [safari, firefox]
-    runs-on: macos-15
+        include:
+          - browser: safari
+            os: macos-latest
+          - browser: firefox
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     steps:
       - name: Check public gallery and navigation
@@ -47,7 +51,7 @@ jobs:
             await call(session+'/url',{url:'https://trustnopeps.github.io/trustNOpeps/?v=08d4bdb'})
             for(const width of [1250,800,390]) {
               await call(session+'/window/rect',{width,height:760,x:0,y:25})
-              await wait(850)
+              await wait(1100)
               const info = await run(`return {
                 width:innerWidth,
                 content:document.documentElement.scrollWidth,

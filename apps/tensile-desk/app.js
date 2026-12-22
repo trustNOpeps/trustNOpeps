@@ -246,7 +246,7 @@ function chartSvg(items, selected) {
   const points = items.flatMap((item) => item.points);
   const maxX = points.reduce((m, p) => Math.max(m, p.strainPercent), 0) || 1,
     maxY = points.reduce((m, p) => Math.max(m, p.stress), 0) || 1;
-  const colors = ["#26754e", "#b76635", "#345d92", "#77549a", "#9a423a"];
+  const colors = ["#26754e", "#994b22", "#345d92", "#77549a", "#9a423a"];
   const x = (v) => 75 + (v / maxX) * 530,
     y = (v) => 300 - (v / maxY) * 245;
   const extra = Math.floor((items.length - 1) / 4) * 16;
@@ -277,6 +277,8 @@ function render() {
   $("comparison").innerHTML = "";
   $("stats").innerHTML = "";
   enableExports(Boolean(item));
+  for (const id of ["comparison", "results"])
+    $(id).closest(".scroll").hidden = !item;
   if (!item) {
     $("source").textContent = "BELUM ADA DATA";
     $("chart").className = "empty";
@@ -357,7 +359,7 @@ function render() {
     ),
     e = Tensile.sampleStats(group.map(gpa));
   $("stats").innerHTML =
-    `<tr><th>Rata-rata ± SD ${measured.length ? "(input)" : "[S]"}</th><th>n=${uts.n}, E=${e.n}</th><th>${fmt(uts.mean)} ± ${fmt(uts.sampleSd)}</th><th>${fmt(e.mean)} ± ${fmt(e.sampleSd)}</th><th colspan="2">—</th></tr>`;
+    `<tr><td>Rata-rata ± SD ${measured.length ? "(input)" : "[S]"}</td><td>n=${uts.n}, E=${e.n}</td><td>${fmt(uts.mean)} ± ${fmt(uts.sampleSd)}</td><td>${fmt(e.mean)} ± ${fmt(e.sampleSd)}</td><td colspan="2">—</td></tr>`;
 }
 function download(name, blob) {
   const url = URL.createObjectURL(blob),

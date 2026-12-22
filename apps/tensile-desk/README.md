@@ -1,6 +1,6 @@
 ![Tensile Desk synthetic tensile analysis](https://raw.githubusercontent.com/trustNOpeps/Tensile-Desk/main/preview.jpg)
 
-[Open the live workbench](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/)
+[Bahasa Indonesia](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/?lang=id) · [English](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/?lang=en)
 
 # Tensile Desk
 
@@ -20,6 +20,12 @@ No account, API key, server, telemetry, or uploaded data is required.
 - Exports the current plot as PNG, all summaries and data sheets as XLSX, and a browser print/PDF report.
 - Saves a project to browser storage and supports portable JSON backup/restore.
 - Includes a clearly labelled synthetic example, never presented as experimental material data.
+
+## Language and exports
+
+Pilih **ID** atau **EN** di bagian atas halaman. Pilihan bahasa tersimpan di browser. Anda dapat berganti bahasa tanpa kehilangan data atau mengubah satuan. Nama lembar dan judul kolom Excel mengikuti bahasa saat ekspor. Gunakan cadangan JSON untuk melanjutkan analisis di perangkat lain.
+
+Select **ID** or **EN** at the top of the page. The browser remembers your choice. Changing languages preserves the current data, units and fit range. Excel sheet names and column headings follow the selected language. For the original English workbook schema, select EN before exporting. Project backups use the same JSON format in either language.
 
 ## Worked example
 

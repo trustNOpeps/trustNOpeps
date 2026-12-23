@@ -28,6 +28,7 @@ jobs:
               page.mouse.move(1,1)
               page.wait_for_load_state('networkidle')
               assert page.locator('tbody tr').count()==8
+              page.get_by_text('Loaded synthetic educational dataset',exact=False).wait_for(state='hidden')
               raw=page.screenshot(type='jpeg',quality=92,path="mechlabs.jpg")
               data=base64.b64encode(raw).decode()
               for i in range(0,len(data),4000):

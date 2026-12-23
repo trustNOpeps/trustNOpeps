@@ -6,7 +6,7 @@ with webdriver.Safari() as d:
     def find(selector):
         return d.find_element(By.CSS_SELECTOR,selector)
     for path in ('index.html','id.html'):
-        d.get('http://127.0.0.1:8765/'+path)
+        d.get('https://trustnopeps.github.io/trustNOpeps/tamuform/'+path)
         print(d.get_window_size())
         assert find('.object-caption').rect['y']-find('.paper').rect['y']-find('.paper').rect['height']>30
         find('a[href*="workspace"]').click()

@@ -42,7 +42,7 @@ html[lang="id"] .hero h1{font-size:clamp(48px,4.9vw,84px);letter-spacing:-.08em}
 #view-scenario .chart-legend span,#stress-range-value,#view-scenario .muted-caption,#view-scenario .empty-state{color:#49544c}
 #matrix-table .result-cell span{color:inherit!important}
 
-.map-origin-label span,.info-icon,.metric-glyph{color:#932d19}
+.route-id,.map-origin-label span,.info-icon,.metric-glyph{color:#932d19}
 @media(min-width:901px) and (max-width:1100px){
   .topnav .nav-item{white-space:normal;line-height:1.2;text-align:center;padding-block:10px}
   .top-actions #new-top{padding-inline:9px}

@@ -1,6 +1,77 @@
 /** UI localization only. Decision content is user-owned and is never machine-translated. */
 export const LOCALE_KEY = 'elsewhere.locale.v1';
 const dictionary = {
+
+  "High": "Tinggi",
+  "Medium": "Sedang",
+  "Low": "Rendah",
+  "No mitigation recorded.": "Belum ada tindakan yang dicatat.",
+  "Pros (one per line)": "Kelebihan (satu per baris)",
+  "Cons (one per line)": "Kekurangan (satu per baris)",
+  "What makes this route attractive?": "Apa yang menarik dari pilihan ini?",
+  "What trade-offs or drawbacks exist?": "Apa kekurangan atau konsekuensinya?",
+  "Option saved": "Pilihan disimpan",
+  "Criterion saved": "Kriteria disimpan",
+  "Rank order changed ↗": "Urutan berubah ↗",
+  "Cost value → min–max normalized": "Biaya → normalisasi min–maks",
+  "Benefit value → min–max normalized": "Manfaat → normalisasi min–maks",
+  "Decision": "Keputusan",
+  "Criterion": "Kriteria",
+  "Input": "Input",
+  "Direction": "Arah",
+  "Weight": "Bobot",
+  "Rank": "Peringkat",
+  "Pros": "Kelebihan",
+  "Cons": "Kekurangan",
+  "Missing": "Belum diisi",
+  "Option": "Pilihan",
+  "value": "nilai",
+  "rating": "skor",
+  "benefit": "manfaat",
+  "cost": "biaya",
+  "Enter cost value": "Masukkan biaya",
+  "Enter benefit value": "Masukkan manfaat",
+  "Value": "Nilai",
+  "RISK REGISTER": "DAFTAR RISIKO",
+  "Add two or more criteria to compare priorities.": "Tambahkan sedikitnya dua kriteria untuk membandingkan prioritas.",
+
+  "Replace all decisions on this device? Export your library first to keep a copy.": "Ganti semua keputusan di perangkat ini? Ekspor pustaka terlebih dahulu jika ingin menyimpan salinannya.",
+  "Changing input type resets scores for this criterion. Continue?": "Mengubah jenis input akan mengatur ulang nilai kriteria ini. Lanjutkan?",
+  "Changes are not saved. Export a backup before reloading. Storage may be unavailable or another tab has changed your library.": "Perubahan belum tersimpan. Ekspor cadangan sebelum memuat ulang. Penyimpanan mungkin tidak tersedia atau pustaka berubah di tab lain.",
+  "Provisional ranking. Complete missing scores in Compare before using these results.": "Peringkat sementara. Lengkapi nilai yang kosong di menu Bandingkan sebelum menggunakan hasil ini.",
+  "Compare two criteria at a time. Values are reciprocal. AHP weights are shown for reflection; they do not overwrite your matrix weights.": "Bandingkan dua kriteria. Jika A tiga kali lebih penting dari B, bobot B sepertiga bobot A. Hasil AHP tidak mengubah bobot di tabel.",
+  "CR ≤ 10% is a review guideline, not an automatic approval.": "CR hingga 10% merupakan panduan untuk meninjau konsistensi penilaian.",
+  "CR > 10%: revisit contradictory pairwise judgments.": "CR melebihi 10%. Periksa kembali penilaian yang bertentangan.",
+  "CR is not meaningful below three criteria.": "CR hanya bermakna untuk tiga kriteria atau lebih.",
+  "Equal importance": "Sama penting",
+  "Remove criterion": "Hapus kriteria",
+  "missing": "belum diisi",
+  "Weights normalize to relative shares. Missing values are excluded from that option and flagged below.": "Bobot dihitung secara proporsional. Nilai kosong dikecualikan dari perhitungan pilihan tersebut dan ditandai di bawah.",
+  "Likelihood × impact is an ordinal prioritization aid: a score of 10 is not twice the risk of 5. Set scales for your context.": "Kemungkinan × dampak membantu mengurutkan prioritas. Skor 10 belum tentu berarti risikonya dua kali lipat dibanding skor 5.",
+  "No risks recorded. Add uncertainties that need active management.": "Belum ada risiko. Tambahkan hal yang perlu Anda antisipasi.",
+  "No recorded changes yet.": "Belum ada perubahan.",
+  "Maximum of 30 risks.": "Maksimal 30 risiko.",
+  "Workspace created": "Ruang kerja dibuat",
+  "Rating updated": "Nilai diperbarui",
+  "Observed value updated": "Nilai pengamatan diperbarui",
+  "AHP pairwise judgment updated": "Perbandingan AHP diperbarui",
+  "Risk added": "Risiko ditambahkan",
+  "Risk removed": "Risiko dihapus",
+  "Name an uncertainty.": "Apa yang belum pasti?",
+  "Risk or uncertainty": "Risiko atau ketidakpastian",
+  "Likelihood (1 low – 5 high)": "Kemungkinan (1 rendah hingga 5 tinggi)",
+  "Impact (1 low – 5 high)": "Dampak (1 rendah hingga 5 tinggi)",
+  "Response or mitigation": "Tindakan atau mitigasi",
+  "What would reduce or manage it?": "Apa yang bisa mengurangi risiko ini?",
+  "e.g. Supplier lead time slips": "Misalnya, pengiriman pemasok terlambat",
+  "Likelihood and impact use a 1–5 ordinal scale. Their product helps prioritize discussion; it is not a measured probability or monetary loss.": "Nilai kemungkinan dan dampak dari 1 hingga 5. Hasil perkaliannya membantu menentukan prioritas pembahasan.",
+  "Library backup restored": "Cadangan dipulihkan",
+  "Library backup exported": "Cadangan diekspor",
+  "Could not restore this library backup.": "Cadangan pustaka gagal dipulihkan.",
+  "This backup is too large.": "Ukuran cadangan terlalu besar.",
+  "CSV report exported": "Laporan CSV diekspor",
+  "Make it measurable.": "Tentukan cara menilainya.",
+  "Choose an explicit 0–10 rating, or observed values normalized across the current alternatives. Cost values invert the scale so lower is better.": "Pilih nilai 0–10 atau gunakan data pengamatan yang dibandingkan antaropsi. Untuk biaya, makin rendah makin baik.",
   // Navigation, actions and global UI
   'Skip to content':'Langsung ke konten',
   'Main navigation':'Navigasi utama',
@@ -69,7 +140,7 @@ const dictionary = {
   'Method & privacy':'Cara kerja & privasi',
   '© OPEN EDITION · V3.0':'© EDISI TERBUKA · V4.0',
   '© OPEN EDITION · V4.0':'© EDISI TERBUKA · V4.0',
-  '© OPEN EDITION · V5.0':'© EDISI TERBUKA · V5.0',
+  '© OPEN EDITION · V5.1':'© EDISI TERBUKA · V5.1',
   'A FIELD GUIDE TO THE ROADS NOT TAKEN.':'PANDUAN UNTUK MENIMBANG PILIHAN.',
   // Hero and onboarding
   'A FIELD GUIDE TO THE POSSIBLE':'BANTUAN UNTUK MEMILIH DENGAN JELAS',
@@ -387,8 +458,12 @@ export const sample=(english)=>currentLocale==='id'?(SAMPLE_ID[english]??english
 
 function dynamicTranslation(str) {
   if(currentLocale==='en')return str;
-  if(dictionary[str])return dictionary[str];
+  if(str.startsWith('Consistency ratio: '))return str.replace('Consistency ratio: ','Rasio konsistensi: ');
+  if(Object.hasOwn(dictionary,str))return dictionary[str];
   let m;
+  if((m=str.match(/^Relative importance of (.+) versus (.+)$/)))return `Prioritas ${m[1]} dibanding ${m[2]}`;
+  if((m=str.match(/^Observed (.+) value for (.+)$/)))return `Nilai ${m[1]} untuk ${m[2]}`;
+  if(str.startsWith('Min–max normalized: '))return str.replace('Min–max normalized: ','Hasil normalisasi: ');
   if((m=str.match(/^\+(\d+) OTHER ROUTES ↗$/)))return `+${m[1]} PILIHAN LAIN ↗`;
   if((m=str.match(/^PATH (\d+) \/ (\d+)$/)))return `OPSI ${m[1]} / ${m[2]}`;
   if((m=str.match(/^Compare route (\d+): (.+)$/)))return `Bandingkan opsi ${m[1]}: ${m[2]}`;

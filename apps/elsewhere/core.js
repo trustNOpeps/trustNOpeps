@@ -48,7 +48,7 @@ export function normalizedRating(decision, option, criterion) {
   const value=Number(raw);
   if(!Number.isFinite(value)) return null;
   if(criterion.input!=='value') return clamp(value,0,10);
-  const values=(decision.options||[]).map(o=>Number(o.scores?.[criterion.id])).filter(Number.isFinite);
+  const values=(decision.options||[]).map(o=>o.scores?.[criterion.id]).filter(v=>v!==null && v!==undefined && v!=='').map(Number).filter(Number.isFinite);
   if(!values.length) return null;
   const min=Math.min(...values),max=Math.max(...values);
   if(max===min) return 10; // equal observed values contribute equally, not a false difference
@@ -139,11 +139,41 @@ export function stressTest(decision, overrides={},variation=20) {
 export function importDecision(raw){
   if(!raw||typeof raw!=='object'||!Array.isArray(raw.criteria)||!Array.isArray(raw.options))throw new Error('Invalid decision file.');
   if(raw.criteria.length<1||raw.criteria.length>12||raw.options.length<2||raw.options.length>12)throw new Error('The file must have 1–12 criteria and 2–12 options.');
+  if(raw.options.some(x=>!x?.scores||typeof x.scores!=='object'||Array.isArray(x.scores)))throw new Error('Invalid scores');
+  const ids=raw.criteria.map(x=>x.id);
+  if(ids.some(id=>typeof id!=='string'||!id||id.includes('|'))||new Set(ids).size!==ids.length)throw new Error('Invalid criterion IDs');
+  if(raw.risks?.length>30||raw.snapshots?.length>15||raw.history?.length>40)throw new Error('Invalid collection size');
   const idMap=new Map();
   const criteria=raw.criteria.map((x,i)=>{const id=`c${i}_${uid().slice(0,8)}`; idMap.set(String(x.id),id);return {id,name:safeText(x.name,70)||`Criterion ${i+1}`,weight:clamp(x.weight,0,100),hint:safeText(x.hint,100),direction:x.direction==='cost'?'cost':'benefit',input:x.input==='value'?'value':'rating'}});
-  const options=raw.options.map((x,i)=>({id:`o${i}_${uid().slice(0,8)}`,name:safeText(x.name,75)||`Option ${i+1}`,note:safeText(x.note,300),pros:safeText(x.pros,600),cons:safeText(x.cons,600),scores:Object.fromEntries([...idMap.entries()].map(([old,newId])=>{const criterion=criteria.find(c=>c.id===newId);const value=Number(x.scores?.[old]);return [newId,criterion?.input==='value'?(Number.isFinite(value)?value:null):clamp(value,0,10)]}))}));
+  const options=raw.options.map((x,i)=>({id:`o${i}_${uid().slice(0,8)}`,name:safeText(x.name,75)||`Option ${i+1}`,note:safeText(x.note,300),pros:journalText(x.pros,600),cons:journalText(x.cons,600),scores:Object.fromEntries([...idMap.entries()].map(([old,newId])=>{const criterion=criteria.find(c=>c.id===newId);const rawScore=x.scores?.[old];
+    if(rawScore==null||rawScore==='')return [newId,null];
+    if(typeof rawScore!=='number'||!Number.isFinite(rawScore)||(criterion.input!=='value'&&(rawScore<0||rawScore>10)))throw new Error('Invalid score');
+    return [newId,rawScore]}))}));
   const scenarioWeights=Object.fromEntries([...idMap.entries()].filter(([old])=>raw.scenarioWeights&&Object.hasOwn(raw.scenarioWeights,old)).map(([old,id])=>[id,clamp(raw.scenarioWeights[old],0,100)]));
   const snapshots=(Array.isArray(raw.snapshots)?raw.snapshots:[]).slice(0,15).map((s,i)=>({id:`snap${i}_${uid().slice(0,7)}`,name:safeText(s.name,60)||`Scenario ${i+1}`,savedAt:safeText(s.savedAt,40),weights:Object.fromEntries([...idMap.entries()].map(([old,id])=>[id,clamp(s.weights?.[old]??raw.criteria.find(x=>String(x.id)===old)?.weight??0,0,100)]))}));
   const risks=(Array.isArray(raw.risks)?raw.risks:[]).slice(0,30).map((risk,i)=>({id:`risk${i}_${uid().slice(0,7)}`,name:safeText(risk.name,100)||`Risk ${i+1}`,likelihood:clamp(risk.likelihood,1,5),impact:clamp(risk.impact,1,5),mitigation:safeText(risk.mitigation,500)}));
-  return {version:2,id:uid(),isExample:Boolean(raw.isExample),sampleTemplateId: typeof raw.sampleTemplateId==='string'&&TEMPLATES.some(t=>t.id===raw.sampleTemplateId)?raw.sampleTemplateId:null,title:safeText(raw.title,120)||'Imported decision',description:safeText(raw.description,300),criteria,options,scenarioWeights,snapshots,ahpPairs:{},risks,history:[],notes:{reflection:safeText(raw.notes?.reflection,7000),unknowns:safeText(raw.notes?.unknowns,7000),condition:safeText(raw.notes?.condition,7000)},updatedAt:new Date().toISOString()};
+  const ahpPairs={};
+  for(const [key,value] of Object.entries(raw.ahpPairs??{})){
+    const [a,b]=key.split('|').map(id=>idMap.get(id));
+    if(!a||!b||a===b)continue;
+    if(!Number.isFinite(value)||value<1/9||value>9)throw new Error('Invalid comparison');
+    ahpPairs[[a,b].sort().join('|')]=a<b?value:1/value;
+  }
+  const history=(raw.history??[]).map(entry=>({id:uid(),at:safeText(entry.at,40),event:safeText(entry.event,120)}));
+  return {version:2,id:uid(),isExample:Boolean(raw.isExample),sampleTemplateId: typeof raw.sampleTemplateId==='string'&&TEMPLATES.some(t=>t.id===raw.sampleTemplateId)?raw.sampleTemplateId:null,title:safeText(raw.title,120)||'Imported decision',description:safeText(raw.description,300),criteria,options,scenarioWeights,snapshots,ahpPairs,risks,history,notes:{reflection:journalText(raw.notes?.reflection,7000),unknowns:journalText(raw.notes?.unknowns,7000),condition:journalText(raw.notes?.condition,7000)},updatedAt:new Date().toISOString()};
+}
+
+export function journalText(value,limit=7000){
+  return String(value??'').replace(/\r\n?/g,'\n').slice(0,limit);
+}
+export function csvCell(value){
+  let text=String(value??'');
+  if(typeof value!=='number' && /^\s*[=+@\-＝＋＠－]/u.test(text))text="'"+text;
+  return '"'+text.replaceAll('"','""')+'"';
+}
+export function restoreLibrary(raw,limit=30){
+  if(!Array.isArray(raw?.items)||!raw.items.length||raw.items.length>limit)throw new Error('Invalid backup');
+  const items=raw.items.map(importDecision);
+  const index=raw.items.findIndex(item=>item.id===raw.currentId);
+  return {items,current:items[Math.max(0,index)]};
 }

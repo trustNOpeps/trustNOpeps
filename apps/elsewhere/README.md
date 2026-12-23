@@ -1,4 +1,4 @@
-# ELSEWHERE / Decision Atlas 5.0
+# ELSEWHERE / Decision Atlas 5.1
 
 **One choice. Many roads.** A thoughtful, local-first decision studio for comparing different paths, understanding tradeoffs, and challenging your own assumptions.
 
@@ -37,7 +37,27 @@ npm test
 npm run check
 ```
 
-Or serve the folder using any static HTTP server. Deploy the repository to Vercel as an **Other** static project with the repository root as the root directory. `index.html` is the entrypoint.
+The static entry point is index.html. The portfolio serves apps/elsewhere/ on the gh-pages branch. A review branch does not update the live site.
+
+## User guide · English
+
+1. Select EN, then New decision. Enter your question. Rename the two starting options and replace the default scores with your own.
+2. In Compare, choose either ratings (10 is best) or observed values in consistent units. For cost, lower is better. Adding another option may change the scale. A blank is excluded from that option’s calculation. Complete every row before interpreting a lead.
+3. In What if, change one priority, check whether the leader changes and save the scenario. Compare criteria in pairs to review consistency. The AHP result leaves your original weights intact.
+4. In Notes, record uncertainties and what could change your choice. Print the summary or export CSV. Keep the full JSON backup private. Restore replaces the entire library after confirmation. Import one JSON decision to add a copy instead.
+5. If a save warning appears, export before refreshing. Check for another open tab and available storage. In a second profile, open your backup and verify it before replacing anything. Data belongs to this browser and origin. Anyone with access to that profile may see it.
+
+## Panduan · Bahasa Indonesia
+
+1. Pilih ID, lalu buat keputusan. Tulis pertanyaan, beri nama dua pilihan awal, dan ganti nilai bawaan sesuai keadaan Anda.
+2. Buka Bandingkan. Gunakan skor 0–10 atau data pengamatan dengan satuan yang sama. Untuk biaya, makin rendah makin baik. Penambahan pilihan bisa mengubah skala. Nilai kosong dikecualikan dari perhitungan pilihan tersebut. Lengkapi semua baris sebelum membaca peringkat.
+3. Buka skenario, geser satu prioritas dan lihat apakah pilihan teratas berubah. Simpan skenario. Gunakan perbandingan berpasangan untuk meninjau konsistensi. Bobot awal tetap tersimpan.
+4. Di Catatan, tulis risiko dan alasan untuk meninjau ulang pilihan. Cetak ringkasan atau ekspor CSV. Simpan cadangan JSON secara pribadi. Pemulihan mengganti seluruh pustaka setelah konfirmasi. Gunakan impor satu keputusan untuk menambahkan salinan.
+5. Jika ada peringatan penyimpanan, ekspor sebelum memuat ulang. Periksa tab lain dan ruang penyimpanan. Uji cadangan di profil browser terpisah sebelum mengganti pustaka. Siapa pun yang bisa membuka profil Anda berpotensi membaca data.
+
+## Changes in 5.1
+
+Preserve missing scores, reciprocal AHP comparisons, journal line breaks, active selection and history across backup round trips. Confirm full restore, report storage conflicts, protect CSV labels and expose backup tools on phones. Improve Indonesian copy, navigation, keyboard access and contrast. Review any AHP judgments made in 5.0 because reversed criterion IDs could have inverted the intended preference. Original intent cannot be inferred automatically.
 
 ## Technical overview
 
@@ -111,7 +131,7 @@ See [`DESIGN_NOTES.md`](DESIGN_NOTES.md) for rationale and references.
 ## A good next iteration
 
 1. Support uncertainty ranges for option ratings with opt-in interval sensitivity.
-2. Search and tag saved local decisions, with optional full-library backup/restore.
+2. Search and tag saved local decisions, with optional filters by last edit.
 3. Accessible interactive branching diagram with React Flow (only if real user workflows benefit).
 4. Automated CI checks for browser behavior and accessibility using a headless browser.
 5. Optional private sync for people who need cross-device continuity.

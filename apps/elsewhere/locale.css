@@ -24,3 +24,27 @@ html[lang="id"] .hero h1{font-size:clamp(48px,4.9vw,84px);letter-spacing:-.08em}
 
 /* Keep the concluding thought readable on narrow phones instead of a three-column squeeze. */
 @media(max-width:640px){.footnote-banner{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:19px 0}.footnote-banner>span{flex:none}.footnote-banner p{flex:1 1 190px;min-width:0;margin:0;font-size:13px;line-height:1.6}.footnote-banner .text-action{margin-left:24px}}
+
+/* Maintain the atlas palette on light paper at text contrast. */
+.quick-step>span,.view-top .eyebrow,.mobile-score-head output,.weight-item-value,.topnav .nav-item.active .nav-index{color:#ad351f}
+.topnav .nav-index,#risk-register .empty-state{color:#575952}
+.option-card:first-child .option-rank{background:#b33820}
+.sr-action{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+#storage-alert,#partial-alert{border-left:4px solid #ad351f;background:#fff3df;color:#282721;padding:14px}
+.sidebar.open{overflow-y:auto;overscroll-behavior:contain}
+.sidebar.open>*{flex-shrink:0}
+.ahp-pair select,.ahp-pair{min-width:0;max-width:100%}
+.ahp-pair span,.hero-route-list,.option-card,.page-section,.library-choice,.risk-grid+div{overflow-wrap:anywhere}
+.page-section{scroll-margin-top:94px}
+@media(min-width:901px) and (max-width:1100px){.topbar{gap:10px;padding-inline:14px}.top-actions{gap:6px}.topnav .nav-item{padding-inline:6px}.topnav .nav-index{display:none}}
+
+#matrix-table th:last-child{position:relative}
+#view-scenario .chart-legend span,#stress-range-value,#view-scenario .muted-caption,#view-scenario .empty-state{color:#49544c}
+#matrix-table .result-cell span{color:inherit!important}
+
+.map-origin-label span,.info-icon,.metric-glyph{color:#932d19}
+@media(min-width:901px) and (max-width:1100px){
+  .topnav .nav-item{white-space:normal;line-height:1.2;text-align:center;padding-block:10px}
+  .top-actions #new-top{padding-inline:9px}
+  .topnav{min-width:0}
+}

@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updated": "2026-11-28",
+  "updated": "2026-12-23",
   "portfolio": "https://trustnopeps.github.io/trustNOpeps/",
   "projects": [
     {
       "id": "mechlabs",
-      "url": "https://mechlabs-engineering.lovable.app/",
+      "url": "https://mechlabs-workbench.vercel.app/",
       "source": "trustNOpeps/Mechlabs",
-      "status": "snapshot"
+      "status": "bilingual engineering education workbench with browser-local data"
     },
     {
       "id": "tensile-desk",

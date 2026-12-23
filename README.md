@@ -29,7 +29,7 @@ I build software for mechanical engineers. In FABFRAME, changing the width of a 
 <details>
 <summary>More engineering projects, creative work and writing</summary>
 
-* [MechLabs](https://mechlabs-engineering.lovable.app/) is a place to practise engineering calculations and unit conversions. [Source snapshot](https://github.com/trustNOpeps/Mechlabs)
+* [MechLabs](https://mechlabs-workbench.vercel.app/) turns tensile measurements into stress–strain plots and CSV files in English and Indonesian. [Source](https://github.com/trustNOpeps/Mechlabs)
 * [Tensile Desk](https://trustnopeps.github.io/trustNOpeps/apps/tensile-desk/) lets you choose which points on a plot of stress against strain to use when estimating Young’s modulus. You can inspect the fit and compare specimens. It’s intended for teaching and research and has no ASTM or ISO certification. [Source](https://github.com/trustNOpeps/Tensile-Desk)
 * [Mechatronics Lab](https://github.com/trustNOpeps/Mechatronics-Lab) shows how an Arduino uses an ultrasonic sensor reading to move a servo in simulation. The setup hasn’t been tested on physical hardware.
 * [Tamuform Studio](https://trustnopeps.github.io/trustNOpeps/tamuform/) uses fictional guest enquiries to show how a hospitality team might manage its inbox. Authentication in production remains unverified. [Case study](projects/tamuform-studio.md)

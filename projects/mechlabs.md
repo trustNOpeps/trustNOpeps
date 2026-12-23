@@ -1,12 +1,12 @@
 # MechLabs — Engineering Workbench
 
-**Status:** Public educational prototype · Built in Lovable · November 2026
+**Status:** Public educational workbench · English and Indonesian · December 2026
 
-**[Launch interactive demo](https://mechlabs-engineering.lovable.app/)** · [Back to portfolio](https://trustnopeps.github.io/trustNOpeps/)
+**[Launch interactive demo](https://mechlabs-workbench.vercel.app/)** · [Back to portfolio](https://trustnopeps.github.io/trustNOpeps/)
 
 ## Why this exists
 
-I study mechanical engineering and wanted a small workbench where a learner can see how tensile-test inputs turn into engineering stress, engineering strain, plots and reusable experiment notes. This complements my earlier Tensile Desk experiment without pretending to replace laboratory software.
+I built MechLabs to make it easier to check how specimen dimensions and units affect a tensile curve. A student can follow each load and extension pair from the original entry to the chart and CSV.
 
 ## What you can explore
 
@@ -26,11 +26,13 @@ The optional single-point slope **σ / ε** is a *secant estimate*, not a verifi
 
 The built-in sample curve is expressly **synthetic**. Values are not measured specimens or standards-certified results.
 
-## Design & build
+## Design and verification
 
-Industrial-editorial UI using ink, bone, cyan and amber, IBM Plex typography, accessible controls and responsive layouts. The app was generated through an AI-assisted Lovable workflow under an explicit engineering brief. Core logic was written as deterministic functions and verified by [GitHub Actions run #42761158387](https://github.com/trustNOpeps/trustNOpeps/actions/runs/42761158387): dependency installation, `bun run test`, and `bun run build` all completed successfully on 10 November 2026.
+The original Lovable workbench now has a separate [React and TypeScript repository](https://github.com/trustNOpeps/Mechlabs). The bilingual release retains the original layout, checks the specimen geometry and keeps synthetic curves separate from measurements. The browser saves the current draft locally.
 
-**Repository status:** A [one-time source snapshot](../apps/mechlabs) of the Lovable application, including the engineering tests and dependency lockfile, has been mirrored into this repository. It is **not** a live two-way sync; edits made in Lovable later will require another update here. [GitHub Actions CI](https://github.com/trustNOpeps/trustNOpeps/actions/workflows/mechlabs-ci.yml) runs build/tests independently.
+[User guide](https://github.com/trustNOpeps/Mechlabs/blob/main/docs/workbench.md) · [Release checks](https://github.com/trustNOpeps/Mechlabs/blob/main/docs/verified.md) · [Test run](https://github.com/trustNOpeps/Mechlabs/actions/runs/51217653851)
+
+If you used the [earlier demo](https://mechlabs-engineering.lovable.app/), export your records there. Browser storage does not transfer between sites.
 
 ## Limits
 

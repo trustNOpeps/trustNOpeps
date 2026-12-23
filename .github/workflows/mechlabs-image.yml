@@ -1,0 +1,40 @@
+name: MechLabs portfolio image
+on:
+  push:
+    branches: [qa/mechlabs-portfolio-20261223]
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - run: python -m pip install playwright==1.56.0
+      - name: Capture public workbench with clearly marked synthetic data
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import base64, shutil
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              page=browser.new_page(viewport={'width':1440,'height':900})
+              origin='https://mechlabs-workbench.vercel.app/'
+              assert page.request.get(origin+'revision.json').json()['revision']=='7b8354e2ff653014c171af0e09f770855dfd5bca'
+              page.goto(origin)
+              page.locator('#locale:enabled').wait_for()
+              page.get_by_role('button',name='Load Synthetic Sample Curve').click()
+              page.locator('.recharts-line').first.wait_for(state='attached')
+              page.evaluate('document.fonts.ready')
+              page.mouse.move(1,1)
+              page.wait_for_load_state('networkidle')
+              assert page.locator('tbody tr').count()==8
+              raw=page.screenshot(type='jpeg',quality=92,path="mechlabs.jpg")
+              data=base64.b64encode(raw).decode()
+              for i in range(0,len(data),4000):
+                  print("IMAGE="+data[i:i+4000])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mechlabs-portfolio
+          path: mechlabs.jpg
+          retention-days: 7

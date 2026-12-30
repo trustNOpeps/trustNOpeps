@@ -1,7 +1,424 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#231a3a"><meta name="description" content="An original isometric pixel-inspired creative office and portfolio playground by haammkaki."><title>Little World — haammkaki</title><link rel="stylesheet" href="./styles.css?v=mobile-taps-4"></head>
-<body><div class="app"><header class="top"><a class="mark" href="../../">haammkaki<span>_</span></a><span class="edition">LITTLE WORLD // OFFICE-01</span><a class="source" href="https://github.com/trustNOpeps/little-world">SOURCE ↗</a></header>
-<main><div class="intro"><div><p class="eyebrow">Little World / haammkaki studio</p><h1>haammkaki<br><em>studio.</em></h1><p class="lede">A working pixel studio for publishing, AFTER WANTING and engineering projects. Meet nine crew members, visit a project desk or turn a brief into a downloadable work report.</p><a class="primary job-link" href="#work-orders">OPEN WORK ORDERS ↘</a></div><div class="stamp"><span>OPEN</span><b>24/7</b><small>NO PASSWORD<br>NO API KEY</small></div></div>
-<div class="workbench"><section class="world-window" aria-label="Interactive isometric office"><div class="window-bar"><span>▧ THE OFFICE.exe</span><span aria-hidden="true">■ ▰ ✕</span></div><div class="statusbar"><span id="clock">DAY 01 · 08:00</span><span id="mood">Morning studio shift</span><span id="coin">◈ 0 coins</span></div><div class="world-stage"><canvas id="world" width="1100" height="720" aria-label="Isometric office floor with clickable project desks and nine simulated coworkers">Interactive office requires canvas support.</canvas><div class="canvas-hint">TAP A DESK OR CHARACTER <span>↗</span></div></div><nav class="office-mobile-shortcuts" aria-label="Office shortcuts"><a href="#crew-directory">Crew directory ↘</a><a href="#agent-console">Agent console ↘</a><a href="#work-orders">Work orders ↘</a><a href="#projects">Studio projects ↘</a></nav><div class="toolbar"><div role="group" aria-label="Simulation speed"><button data-speed="0">PAUSE</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="3">3×</button></div><button id="sound" aria-pressed="false" title="Sound is not included">♪ SILENT MODE</button><button id="download">↓ SAVE WORLD</button></div></section>
-<aside class="sidebar"><section class="panel" id="crew-directory"><div class="panel-bar">01 // CREW DIRECTORY</div><div class="agent-list" id="agent-list" aria-label="Simulated coworkers"></div></section><section class="panel" id="agent-console"><div class="panel-bar">02 // AGENT CONSOLE</div><div class="panel-body"><div id="agent-title" class="agent-title">Nova <span>● ONLINE</span></div><p id="agent-role" class="hint">Product explorer</p><div class="meters"><span>ENERGY</span><div class="track"><div id="energy-fill"></div></div><b id="energy">100%</b></div><label for="task">OFFICE SIMULATION</label><select id="task"></select><button class="primary" id="assign">SEND TO DESK ↗</button><p class="hint" id="task-status" role="status">All idle. This is a scripted local simulation—not a connected AI.</p></div></section><section class="panel"><div class="panel-bar">03 // OFFICE LOG</div><ul class="log" id="log" aria-live="polite"></ul></section></aside></div>
-<section class="panel work-orders" id="work-orders" aria-labelledby="orders-title"><div class="panel-bar">WORK ORDERS.exe</div><div class="job-grid"><form id="job-form"><h2 id="orders-title">Crew assignment</h2><label for="mode">Work order type</label><select id="mode" name="mode"><option value="brief">Project brief &amp; checklist · instant</option><option value="captions">Three caption starters · instant</option><option value="ai">Local AI draft · experimental large download</option><option value="budget">Byte · calculate a budget (offline)</option></select><label for="brief">What should the crew produce?</label><textarea name="brief" id="brief" required maxlength="1800" rows="5" placeholder="Contoh: Buat tiga caption Instagram untuk koleksi After Wanting Vol. 08. Audiens mahasiswa, bahasa Indonesia, maksimal 40 kata per caption."></textarea><p class="hint" id="engine-note">Instant mode uses structured templates on this device. No model download. For open-ended writing, choose the optional Local AI mode.</p><button type="submit" class="primary">CREATE REPORT ↗</button> <button id="stop-job" type="button" disabled>STOP</button></form><div><h2>Work report</h2><p role="status" id="job-status">Ready. Choose a report type and enter your brief.</p><pre id="job-output"></pre><button id="save-job" disabled>↓ DOWNLOAD REPORT</button></div></div></section><section class="directory" id="projects"><div class="section-top"><div><p class="eyebrow">Click around or take a shortcut</p><h2>Studio <em>departments.</em></h2></div><p>Visit the book preview, apparel showroom and tools used across the studio.</p></div><div class="project-grid" id="project-grid"></div></section><section class="bottom"><div><span class="eyebrow">BEHIND THE SCREEN</span><h2>Inside this office.</h2></div><p>All nine crew members can be selected and assigned desk visits. Instant reports use templates and calculations, not a language model. Optional Local AI runs in a separate worker with time limits. Reports are stored on this device and can be downloaded.</p><button id="reset">↶ RESET OFFICE STATE</button></section></main><footer><span>© 2026 haammkaki · Engineering × Technology × Product × Creative</span><a href="https://github.com/trustNOpeps">GITHUB ↗</a></footer></div><script type="module" src="./app.mjs?v=office-repair-2"></script></body></html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10121d"><title>Pixel World · Studio</title><style>*{box-sizing:border-box}
+ :root{color-scheme:dark;--bg:#0e101a;--card:#181b29;--line:#303446;--muted:#a9afc6;--purple:#bdaaff;--mint:#74e5c3;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#f1f2fa;background:var(--bg)}
+body,h1,h2,h3,p{margin:0}
+button,a,input,textarea,select{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button,select,input,textarea,.link{border-radius:10px;border:1px solid var(--line);background:#202436;padding:10px 14px}
+button,.link{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;min-height:42px;transition:.15s}
+button:hover,a:hover{background:#303449;border-color:#797493}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.row,header,nav,.brand,.tools,.wrap,.title,.foot,.tabs{display:flex;align-items:center;gap:12px}
+.wrap{flex-wrap:wrap}
+.spread,.title,.foot,header{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.soft,small,time{color:var(--muted);font-size:13px}
+strong{font-weight:650}
+.primary{background:var(--purple);color:#18122e;border-color:transparent}
+.primary:hover{background:#d1c3ff}
+.plain,nav button,.mini{background:transparent;border-color:transparent;color:var(--muted)}
+.mini{padding:7px;min-width:40px}
+.active,nav .active{color:#d6c7ff;background:#302b48;border-color:#484060}
+header{min-height:76px;border-bottom:1px solid var(--line);padding:12px 3vw;background:#121520}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.8px;line-height:1.2}
+.brand span{color:var(--purple)}
+.brand svg{height:37px;width:37px;color:var(--purple)}
+nav{gap:4px}
+main{margin:auto;max-width:1740px;padding:26px 3vw 46px}
+.title{margin-bottom:20px}
+h1{font-size:clamp(24px,2.15vw,35px);letter-spacing:-1px;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,24vw,374px);gap:20px}
+.panel,dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9199b6;margin-right:7px}
+.running,.done{background:var(--mint)}
+.review{background:#ffcc80}
+.queued{background:#bcaaff}
+.portrait{display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--c) 16%,#181a28);overflow:hidden;width:60px;height:60px;flex:none}
+.portrait svg{width:86%;height:86%;align-self:end;stroke:none;shape-rendering:crispEdges}
+.stack{display:grid;gap:14px}
+.task{padding:18px}
+.task p,.log,.desc,h2,h3{overflow-wrap:anywhere}
+.task p{white-space:pre-wrap}
+.task .row{flex-wrap:wrap}
+.task .wrap{margin-top:15px}
+.empty{padding:52px 20px;text-align:center;justify-items:center}
+.empty svg{width:32px;height:32px;color:var(--purple)}
+.log{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:155px 1fr;gap:8px}
+.log:last-child{border:0}
+pre{font-size:14px;line-height:1.6;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;background:#101321;border-radius:12px;max-height:42vh;overflow:auto}
+dialog{padding:23px;width:min(570px,95vw);max-height:91dvh;overflow:auto;color:inherit}
+dialog::backdrop{background:#050711be;backdrop-filter:blur(5px)}
+dialog .title{margin-bottom:14px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:#d9dbeb}
+input,textarea,select{min-width:0;max-width:100%;font-size:14px;font-weight:400}
+textarea{resize:vertical;min-height:90px}
+summary{cursor:pointer;color:var(--purple);padding:7px 0}
+#notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e2daff;color:#18132c;padding:12px 18px;border-radius:12px;z-index:9;box-shadow:0 12px 32px #08081b77;width:max-content;max-width:94vw}
+#err{color:#ffb8ae}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:30px;padding:6px 11px;display:inline-flex;align-items:center;gap:3px;color:#c5cbe1}
+.wide{width:100%}
+.tabs{margin:0 0 18px;overflow:auto}
+.tabs button{white-space:nowrap}
+.tools{gap:7px}
+
+:root{--bg:#0c101d;--card:#171e30;--line:#323c54;--muted:#b2bcd3;--purple:#c5b6ff;font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{padding:0 3%;min-height:70px;background:#101522}
+nav{background:#0b101c;border-radius:14px;padding:4px;border:1px solid #272e42}
+nav button{padding:8px 19px;min-height:36px}
+.active,nav .active{background:#2b3248;color:white;border-color:#47526c}
+.primary{background:linear-gradient(130deg,#d4c4ff,#ae99ff);color:#17122a;box-shadow:inset 0 1px #ffffffad,0 4px 20px #6048df1c}
+.brand svg{stroke-width:1.5;filter:drop-shadow(0 0 8px #996dff60)}
+.brand{letter-spacing:-.8px;font-size:22px;gap:10px}
+.clock{font:13px ui-monospace,monospace;margin-right:10px}
+.home main{max-width:none;padding:0}
+main{max-width:1100px}
+#stage{position:relative;display:flex;flex-direction:column;height:calc(100dvh - 70px);min-height:645px;align-items:center;background:radial-gradient(ellipse at 50% 45%,#292d4b,#161c30 54%,#0e1423 97%);overflow:hidden}
+.expanded header{display:none}.expanded #stage{height:100dvh}
+.deck,.counts,.dock{display:flex;align-items:center}
+.deck{width:100%;justify-content:space-between;gap:12px;padding:12px 3% 6px;z-index:1}
+.deck .row,.deck .tools,.dock,.counts{background:#101726eb;border:1px solid #343d53;border-radius:15px;gap:2px;padding:3px;box-shadow:0 6px 20px #080b1829}
+.deck .row>svg{margin-left:12px;color:#c7b5ff}
+.deck select{background:transparent;border:0;max-width:min(21vw,230px);font-weight:600;padding:8px}
+.deck button,.counts button{padding:8px 10px;min-height:38px}
+.counts button{font-weight:500;font-size:13px;gap:0;color:#d7e0f0}
+.counts{position:absolute;left:50%;transform:translateX(-50%)}
+.tools [data-cmd=reset]{min-width:55px;padding:5px 0}
+.dock{padding:6px 9px;gap:6px;margin:6px 0 19px;border-radius:19px;box-shadow:0 10px 36px #04071588}
+.dock button{padding:11px 19px}
+#view{flex:1;min-height:0;width:100%;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;scrollbar-width:thin}
+#surface{position:relative;width:100%;height:100%;max-width:calc(184dvh - 350px);flex:none;min-height:460px}
+.floor{position:absolute;inset:0;width:100%;height:100%;stroke:none;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent);opacity:.93}
+.seat{position:absolute;display:flex;flex-direction:column;justify-content:center;border:0;background:none!important;padding:0;gap:0;transform:translate(-50%,-50%);width:21%;height:32%;cursor:pointer;color:var(--c);isolation:isolate;min-height:0}
+.seat:before{content:"";position:absolute;inset:5% -3%;background:radial-gradient(ellipse,var(--c),transparent 67%);opacity:.1;z-index:-1}
+.seat:hover:before,.seat:focus-visible:before{opacity:.25}
+.seat>svg{width:100%;height:73%;max-height:176px;min-height:0;flex-shrink:1;overflow:visible;stroke:none;transition:transform .2s;filter:drop-shadow(0 9px 6px #080a17aa)}
+.seat:hover>svg,.seat:focus-visible>svg{transform:translateY(-5px)}
+.nameplate{display:flex;align-items:center;background:#0f1525f7;color:#f6f7ff;line-height:1.3;border:1px solid #565d76;box-shadow:0 3px 10px #06081857;padding:4px 12px;font-size:clamp(13px,1.1vw,16px);border-radius:9px;letter-spacing:.1px}
+.role{font-size:12px;font-weight:500;color:#c6cce3;line-height:1.3;margin:3px 0 0;text-shadow:0 1px 3px #060916;background:#161c30c7;border-radius:5px;padding:0 5px}
+.seat:hover .nameplate,.seat:focus-visible .nameplate{color:#0f1423;background:var(--c);border-color:white}
+.s0{left:50%;top:49%;height:36%;width:26%}.s0 .nameplate{border-color:#bdabff;background:#34295b}
+.s1,.s2,.s3{top:16.5%}.s6,.s7,.s8{top:82.5%}.s1,.s6{left:20%}.s2,.s7{left:50%}.s3,.s8{left:80%}
+.s4,.s5{top:49.5%}.s4{left:14%}.s5{left:86%}
+.member{justify-content:flex-start}.member .portrait{width:36px;height:36px}
+.portrait svg{align-self:center;color:var(--c);width:80%;height:80%}
+dialog{max-height:90dvh}dialog button{overflow-wrap:anywhere}
+dialog .stack{gap:12px}dialog p{color:#d0d7e9}
+dialog input,dialog select,dialog textarea{width:100%}
+dialog label,.stack,.task,.task .row,form{min-width:0;grid-template-columns:minmax(0,1fr)}
+.task .row{flex-wrap:wrap}.task .grow{min-width:130px}.task p{overflow-wrap:anywhere}
+.title select{max-width:45%}#warning{padding:8px;background:#59273b;color:white;text-align:center}
+#err:empty{display:none}
+@keyframes hoverGlobe{to{transform:translateY(-4px)}}
+@keyframes nod{0%,85%,100%{transform:translateY(0)}92%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:no-preference){.globe{animation:hoverGlobe 3s ease-in-out infinite alternate}.seat:hover .head{animation:nod 1.2s infinite}}
+@media(max-width:960px){.clock{display:none}.deck{padding:12px 10px 6px;gap:5px}.deck select{max-width:14vw}.deck .tools{gap:0}.deck button,.counts button{padding:6px 8px}.deck .row>svg{display:none}nav button{padding:8px 11px}.counts{position:static;transform:none}.seat{width:24%}#surface{max-width:none}}
+@media(max-width:790px){
+ header{padding:10px 3vw;gap:9px;flex-wrap:wrap}nav{order:3;width:100%}nav button{flex:1;padding:7px 5px;gap:5px;font-size:13px}
+ .brand{font-size:19px;gap:5px}.brand svg{width:31px}.tools{gap:2px}.tools button{padding:9px}
+ .deck{flex-wrap:wrap;justify-content:space-between}.deck select{max-width:31vw}.counts{order:3;width:100%;justify-content:space-evenly;background:none;border:none;box-shadow:none;padding:0}
+ #stage{height:calc(100dvh - 119px);min-height:685px}.nameplate{padding:4px 9px}.role{font-size:12px}
+ .counts button{padding:6px;font-size:12px}.deck .mini{min-width:36px}
+ main{padding:17px 4%}.task{padding:14px}.log{grid-template-columns:1fr}.task .row{gap:8px}.tabs{gap:4px}.tabs button{padding:7px 10px}
+}
+@media(max-width:640px){
+ .home #stage{height:auto;min-height:0}.expanded #stage{height:100dvh}.home #view{flex:auto}
+ .deck{padding:9px 3% 0}.deck .tools button{min-width:31px;padding:6px}.deck .tools [data-cmd=reset]{min-width:40px;font-size:12px}.deck select{padding:6px;max-width:30vw;font-size:14px}
+ .deck .row{max-width:45%}.deck .row select{min-width:0;flex:1}.counts button{min-height:34px}
+ #surface{min-height:740px;background:linear-gradient(90deg,transparent 49.45%,#b9986f 49.55%,#1e263c 49.7% 50.3%,#b9986f 50.45%,transparent 50.55%),repeating-linear-gradient(30deg,transparent 0 30px,#a6b5ed0a 31px 32px),repeating-linear-gradient(-30deg,transparent 0 30px,#a6b5ed0a 31px 32px)}
+ .floor{display:none}.seat{width:48%;height:19%;left:25%}.seat:after{content:"";height:5px;border-block:1px solid #b69870;background:#20263c;width:63%;position:absolute;top:50%;left:40%;z-index:-1}
+ .s0{width:57%;top:10%;height:21%;left:50%}.s0:after{display:none}
+ .s2,.s4,.s6,.s8{left:75%}.s2:after,.s4:after,.s6:after,.s8:after{left:-3%}
+ .s1,.s2{top:30%}.s3,.s4{top:50%}.s5,.s6{top:70%}.s7,.s8{top:90%}
+ .seat>svg{height:68%}.dock{margin:12px 0}.dock button{font-size:13px;padding:9px 10px;gap:5px}
+ dialog{padding:16px}input,select,textarea{font-size:16px}.task .portrait{width:42px;height:42px}.title h1{font-size:22px}
+}
+@media(max-width:365px){.tools .primary{font-size:12px;padding:8px}.brand{font-size:17px}.dock button{padding:8px}.dock svg,nav svg{display:none}.counts button{padding:5px 2px}.deck .tools button{min-width:28px}.deck select{max-width:27vw}}
+
+#view{justify-content:safe center;align-items:safe center}.seat>svg{max-height:none}.s0{height:33%}.role{background:#161c30}.nameplate{margin-top:1px}.expanded .deck{position:relative;z-index:2}.expanded #surface{max-width:none}
+</style></head>
+<body><header id="top"></header><main id="main"></main><dialog id="modal"></dialog><div id="notice" role="status"></div><noscript>Aktifkan JavaScript untuk menggunakan Pixel World.</noscript><script>'use strict';
+const HQ = (() => {
+  const people = [
+    ['Nova','Koordinator','Pecah tujuan menjadi tugas, tentukan pemilik dan urutan kerja.','Rencana kerja','Tetapkan hasil dan batas lingkup|Urutkan dependensi|Tetapkan kriteria penerimaan','#b6a2ff'],
+    ['Atlas','Peneliti','Pisahkan fakta, hipotesis, dan pertanyaan yang belum terjawab.','Matriks riset','Rumuskan klaim yang bisa diuji|Catat sumber primer, tanggal dan kutipan|Cari bukti pembanding dan batasnya','#6ddedb'],
+    ['Forge','Pengembang','Rancang perubahan kode kecil yang dapat diuji dan dibatalkan.','Rencana implementasi','Reproduksi masalah dan catat baseline|Identifikasi modul dan perubahan minimal|Uji regresi dan dokumentasikan rollback','#f5a874'],
+    ['Newton','Insinyur','Periksa model fisik, satuan SI dan kondisi batas.','Validasi teknik','Catat input, satuan dan toleransi|Turunkan persamaan dan cek dimensi|Uji kasus batas dan faktor keamanan','#89b6ff'],
+    ['Muse','Desainer','Susun hierarki visual dan interaksi yang mudah digunakan.','Audit antarmuka','Tentukan aksi utama|Periksa kontras, fokus dan ukuran sentuh|Uji layar kecil, kosong dan gagal','#f39bc4'],
+    ['Mercury','Pemasaran','Ubah manfaat produk menjadi eksperimen pemasaran terukur.','Eksperimen pasar','Pilih segmen dan masalah spesifik|Susun penawaran serta ajakan bertindak|Tentukan kanal, metrik dan batas biaya','#ffe08b'],
+    ['Ledger','Analis keuangan','Hitung anggaran dalam rupiah dan periksa asumsi biaya.','Anggaran','Masukkan setiap biaya sebagai nama | jumlah | harga satuan|Periksa pembulatan dan pajak|Uji skenario biaya naik 10%','#83e2b8'],
+    ['Scholar','Mentor belajar','Susun latihan bertahap untuk target belajar yang jelas.','Rencana belajar','Ukur kemampuan awal|Pilih latihan dan durasi|Jadwalkan evaluasi dengan kriteria terukur','#bca5f7'],
+    ['Sentinel','Peninjau','Uji hasil secara independen dan catat risiko yang tersisa.','Tinjauan hasil','Bandingkan hasil dengan tujuan|Cari bukti yang hilang dan risiko|Beri keputusan dengan alasan dan perbaikan','#ff969a']
+  ].map(([name,role,desc,skill,steps,color])=>({id:name.toLowerCase(),name,role,desc,skill,steps:steps.replace('nama | jumlah | harga satuan','nama / jumlah / harga satuan').split('|'),color}));
+  const person=id=>people.find(a=>a.id===id);
+  function route(s){
+    if(/\|\s*\d+\s*\|/.test(s))return person('ledger');
+    const patterns=[/riset|research|sumber|bandingkan/i,/kode|bug|implement|\bapi\b|software|github/i,/mesin|tegangan|beban|mekanik/i,/desain|design|layout|\bui\b|\bux\b/i,/marketing|promosi|kampanye|campaign/i,/anggaran|biaya|budget|\|\s*\d+\s*\|/i,/ielts|belajar|gre\b|jerman/i,/audit|review|tinjau/i];
+    return people[patterns.findIndex(p=>p.test(s))+1];
+  }
+  const money=n=>'Rp'+n.toLocaleString('id-ID');
+  function budget(text){
+    let total=0;
+    let rows=text.trim().split(/\r?\n/).map((line,i)=>{
+      const [label,q,v,...rest]=line.split('|').map(x=>x.trim());
+      const sum=Number(q)*Number(v);
+      if(!label||rest.length||!/^\d+$/.test(q)||!/^\d+$/.test(v)||+q<1||!Number.isSafeInteger(+q)||!Number.isSafeInteger(total+sum))throw Error('Baris '+(i+1)+' harus berupa nama | jumlah | harga rupiah tanpa pemisah ribuan.');
+      total+=sum;return label+' · '+q+' × '+money(+v)+' = '+money(sum);
+    });
+    return rows.join('\n')+'\n\nTotal '+money(total)+'\nJika biaya naik 10% ≈ '+money(Math.round(total*1.1));
+  }
+  function context(p,t){
+    if(!t.dep)return '';
+    const d=p.tasks.find(k=>k.id===t.dep);
+    if(!d||d.state!=='done')throw Error('Setujui hasil tugas sebelumnya terlebih dahulu.');
+    return d.output;
+  }
+  function prompt(p,t){
+    const a=person(t.agent),prev=context(p,t);
+    return [a.name+' · '+a.role,p.name,t.brief,p.memory,prev,t.format,t.check].filter(Boolean).join('\n\n');
+  }
+  function local(p,t){
+    const a=person(t.agent),prev=context(p,t);
+    if(a.id==='ledger'&&t.brief.includes('|'))return budget(t.brief);
+    const items=a.id==='nova'?t.brief.split(/\n|;/).filter(x=>x.trim()).map((x,i)=>(i+1)+'. '+route(x).name+' — '+x.trim()).join('\n'):'';
+    return [a.skill+' · Draf lokal',t.brief,items&&'Pembagian kerja yang disarankan\n'+items,p.memory&&'Catatan proyek\n'+p.memory,prev&&'Hasil sebelumnya\n'+prev,
+      a.steps.map(x=>'- [ ] '+x).join('\n'), 'Kriteria penerimaan\n'+(t.check||'Hasil dapat diulang dan bukti dilampirkan.'),t.format&&'Format yang diminta\n'+t.format].filter(Boolean).join('\n\n');
+  }
+  function status(p,id){
+    return ['running','review','queued','done'].find(s=>p.tasks.some(t=>t.agent===id&&t.state===s))||'idle';
+  }
+  function recover(raw){
+    const p=JSON.parse(raw);
+    const str=(v,max)=>typeof v==='string'&&v.length<=max;
+    const invalid=()=>{throw Error('Berkas proyek tidak valid atau terlalu besar.')};
+    if(!p||!str(p.name,60)||!p.name.trim()||!str(p.memory,1800)||!Array.isArray(p.tasks)||!Array.isArray(p.logs))invalid();
+    const ids=new Set();
+    for(const t of p.tasks){
+      if(!t||!str(t.id,50)||!/^[a-f0-9-]{36}$/.test(t.id)||ids.has(t.id)||!person(t.agent)||!str(t.title,90)||!str(t.brief,3000)||!['queued','running','review','done'].includes(t.state)||!Number.isFinite(Date.parse(t.at)))invalid();
+      for(const k of ['format','check','output','source','previous','prompt','dep'])if(t[k]!=null&&!str(t[k],200000))invalid();
+      if(t.state==='running')t.state='queued';
+      if(t.state!=='queued'&&!t.output)invalid();
+      ids.add(t.id);
+    }
+    for(const t of p.tasks)if(t.dep&&!p.tasks.some(x=>x.id===t.dep&&x.state==='done'&&x!==t))invalid();
+    for(const l of p.logs)if(!l||!str(l.text,2000)||!Number.isFinite(Date.parse(l.at))||(l.usage&&![l.usage.input_tokens,l.usage.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0)))invalid();
+    return p;
+  }
+  function plan(text){
+    const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length||lines.length>12)throw Error('Masukkan 1–12 pekerjaan, satu per baris.');
+    return lines.map(brief=>({agent:route(brief).id,brief,title:brief.slice(0,80),format:'',check:'',dep:''}));
+  }
+  return {recover,plan,people,person,route,budget,prompt,local,context,status};
+})();
+if(typeof module!=='undefined')module.exports=HQ;
+
+'use strict';
+// All coordinates below are internal to one workstation.
+const Studio = (() => {
+ const symbols=[
+ 'M-9 0h18M0-9v18M-6-6 6 6M6-6-6 6',
+ 'M4 4l6 6M6-2a8 8 0 1 0-16 0 8 8 0 0 0 16 0',
+ 'M-5-6l-6 6 6 6M5-6l6 6-6 6M2-9l-4 18',
+ 'M-10 5 0-10 10 5 0 10zM0-10V2l10 3M0 2l-10 3',
+ 'M-9 8l3-12 9-6 7 7-6 9zM-9 8 0-1m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ 'M-10-4h5l13-6V7L-5 3h-5zM-5 3l2 7h4L-1 4',
+ 'M-10 8h20M-8 4V0M-2 4V-5M4 4V-2M10 4V-10',
+ 'M-11-4 0-9 11-4 0 1zM-7 0v6l7 3 7-3V0M11-4v9',
+ 'M0-10 9-7v7q0 6-9 11-9-5-9-11v-7zM-4 0l3 3 6-7'];
+ const glyph=i=>'<path d="'+symbols[i]+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>';
+ const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="stone" x2=".18" y2="1"><stop stop-color="#555e81"/><stop offset=".45" stop-color="#343e5c"/><stop offset="1" stop-color="#202841"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#a4aece"/><stop offset=".1" stop-color="#48506a"/><stop offset=".7" stop-color="#202638"/><stop offset="1" stop-color="#0c1021"/></linearGradient>
+ <linearGradient id="visor" x2=".2" y2="1"><stop stop-color="#394365"/><stop offset=".55" stop-color="#111629"/><stop offset="1" stop-color="#192341"/></linearGradient>
+ <radialGradient id="porcelain" cx=".27" cy=".1" r=".98"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e3ebff"/><stop offset=".85" stop-color="#929cc6"/><stop offset="1" stop-color="#586581"/></radialGradient>
+ <radialGradient id="earth" cx=".31" cy=".18" r=".88"><stop stop-color="#efe5ff"/><stop offset=".25" stop-color="#a8b5ff"/><stop offset=".61" stop-color="#785df6"/><stop offset=".9" stop-color="#4125bb"/><stop offset="1" stop-color="#b494ff"/></radialGradient>
+ <radialGradient id="pool"><stop stop-color="#9682ff" stop-opacity=".75"/><stop offset="1" stop-color="#8356ff" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="50" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 25 0 50 13 25 26Z" fill="none" stroke="#98aaff" stroke-opacity=".085" stroke-width=".8"/></pattern>
+ </defs></svg>`;
+ function bot(){return `<g transform="translate(51 70)">
+ <ellipse cy="42" rx="24" ry="6" fill="#080d1b" opacity=".7"/>
+ <rect x="-14" y="15" width="28" height="26" rx="12" fill="url(#porcelain)"/>
+ <ellipse cy="27" rx="8" ry="6" fill="#23283d"/><path d="M-4 27h8" stroke="currentColor" stroke-width="3"/>
+ <rect x="-21" y="21" width="8" height="14" rx="4" fill="url(#porcelain)" transform="rotate(12 -17 28)"/>
+ <rect x="13" y="20" width="8" height="14" rx="4" fill="url(#porcelain)" transform="rotate(-18 17 28)"/>
+ <g class="head"><path d="M0-12v-9" stroke="#9caac3" stroke-width="2"/><circle cy="-21" r="3" fill="currentColor"/>
+ <rect x="-25" y="-7" width="50" height="18" rx="7" fill="currentColor"/>
+ <rect x="-21" y="-15" width="42" height="34" rx="15" fill="url(#porcelain)"/>
+ <rect x="-16" y="-10" width="34" height="23" rx="10" fill="url(#visor)" stroke="#fff9"/>
+ <path d="M-5 0v4M8 0v4" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+ <path d="M-11-5q3-3 9-2" stroke="#bccff9" fill="none" opacity=".55"/></g></g>`}
+ function desk(i){
+ const flip=[3,5,8].includes(i),sign=flip?-1:1;
+ return `<svg viewBox="0 0 210 128" aria-hidden="true"><g transform="translate(${flip?210:0} 0) scale(${sign} 1)">
+ <ellipse cx="107" cy="100" rx="99" ry="25" fill="#070b17" opacity=".55"/>
+ <path d="M18 88 53 71H168L200 89V98L166 117H53L18 99Z" fill="url(#steel)" stroke="#0b1022" stroke-width="2"/>
+ <path d="M18 89 53 70H168L200 89 166 109H53Z" fill="url(#stone)" stroke="#7484a8"/>
+ <path d="M64 114H151" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M68 58H157V96H68Z" fill="url(#steel)"/><path d="M50 61H177V68L159 78H62L45 68Z" fill="#161d30" stroke="#8192b9"/>
+ <path d="M44 60 64 48H158L178 60 158 70H62Z" fill="url(#stone)" stroke="#9fa8c9"/>
+ <path d="M76 74H149" stroke="currentColor" opacity=".85"/>
+ <path d="M106 42v12h-9l-4 3h33l-5-3h-8V42" fill="url(#steel)"/>
+ <g transform="translate(109 28)"><rect x="-41" y="-24" width="82" height="47" rx="6" fill="#101322" stroke="#929cbe" stroke-width="1.6"/>
+ <rect x="-37" y="-20" width="74" height="38" rx="3" fill="url(#visor)"/><rect x="-37" y="-20" width="74" height="38" rx="3" fill="currentColor" opacity=".11"/>
+ <g transform="translate(-13 -1) scale(${sign} 1)">${glyph(i)}</g>
+ <path d="M6-10H28M6-4H20M6 2H26M6 8H16" stroke="currentColor" stroke-width="2.3" opacity=".72"/><circle cy="20.5" r="1" fill="currentColor"/></g>
+ <path d="M89 61H128L131 66H85Z" fill="#11162a" stroke="#808db7"/><path d="M90 63h36" stroke="#c4ceea" stroke-width="2" stroke-dasharray="2 1"/>
+ <ellipse cx="141" cy="63" rx="5" ry="3" fill="url(#porcelain)"/>
+ <g transform="translate(161 50)"><path d="M-6 0H6L4 10H-4Z" fill="url(#porcelain)"/><path d="M0 0Q-15-5-10-12Q-4-10 0 0M0 0Q3-16 10-11Q10-6 0 0" fill="#32b6a4"/><path d="M0 0Q-7-16 0-20Q6-10 0 0" fill="#8eddbc"/></g>
+ ${bot()}<path d="M163 81h17m-17 4h10" stroke="#8390aa" stroke-width="2" opacity=".55"/></g></svg>`;
+ }
+ function hub(){return `<svg viewBox="0 0 260 172" aria-hidden="true">
+ <ellipse cx="130" cy="125" rx="126" ry="45" fill="url(#pool)"/>
+ <g transform="translate(130 120)"><ellipse rx="102" ry="36" cy="7" fill="#101426" stroke="#767398"/><ellipse rx="98" ry="35" fill="url(#stone)" stroke="#e2b270" stroke-width="2"/>
+ <ellipse rx="86" ry="29" fill="#151634" stroke="#101124" stroke-width="4"/><ellipse rx="78" ry="25" fill="none" stroke="#efa36e" stroke-width="3" stroke-dasharray="1 6"/>
+ <ellipse rx="63" ry="21" fill="#7062b7" stroke="#b9adff"/><ellipse rx="62" ry="21" cy="-6" fill="url(#visor)" stroke="#e8dcff" stroke-width="2"/><ellipse rx="54" ry="16" cy="-6" fill="url(#pool)"/></g>
+ <g class="globe"><g transform="translate(130 60)"><circle r="67" fill="url(#pool)"/><circle r="46" fill="url(#earth)" stroke="#d5c4ff" stroke-width="1.6"/>
+ <g fill="none" stroke="#e3dcff" opacity=".5" transform="rotate(-18)"><ellipse rx="20" ry="46"/><ellipse rx="36" ry="46"/><ellipse rx="46" ry="11"/><path d="M-41-21Q0-4 41-21M-40 22Q0 38 40 22M0-46V46"/></g>
+ <path fill="#dedbff" opacity=".93" d="M-42-12-30-26-15-31-4-25-14-19-8-14-16-6-12 5-23 2-30-9ZM-11 8 3 6 9 13 2 23 0 38-8 31-7 20-15 16ZM7-34 19-33 37-21 40-14 30-10 25-1 16-3 11 4 4-5 10-12 2-15 13-20ZM26 20 34 15 38 22 29 27Z"/>
+ <path d="M-43-17C-116-7-42 39 37 13Q110-13 45-17" fill="none" stroke="#ffcf80" stroke-width="2" transform="rotate(-12)"/><circle cx="-50" cy="20" r="4" fill="#fff4c5"/></g></g></svg>`}
+ function map(){
+  let roads=['M-20 320H122Q164 320 164 278V152Q164 94 225 94H975Q1036 94 1036 152V278Q1036 320 1080 320H1220','M-20 320H122Q164 320 164 362V488Q164 546 225 546H975Q1036 546 1036 488V362Q1036 320 1080 320H1220','M600-10V660','M164 320H1036','M348 94V185Q348 232 401 232H799Q852 232 852 185V94','M348 546V455Q348 408 401 408H799Q852 408 852 455V546'];
+  return `<svg class="floor" viewBox="0 0 1200 640" preserveAspectRatio="none" aria-hidden="true"><rect width="1200" height="640" fill="url(#grid)"/><g fill="none">${['#575369','#13172b','#d6ab71','#20263c'].map((c,i)=>'<path d="'+roads.join(' ')+'" stroke="'+c+'" stroke-width="'+[20,18,13,10][i]+'"/>').join('')}<path d="${roads.join(' ')}" stroke="#e8c696" stroke-width="1" stroke-dasharray="4 13" opacity=".55"/></g>
+  ${[[348,94],[852,94],[348,546],[852,546],[600,232],[600,408],[164,320],[1036,320]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><circle r="11" fill="#202338" stroke="#e4b384" stroke-width="2"/><circle r="4" fill="#ffd58c"/></g>').join('')}</svg>`
+ }
+ return {glyph,defs,desk,hub,map};
+})();
+
+'use strict';
+const $=id=>document.getElementById(id), key='pixel-world.v2', uid=()=>globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>(c==='x'?Math.random()*16|0:8+(Math.random()*4|0)).toString(16)), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const paths={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 0-1 1-1 2M12 17h.01',office:'M3 21V5l11-3v19M14 9h7v12M1 21h22M7 8h2m-2 4h2m-2 4h2m8-3h1m-1 4h1',tasks:'M9 4h6v4H9zM7 6H4v16h16V6h-3M8 14l3 3 5-6',log:'M2 12h5l3-8 4 16 3-8h5',plus:'M12 5v14M5 12h14',minus:'M5 12h14',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',close:'M6 6l12 12M6 18 18 6',gear:'M3 7h8m4 0h6M3 17h3m4 0h11M11 4h4v6h-4zM6 14h4v6H6z',folder:'M2 6h8l2 3h10v11H2z',arrow:'M4 12h16m-6-6 6 6-6 6',logo:'M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 5l10 5v5l-5 2.5'};
+const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+const btn=(cmd,label,ico='',cls='',title='')=>'<button type="button" data-cmd="'+cmd+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+(ico?icon(ico):'')+label+'</button>';
+const mini=(cmd,ico,title)=>btn(cmd,'',ico,'mini',title);
+const tags={idle:'Siap',queued:'Antre',running:'Bekerja',review:'Perlu ditinjau',done:'Selesai'};
+const dot=s=>'<i class="dot '+s+'"></i>',stamp=()=>new Date().toISOString(),date=s=>new Date(s).toLocaleString('id-ID',{timeZone:'Asia/Makassar',dateStyle:'medium',timeStyle:'short'});
+const project=name=>({name,id:uid(),memory:'',tasks:[],logs:[]});
+let db,locked=false;
+try{
+ db=JSON.parse(localStorage.getItem(key));
+ if(db){
+  if(!Array.isArray(db.projects)||!db.projects.some(p=>p.id===db.active))throw Error();
+  for(const p of db.projects){if(!/^[a-f0-9-]{36}$/.test(p.id))throw Error();HQ.recover(JSON.stringify(p))}
+ }
+}catch{db=null;locked=true}
+if(!db){let first=project('Studio Utama');db={projects:[first],active:first.id}}
+const current=()=>db.projects.find(p=>p.id===db.active);
+let page='office',selected='nova',zoom=100,filter='all',timer,expanded=false;
+function toast(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4200)}
+function save(){try{if(locked)throw Error();localStorage.setItem(key,JSON.stringify(db))}catch{locked=true;toast('Penyimpanan tidak tersedia. Ekspor data sebelum menutup tab.')}}
+function log(p,text){p.logs.unshift({text,at:stamp()});save()}
+for(const p of db.projects)for(const t of p.tasks)if(t.state==='running'){t.state='queued';log(p,'Eksekusi terputus • cek penggunaan sebelum mengulang '+t.title)}
+function portrait(a){
+ return '<span class="portrait" style="--c:'+a.color+'"><svg viewBox="-18 -18 36 36" aria-hidden="true">'+Studio.glyph(HQ.people.indexOf(a))+'</svg></span>'
+}
+const projectSelect=()=>'<select id="project" aria-label="Pilih proyek">'+db.projects.map(p=>'<option value="'+p.id+'" '+(p===current()?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>';
+function office(){
+ const p=current(),stats=['queued','review','done'];
+ const seats=HQ.people.map((a,i)=>{
+ const state=HQ.status(p,a.id);
+ return '<button class="seat s'+i+'" style="--c:'+a.color+'" data-cmd="pick:'+a.id+'" aria-label="'+a.name+', '+a.role+', '+tags[state]+'">'+(i?Studio.desk(i):Studio.hub())+'<span class="nameplate">'+dot(state)+a.name+'</span><span class="role">'+a.role+'</span></button>';
+ }).join('');
+ return '<section id="stage">'+Studio.defs+'<div class="deck"><div class="row">'+icon('folder')+projectSelect()+mini('projectNew','plus','Proyek baru')+'</div><div class="counts">'+stats.map(s=>btn('board:'+s,dot(s)+p.tasks.filter(t=>t.state===s).length+' '+tags[s],'','plain')).join('')+'</div><div class="tools">'+mini('out','minus','Perkecil')+btn('reset','100%','','plain','Atur ulang zoom')+mini('in','plus','Perbesar')+mini('expand','expand','Layar penuh')+'</div></div><div id="view"><div id="surface">'+Studio.map()+seats+'</div></div><div class="dock">'+btn('team','Tim','office','plain')+btn('batch','Bagi tugas','tasks','primary')+btn('help','Panduan','help','plain')+'</div></section>';
+}
+function pick(id){
+ selected=id;const a=HQ.person(id),work=current().tasks.filter(t=>t.agent===id);
+ dialog(a.name,'<div class="row">'+portrait(a)+'<div><h3>'+a.role+'</h3><small>'+a.skill+'</small></div></div><p>'+a.desc+'</p>'+btn('assign','Tugaskan ke '+a.name,'arrow','primary')+'<h3>Tugas terkait</h3>'+(work.map(t=>btn((t.state==='queued'?'run:':'result:')+t.id,esc(t.title)+' · '+tags[t.state])).join('')||'<small>Belum ada tugas untuk '+a.name+'.</small>'));
+}
+function tasks(){
+ const p=current(),ts=p.tasks.filter(t=>filter==='all'||t.state===filter);
+ return '<div class="wrap" style="margin-bottom:16px">'+btn('batch','Bagi tugas dengan Nova','plus')+'<small>Setiap baris menjadi satu tugas.</small></div><div class="tabs">'+['all','queued','review','done'].map(s=>btn('filter:'+s,(s==='all'?'Semua':tags[s])+' · '+p.tasks.filter(t=>s==='all'||t.state===s).length,'',filter===s?'active':'plain')).join('')+'</div><div class="stack">'+(ts.map(t=>{
+ const a=HQ.person(t.agent),dep=p.tasks.find(k=>k.id===t.dep);
+ return '<article class="task panel stack"><div class="row">'+portrait(a)+'<div class="grow"><h3>'+esc(t.title)+'</h3><small>'+a.name+' · '+esc(t.source||a.skill)+' · '+date(t.at)+'</small></div><span class="badge">'+dot(t.state)+tags[t.state]+'</span></div><p class="soft">'+esc(t.brief.slice(0,220))+'</p>'+(dep?'<small>Masukan dari '+esc(dep.title)+' · '+tags[dep.state]+'</small>':'')+'<div class="row">'+(t.state==='running'?'<small>Diproses</small>':t.state==='queued'?btn('run:'+t.id,'Jalankan','arrow','primary')+btn('edit:'+t.id,'Edit'):btn('result:'+t.id,t.state==='done'?'Lihat hasil':'Tinjau hasil','','primary'))+btn('prompt:'+t.id,'Brief','', 'plain')+(t.state==='done'?btn('next:'+t.id,'Teruskan','arrow')+btn('repeat:'+t.id,'Ulangi'):'')+'</div></article>'
+ }).join('')||'<div class="panel empty stack">'+icon('tasks')+'<h2>Belum ada tugas di sini</h2><p class="soft">Buat tugas atau pilih status lain.</p>'+btn('new','Tugas baru','plus','primary')+'</div>')+'</div>';
+}
+function historyView(){
+ const p=current();
+ return '<section class="panel task"><h2>Riwayat proyek · WITA</h2>'+(p.logs.map(l=>'<div class="log"><time>'+date(l.at)+'</time><span>'+esc(l.text)+'</span></div>').join('')||'<p class="soft">Aktivitas pertama akan muncul di sini.</p>')+'</section>'
+}
+function clock(){if($('time'))$('time').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'})+' WITA'}
+function render(){
+ expanded=false;zoom=100;document.body.classList.remove('expanded');document.body.classList.toggle('home',page==='office');
+ $('top').innerHTML='<div class="brand">'+icon('logo')+'<div>Pixel <span>World</span></div></div><nav>'+[['office','Kantor'],['tasks','Tugas'],['log','Aktivitas']].map(([id,label])=>btn('page:'+id,label,id,page===id?'active':'')).join('')+'</nav><div class="tools"><time class="clock" id="time"></time>'+mini('settings','gear','Pengaturan proyek')+btn('new','Tugas baru','plus','primary')+'</div>';clock();
+ $('main').innerHTML=(locked?'<p id="warning">Penyimpanan bermasalah. Ekspor data di Pengaturan.</p>':'')+(page==='office'?office():'<div class="title"><h1>'+(page==='tasks'?'Papan tugas':'Aktivitas')+'</h1>'+projectSelect()+'</div>'+(page==='tasks'?tasks():historyView()));
+ window.scrollTo(0,0);
+}
+const modal=$('modal'),close=()=>modal.close();
+function dialog(title,html,submit,submitText='Simpan'){
+ modal.returnValue='';
+ modal.innerHTML='<div class="title"><h2 id="heading">'+esc(title)+'</h2>'+mini('close','close','Tutup')+'</div><form id="form" class="stack">'+html+'<div id="err" role="alert"></div>'+(submit?'<button class="primary">'+submitText+'</button>':'')+'</form>';
+ modal.setAttribute('aria-labelledby','heading');
+ $('form').onsubmit=e=>{e.preventDefault();if(submit)try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){error(err)}};
+ if(!modal.open)modal.showModal();modal.scrollTop=0;modal.querySelector("input,textarea,select,button.primary")?.focus({preventScroll:true});
+}
+function error(err){if(modal.open)$('err').textContent=err.message;else toast(err.message)}
+const field=(label,name,value='',max=90,required=true)=>'<label>'+label+(max>150?'<textarea rows="4" ':'<input type="text" value="'+esc(value)+'" ')+'name="'+name+'" maxlength="'+max+'" '+(required?'required':'')+'>'+(max>150?esc(value)+'</textarea>':'')+'</label>';
+function download(name,text){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function edit(t,agent,dep,revision){
+ const repeat=t&&t.id===null;
+ const p=current();
+ dialog(repeat?'Ulangi tugas':t?'Edit tugas':'Tugas baru',field('Judul','title',t?.title)+
+ '<label>Penanggung jawab<select name="agent" id="agent"><option value="auto">Nova memilih sesuai brief</option>'+HQ.people.map(a=>'<option value="'+a.id+'" '+(a.id===(t?.agent||agent)?'selected':'')+'>'+a.name+' · '+a.role+'</option>').join('')+'</select></label><small id="hint"></small>'+
+ field('Brief','brief',t?.brief,3000)+((revision||t?.previous)?'<details><summary>Draf sebelumnya</summary><pre>'+esc(revision||t.previous)+'</pre></details>':'')+'<label>Masukan dari tugas sebelumnya<select name="dep"><option value="">Tanpa dependensi</option>'+p.tasks.filter(k=>k.state==='done').map(k=>'<option value="'+k.id+'" '+(k.id===(t?.dep||dep)?'selected':'')+'>'+esc(k.title)+'</option>').join('')+'</select></label>'+
+ '<details '+(t?.format||t?.check?'open':'')+'><summary>Format dan kriteria penerimaan</summary><div class="stack">'+field('Bentuk keluaran','format',t?.format,140,false)+field('Cara memeriksa hasil','check',t?.check,450,false)+'</div></details>',
+ d=>{if(!d.title.trim()||!d.brief.trim())throw Error('Judul dan brief wajib diisi.');if(d.agent==='auto')d.agent=HQ.route(d.brief).id;
+ const task=(!repeat&&t)||{id:uid(),at:stamp(),state:'queued'};Object.assign(task,d);if(revision!==undefined){task.state='queued';task.previous=revision;task.source='Perlu revisi'}if(!t||repeat)p.tasks.unshift(task);
+ log(p,(!repeat&&t?'Diedit':'Ditugaskan')+' • '+HQ.person(task.agent).name+' · '+task.title);
+ selected=task.agent;page='tasks';filter='all';close();render()},!repeat&&t?'Simpan perubahan':'Masukkan ke antrean');
+ const hint=()=>{$('hint').textContent=$('agent').value==='ledger'?'Untuk hitungan lokal, satu baris per item. Contoh: Kopi | 3 | 25000':HQ.person($('agent').value)?.desc||'Nova menyarankan agen berdasarkan kata kunci. Pilihan dapat diedit sebelum dijalankan.'};$('agent').onchange=hint;hint();
+}
+function execute(p,t){
+ if(t.state!=='queued')throw Error('Selesaikan proses yang sedang berjalan dahulu.');
+ const prompt=HQ.prompt(p,t);
+ const draft=HQ.local(p,t);Object.assign(t,{output:draft,state:'review',source:t.agent==='ledger'&&t.brief.includes('|')?'Kalkulasi lokal':'Templat lokal',prompt});log(p,t.source+' siap ditinjau • '+t.title);close();filter='all';render();result(t);
+}
+function result(t){
+ const done=t.state==='done',p=current();
+ dialog(t.title,'<small>'+esc(t.source)+' · '+tags[t.state]+'</small>'+(done?'<pre>'+esc(t.output)+'</pre>': '<label>Periksa dan sunting draf<textarea name="output" rows="11" required>'+esc(t.output)+'</textarea></label><small>Persetujuan hanya menandai tugas selesai di proyek ini.</small>')+
+ '<div class="wrap">'+(done?btn('next:'+t.id,'Teruskan','arrow'):btn('revise:'+t.id,'Revisi brief'))+btn('download:'+t.id,'Unduh .md')+'</div>',done?null:d=>{if(!d.output.trim())throw Error('Hasil kosong.');t.output=d.output;t.state='done';log(p,'Disetujui • '+t.title);close();render()},'Setujui hasil');
+}
+function action(cmd){
+ const [op,id]=cmd.split(':'),p=current(),t=p.tasks.find(k=>k.id===id);
+ switch(op){
+ case 'close':close();break;
+ case 'page':page=id;filter='all';render();break;
+ case 'filter':filter=id;render();break;
+ case 'pick':pick(id);break;
+ case 'new':edit();break;
+ case 'assign':edit(null,selected);break;
+ case 'repeat':edit({...t,id:null},t.agent);break;
+ case 'next':edit(null,t.agent==='sentinel'?'nova':'sentinel',id);break;
+ case 'edit':edit(t);break;
+ case 'result':result(t);break;
+ case 'revise':edit(t,null,null,$('form').elements.output.value);break;
+ case 'download':download('Pixel-World-'+id.slice(0,8)+'.md','# '+t.title+'\n\n'+t.source+' · '+tags[t.state]+'\n\n'+($('form').elements.output?.value??t.output));break;
+ case 'prompt':dialog('Brief tugas','<pre>'+esc(t.state==='queued'?HQ.prompt(p,t):t.prompt||HQ.prompt(p,t))+'</pre>');break;
+ case 'run':dialog('Jalankan tugas','<h3>'+esc(t.title)+'</h3><p class="soft">Mode lokal membuat kerangka kerja atau menghitung anggaran. Tidak memakai model AI.</p>'+btn('local:'+id,'Jalankan lokal','arrow','primary')+'<details><summary>Brief terstruktur</summary><pre>'+esc(HQ.prompt(p,t))+'</pre></details>');break;
+ case 'local':execute(p,t);break;
+ case 'batch':dialog('Bagi tugas dengan Nova','<p class="soft">Tulis satu pekerjaan per baris. Nova mencocokkan kata kunci dengan peran agen. Setiap tugas masuk antrean tanpa dijalankan.</p>'+field('Daftar pekerjaan','items','',3000)+'<div id="suggestions" class="stack"></div>',d=>{const rows=HQ.plan(d.items);p.tasks.unshift(...rows.map(r=>({...r,id:uid(),at:stamp(),state:'queued'})));log(p,'Nova membagi '+rows.length+' tugas');close();page='tasks';filter='all';render()},'Buat antrean');
+ $('form').elements.items.oninput=e=>{try{$('suggestions').innerHTML=HQ.plan(e.target.value).map(r=>'<small>'+HQ.person(r.agent).name+' · '+esc(r.title)+'</small>').join('')}catch{$('suggestions').textContent='Gunakan 1–12 baris.'}};break;
+ case 'projectNew':dialog('Proyek baru',field('Nama proyek','name','',45),d=>{if(!d.name.trim()||db.projects.some(k=>k.name.toLowerCase()===d.name.trim().toLowerCase()))throw Error('Gunakan nama unik.');const k=project(d.name.trim());db.projects.push(k);db.active=k.id;log(k,'Proyek dibuat');close();render()},'Buat proyek');break;
+ case 'settings':dialog('Pengaturan proyek','<h3>'+esc(p.name)+'</h3>'+field('Catatan bersama untuk agen proyek ini','memory',p.memory,1800,false)+'<small>Disimpan di browser ini. Jangan masukkan data rahasia.</small>'+btn('export','Ekspor proyek ini (.json)')+'<label>Impor sebagai proyek terpisah<input type="file" id="restore" accept=".json"></label>',d=>{p.memory=d.memory;log(p,'Catatan proyek diperbarui');close();render()});break;
+ case 'export':download('Pixel-World-'+p.id.slice(0,8)+'.json',JSON.stringify({...p,memory:$('form').elements.memory.value},null,2));break;
+ case 'team':dialog('Tim studio',HQ.people.map(a=>btn('pick:'+a.id,portrait(a)+a.name+' · '+a.role,'','member')).join(''));break;
+ case 'help':dialog('Panduan Pixel World','<p>Pilih meja untuk melihat peran dan tugas. Gunakan <b>Bagi tugas</b> untuk membagi daftar berdasarkan kata kunci.</p><p>Setelah masuk antrean, pilih <b>Jalankan</b>, periksa draf, lalu setujui atau revisi. Hasil yang disetujui bisa diteruskan ke rekan lain.</p><p>Semua dikerjakan di browser dengan templat dan kalkulasi lokal. Ekspor cadangan lewat pengaturan proyek.</p>'+btn('example','Coba contoh anggaran','arrow','primary'));break;
+ case 'example':edit(null,'ledger');$('form').elements.title.value='Biaya studio';$('form').elements.brief.value='Meja | 2 | 150000\nKursi | 3 | 80000';break;
+ case 'board':page='tasks';filter=id;render();break;
+ case 'expand':expanded=!expanded;document.body.classList.toggle('expanded',expanded);const toggle=$('stage').querySelector('[data-cmd="expand"]');toggle.title=expanded?'Keluar layar penuh':'Layar penuh';toggle.setAttribute('aria-label',toggle.title);break;
+ case 'in':case 'out':case 'reset':{
+ const v=$('view'),z=$('surface');zoom=op==='reset'?100:Math.max(80,Math.min(180,zoom+(op==='in'?20:-20)));
+ z.style.maxWidth=innerWidth>960?'calc('+(184*zoom/100)+'dvh - '+(350*zoom/100)+'px)':'none';z.style.width=zoom+'%';z.style.height=zoom+'%';z.style.minHeight=(innerWidth<=640?Math.max(680,740*zoom/100):Math.max(450,460*zoom/100))+'px';
+ document.querySelector('[data-cmd="reset"]').textContent=zoom+'%';
+ v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2;break}
+ }}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)try{action(b.dataset.cmd)}catch(err){error(err)}});
+document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0]){
+ const file=e.target.files[0];if(file.size>2000000)return error(Error('Batas impor 2 MB.'));
+ file.text().then(raw=>{const copy=HQ.recover(raw);copy.id=uid();copy.name=copy.name.slice(0,42)+' · '+copy.id.slice(0,5);db.projects.push(copy);db.active=copy.id;log(copy,'Salinan diimpor');close();filter='all';render()}).catch(error);
+ }if(e.target.id==='project'){db.active=e.target.value;save();filter='all';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!modal.open)action('expand')});
+render();setInterval(clock,15000);
+</script></body></html>

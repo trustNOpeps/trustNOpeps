@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10121d"><title>Pixel World · Studio</title><style>*{box-sizing:border-box}
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explore nine miniature islands to plan tasks, calculate budgets and review work locally. English and Bahasa Indonesia."><meta name="theme-color" content="#10121d"><title>Pixel World · Islands</title><style>*{box-sizing:border-box}
  :root{color-scheme:dark;--bg:#0e101a;--card:#181b29;--line:#303446;--muted:#a9afc6;--purple:#bdaaff;--mint:#74e5c3;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#f1f2fa;background:var(--bg)}
 body,h1,h2,h3,p{margin:0}
 button,a,input,textarea,select{font:inherit;color:inherit}
@@ -65,115 +65,160 @@ summary{cursor:pointer;color:var(--purple);padding:7px 0}
 .tabs button{white-space:nowrap}
 .tools{gap:7px}
 
-:root{--bg:#0c101d;--card:#171e30;--line:#323c54;--muted:#b2bcd3;--purple:#c5b6ff;font-family:Inter,"Segoe UI",Arial,sans-serif}
-header{padding:0 3%;min-height:70px;background:#101522}
-nav{background:#0b101c;border-radius:14px;padding:4px;border:1px solid #272e42}
-nav button{padding:8px 19px;min-height:36px}
-.active,nav .active{background:#2b3248;color:white;border-color:#47526c}
-.primary{background:linear-gradient(130deg,#d4c4ff,#ae99ff);color:#17122a;box-shadow:inset 0 1px #ffffffad,0 4px 20px #6048df1c}
-.brand svg{stroke-width:1.5;filter:drop-shadow(0 0 8px #996dff60)}
-.brand{letter-spacing:-.8px;font-size:22px;gap:10px}
-.clock{font:13px ui-monospace,monospace;margin-right:10px}
+:root{--bg:#112b40;--card:#18374d;--line:#416075;--muted:#c6d9de;--purple:#ffdb72;--mint:#69e5b5;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:#112b40;color:#f8faf7}
+header{padding:0 2.5%;min-height:68px;height:68px;background:#102b40;border-bottom:1px solid #385a6e;position:relative;z-index:1;box-shadow:0 2px 12px #06325324}
+.brand{font-weight:750;font-size:23px;letter-spacing:-1.1px;gap:9px;white-space:nowrap}
+.brand svg{color:#ffdc6b;stroke-width:2;filter:drop-shadow(0 3px #08566a)}
+.brand span{color:#ffe078}
+nav{gap:5px}
+.active,nav .active{background:#27506a;color:#fff;border-color:#427089}
+.primary{background:#ffda60;border-color:#ffec99;color:#122a3b;box-shadow:0 3px 0 #bd7722;font-weight:750}
+button:hover,.primary:hover{background:#355a74;color:white}
+.primary:hover{background:#ffe893;color:#122a3b}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff1a0}
+input,textarea,select,button{background:#163146}
+.clock{font:13px ui-monospace,monospace;color:#b8dbe4;margin-right:8px}
+main{max-width:1120px}
 .home main{max-width:none;padding:0}
-main{max-width:1100px}
-#stage{position:relative;display:flex;flex-direction:column;height:calc(100dvh - 70px);min-height:645px;align-items:center;background:radial-gradient(ellipse at 50% 45%,#292d4b,#161c30 54%,#0e1423 97%);overflow:hidden}
+#stage{--rim:#0b344e;display:grid;grid-template-rows:auto minmax(480px,1fr) auto;min-height:614px;height:calc(100dvh - 68px);background:#196998}
+#view{display:flex;align-items:safe center;justify-content:safe center;overflow:auto;scrollbar-width:thin;min-width:0;background:linear-gradient(#49cecd,#228faf,#196998)}
+#surface{position:relative;flex:none;width:100%;height:100%;min-height:480px}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.deck,.dock,.counts{display:flex;align-items:center;gap:6px}
+.deck{background:#49cecd;justify-content:space-between;padding:12px 2.5% 5px;z-index:1}
+.deck .row,.deck .tools,.dock,.counts{border-radius:15px;padding:4px;gap:2px;background:#11354df7;box-shadow:inset 0 1px #ffffff42,0 3px 0 #0e3549,0 6px 14px #07354d3d}
+.deck .row>svg{margin-left:8px;color:#ffdb72}
+.deck button{min-height:35px;min-width:36px;padding:7px}
+.deck select{background:#11354d;max-width:19vw;border:0;cursor:pointer;padding:7px;font-weight:600}
+.counts button{gap:0;font-size:13px;color:#eefafa;padding:8px 12px}
+.dock{justify-self:center;align-self:center;margin:4px auto 17px;padding:6px;gap:5px}
+.dock button{padding:10px 21px}
+.dock .primary{margin-bottom:2px}
+.dock .plain{color:#eefafa}
 .expanded header{display:none}.expanded #stage{height:100dvh}
-.deck,.counts,.dock{display:flex;align-items:center}
-.deck{width:100%;justify-content:space-between;gap:12px;padding:12px 3% 6px;z-index:1}
-.deck .row,.deck .tools,.dock,.counts{background:#101726eb;border:1px solid #343d53;border-radius:15px;gap:2px;padding:3px;box-shadow:0 6px 20px #080b1829}
-.deck .row>svg{margin-left:12px;color:#c7b5ff}
-.deck select{background:transparent;border:0;max-width:min(21vw,230px);font-weight:600;padding:8px}
-.deck button,.counts button{padding:8px 10px;min-height:38px}
-.counts button{font-weight:500;font-size:13px;gap:0;color:#d7e0f0}
-.counts{position:absolute;left:50%;transform:translateX(-50%)}
-.tools [data-cmd=reset]{min-width:55px;padding:5px 0}
-.dock{padding:6px 9px;gap:6px;margin:6px 0 19px;border-radius:19px;box-shadow:0 10px 36px #04071588}
-.dock button{padding:11px 19px}
-#view{flex:1;min-height:0;width:100%;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;scrollbar-width:thin}
-#surface{position:relative;width:100%;height:100%;max-width:calc(184dvh - 350px);flex:none;min-height:460px}
-.floor{position:absolute;inset:0;width:100%;height:100%;stroke:none;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent);opacity:.93}
-.seat{position:absolute;display:flex;flex-direction:column;justify-content:center;border:0;background:none!important;padding:0;gap:0;transform:translate(-50%,-50%);width:21%;height:32%;cursor:pointer;color:var(--c);isolation:isolate;min-height:0}
-.seat:before{content:"";position:absolute;inset:5% -3%;background:radial-gradient(ellipse,var(--c),transparent 67%);opacity:.1;z-index:-1}
-.seat:hover:before,.seat:focus-visible:before{opacity:.25}
-.seat>svg{width:100%;height:73%;max-height:176px;min-height:0;flex-shrink:1;overflow:visible;stroke:none;transition:transform .2s;filter:drop-shadow(0 9px 6px #080a17aa)}
-.seat:hover>svg,.seat:focus-visible>svg{transform:translateY(-5px)}
-.nameplate{display:flex;align-items:center;background:#0f1525f7;color:#f6f7ff;line-height:1.3;border:1px solid #565d76;box-shadow:0 3px 10px #06081857;padding:4px 12px;font-size:clamp(13px,1.1vw,16px);border-radius:9px;letter-spacing:.1px}
-.role{font-size:12px;font-weight:500;color:#c6cce3;line-height:1.3;margin:3px 0 0;text-shadow:0 1px 3px #060916;background:#161c30c7;border-radius:5px;padding:0 5px}
-.seat:hover .nameplate,.seat:focus-visible .nameplate{color:#0f1423;background:var(--c);border-color:white}
-.s0{left:50%;top:49%;height:36%;width:26%}.s0 .nameplate{border-color:#bdabff;background:#34295b}
-.s1,.s2,.s3{top:16.5%}.s6,.s7,.s8{top:82.5%}.s1,.s6{left:20%}.s2,.s7{left:50%}.s3,.s8{left:80%}
-.s4,.s5{top:49.5%}.s4{left:14%}.s5{left:86%}
-.member{justify-content:flex-start}.member .portrait{width:36px;height:36px}
-.portrait svg{align-self:center;color:var(--c);width:80%;height:80%}
-dialog{max-height:90dvh}dialog button{overflow-wrap:anywhere}
-dialog .stack{gap:12px}dialog p{color:#d0d7e9}
-dialog input,dialog select,dialog textarea{width:100%}
-dialog label,.stack,.task,.task .row,form{min-width:0;grid-template-columns:minmax(0,1fr)}
-.task .row{flex-wrap:wrap}.task .grow{min-width:130px}.task p{overflow-wrap:anywhere}
-.title select{max-width:45%}#warning{padding:8px;background:#59273b;color:white;text-align:center}
+.seat,.seat:hover,.seat:active{position:absolute;display:block;padding:0;transform:translate(-50%,-50%);background:transparent;border:0;border-radius:46%;touch-action:manipulation;color:white;min-height:0;transition:none}
+.seat:focus-visible{outline-color:#fff7c2;outline-offset:0}
+.nameplate{white-space:nowrap;position:absolute;top:calc(50% + var(--label));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;padding:5px 12px 6px;line-height:1.2;border-radius:9px;border:1px solid #7494a6;background:#102b40;box-shadow:0 3px #0c3048,0 5px 8px #083d5855;font-size:clamp(13px,1vw,17px);font-weight:680;transition:background .15s}
+.nameplate .dot{width:7px;height:7px;margin-right:6px}
+.seat.s0 .nameplate,.seat:is(:hover,:focus-visible) .nameplate{color:#132b3f;background:#ffdd69;border-color:#ffeaa6;box-shadow:0 3px #ae6823,0 5px 8px #123a5055}
+.seat.s0 .dot,.seat:hover .dot{outline:1px solid #133551}
+.seat .role{display:none}
+.portrait svg{color:var(--c);width:82%;height:82%;align-self:center;shape-rendering:auto}
+.member{justify-content:start}.member .portrait{width:34px;height:34px}
+#warning{background:#702736;padding:8px}
+dialog{border-color:#517186;box-shadow:0 18px 70px #041c3666}
+dialog::backdrop{background:#06192980;backdrop-filter:blur(4px)}
+dialog .title,dialog .row{gap:8px}
+dialog label,.stack,.task,.task .row,form,.row>div{min-width:0;grid-template-columns:minmax(0,1fr)}
+dialog p,dialog label{color:#e3f3f5}dialog input,dialog select,dialog textarea{width:100%}
+dialog button,h2,h3,.task p{overflow-wrap:anywhere}
+.task .grow{min-width:135px}.task .row{flex-wrap:wrap}.title select{max-width:44%}
+.tabs{padding-bottom:7px;flex-wrap:wrap;gap:6px}
 #err:empty{display:none}
-@keyframes hoverGlobe{to{transform:translateY(-4px)}}
-@keyframes nod{0%,85%,100%{transform:translateY(0)}92%{transform:translateY(1px)}}
-@media(prefers-reduced-motion:no-preference){.globe{animation:hoverGlobe 3s ease-in-out infinite alternate}.seat:hover .head{animation:nod 1.2s infinite}}
-@media(max-width:960px){.clock{display:none}.deck{padding:12px 10px 6px;gap:5px}.deck select{max-width:14vw}.deck .tools{gap:0}.deck button,.counts button{padding:6px 8px}.deck .row>svg{display:none}nav button{padding:8px 11px}.counts{position:static;transform:none}.seat{width:24%}#surface{max-width:none}}
-@media(max-width:790px){
- header{padding:10px 3vw;gap:9px;flex-wrap:wrap}nav{order:3;width:100%}nav button{flex:1;padding:7px 5px;gap:5px;font-size:13px}
- .brand{font-size:19px;gap:5px}.brand svg{width:31px}.tools{gap:2px}.tools button{padding:9px}
- .deck{flex-wrap:wrap;justify-content:space-between}.deck select{max-width:31vw}.counts{order:3;width:100%;justify-content:space-evenly;background:none;border:none;box-shadow:none;padding:0}
- #stage{height:calc(100dvh - 119px);min-height:685px}.nameplate{padding:4px 9px}.role{font-size:12px}
- .counts button{padding:6px;font-size:12px}.deck .mini{min-width:36px}
- main{padding:17px 4%}.task{padding:14px}.log{grid-template-columns:1fr}.task .row{gap:8px}.tabs{gap:4px}.tabs button{padding:7px 10px}
+#notice:not(:empty){background:#ffe788}
+.dot.idle{background:#b3c9d8}.dot.queued{background:#76cbfa}.dot.review{background:#ffac67}
+@media(max-width:1020px){
+ .clock{display:none}.deck{padding:10px 10px 4px;gap:4px}.deck .row>svg{display:none}.deck select{max-width:16vw}.counts button{font-size:12px;padding:6px}.deck button{min-width:32px}.tools{gap:3px}nav button{padding:8px 11px}
 }
-@media(max-width:640px){
- .home #stage{height:auto;min-height:0}.expanded #stage{height:100dvh}.home #view{flex:auto}
- .deck{padding:9px 3% 0}.deck .tools button{min-width:31px;padding:6px}.deck .tools [data-cmd=reset]{min-width:40px;font-size:12px}.deck select{padding:6px;max-width:30vw;font-size:14px}
- .deck .row{max-width:45%}.deck .row select{min-width:0;flex:1}.counts button{min-height:34px}
- #surface{min-height:740px;background:linear-gradient(90deg,transparent 49.45%,#b9986f 49.55%,#1e263c 49.7% 50.3%,#b9986f 50.45%,transparent 50.55%),repeating-linear-gradient(30deg,transparent 0 30px,#a6b5ed0a 31px 32px),repeating-linear-gradient(-30deg,transparent 0 30px,#a6b5ed0a 31px 32px)}
- .floor{display:none}.seat{width:48%;height:19%;left:25%}.seat:after{content:"";height:5px;border-block:1px solid #b69870;background:#20263c;width:63%;position:absolute;top:50%;left:40%;z-index:-1}
- .s0{width:57%;top:10%;height:21%;left:50%}.s0:after{display:none}
- .s2,.s4,.s6,.s8{left:75%}.s2:after,.s4:after,.s6:after,.s8:after{left:-3%}
- .s1,.s2{top:30%}.s3,.s4{top:50%}.s5,.s6{top:70%}.s7,.s8{top:90%}
- .seat>svg{height:68%}.dock{margin:12px 0}.dock button{font-size:13px;padding:9px 10px;gap:5px}
- dialog{padding:16px}input,select,textarea{font-size:16px}.task .portrait{width:42px;height:42px}.title h1{font-size:22px}
+@media(max-width:840px){
+ header{height:auto;min-height:112px;gap:8px;flex-wrap:wrap;padding:10px 3%}
+ nav{width:100%;order:3}nav button{flex:1;font-size:13px;padding:7px 2px;min-height:36px}
+ .brand{font-size:20px;gap:6px}.brand svg{width:31px}.tools button{padding:8px}
+ #stage{height:calc(100dvh - 112px);grid-template-rows:auto minmax(480px,1fr) auto;min-height:666px}
+ .deck{flex-wrap:wrap;justify-content:space-between}.deck select{max-width:36vw}.counts{width:100%;order:3;justify-content:space-around;background:none;box-shadow:none;padding:2px 0}
+ .counts button{color:#082f44;font-weight:700}.counts button:hover{background:#ffffff4d}.counts .dot{outline:1px solid #064459}
+ .deck .tools button{min-width:34px}
+ main{padding:18px 4%}.title{gap:6px}.title h1{font-size:23px}.task{padding:14px}.log{grid-template-columns:1fr}.tabs button{padding:9px}
 }
-@media(max-width:365px){.tools .primary{font-size:12px;padding:8px}.brand{font-size:17px}.dock button{padding:8px}.dock svg,nav svg{display:none}.counts button{padding:5px 2px}.deck .tools button{min-width:28px}.deck select{max-width:27vw}}
-
-#view{justify-content:safe center;align-items:safe center}.seat>svg{max-height:none}.s0{height:33%}.role{background:#161c30}.nameplate{margin-top:1px}.expanded .deck{position:relative;z-index:2}.expanded #surface{max-width:none}
+@media(max-width:649px){
+ .home #stage{height:auto;grid-template-rows:auto minmax(795px,calc(100dvh - 260px)) auto}
+ .expanded #stage{height:100dvh;min-height:0;grid-template-rows:auto 1fr auto}
+ #surface{min-height:795px}
+ .deck{padding:9px 8px 0}.deck .row{max-width:calc(100% - 189px);min-width:0}
+ .deck select{max-width:none;width:100%;font-size:13px}
+ .deck .tools{gap:0}.deck .tools button{min-width:32px;padding:6px}
+ .deck button[data-cmd=reset]{min-width:42px;font-size:12px}
+ .dock button{padding:10px 12px;font-size:13px}.dock{margin-bottom:max(15px,env(safe-area-inset-bottom))}
+ .nameplate{font-size:13px;padding:5px 10px}
+ .brand{font-size:19px}.brand svg{width:27px}.tools .mini{min-width:34px}
+ .tools .primary{font-size:13px}.tools{gap:1px}
+ dialog{padding:15px}input,textarea,select{font-size:16px}.task .portrait{width:42px;height:42px}
+ .title{flex-wrap:wrap}.title select{max-width:100%}
+}
+@media(max-width:375px){
+ .brand{font-size:17px}.brand svg{width:23px}.tools .primary{font-size:12px;padding:7px;gap:4px}
+ header{padding-inline:7px;gap:4px}.tools .mini{min-width:31px;padding:6px}
+ .tools .primary svg,.dock svg,nav svg{display:none}
+ .counts button{font-size:12px;padding:6px 3px}.deck .row{max-width:calc(100% - 178px)}.deck .tools button{min-width:30px;padding:6px 4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body><header id="top"></header><main id="main"></main><dialog id="modal"></dialog><div id="notice" role="status"></div><noscript>Aktifkan JavaScript untuk menggunakan Pixel World.</noscript><script>'use strict';
+<body><header id="top"></header><main id="main"></main><dialog id="modal"></dialog><div id="notice" role="status"></div><noscript>Aktifkan JavaScript untuk menggunakan Pixel World. Enable JavaScript to open Pixel World.</noscript><script>'use strict';
 const HQ = (() => {
-  const people = [
-    ['Nova','Koordinator','Pecah tujuan menjadi tugas, tentukan pemilik dan urutan kerja.','Rencana kerja','Tetapkan hasil dan batas lingkup|Urutkan dependensi|Tetapkan kriteria penerimaan','#b6a2ff'],
-    ['Atlas','Peneliti','Pisahkan fakta, hipotesis, dan pertanyaan yang belum terjawab.','Matriks riset','Rumuskan klaim yang bisa diuji|Catat sumber primer, tanggal dan kutipan|Cari bukti pembanding dan batasnya','#6ddedb'],
-    ['Forge','Pengembang','Rancang perubahan kode kecil yang dapat diuji dan dibatalkan.','Rencana implementasi','Reproduksi masalah dan catat baseline|Identifikasi modul dan perubahan minimal|Uji regresi dan dokumentasikan rollback','#f5a874'],
-    ['Newton','Insinyur','Periksa model fisik, satuan SI dan kondisi batas.','Validasi teknik','Catat input, satuan dan toleransi|Turunkan persamaan dan cek dimensi|Uji kasus batas dan faktor keamanan','#89b6ff'],
-    ['Muse','Desainer','Susun hierarki visual dan interaksi yang mudah digunakan.','Audit antarmuka','Tentukan aksi utama|Periksa kontras, fokus dan ukuran sentuh|Uji layar kecil, kosong dan gagal','#f39bc4'],
-    ['Mercury','Pemasaran','Ubah manfaat produk menjadi eksperimen pemasaran terukur.','Eksperimen pasar','Pilih segmen dan masalah spesifik|Susun penawaran serta ajakan bertindak|Tentukan kanal, metrik dan batas biaya','#ffe08b'],
-    ['Ledger','Analis keuangan','Hitung anggaran dalam rupiah dan periksa asumsi biaya.','Anggaran','Masukkan setiap biaya sebagai nama | jumlah | harga satuan|Periksa pembulatan dan pajak|Uji skenario biaya naik 10%','#83e2b8'],
-    ['Scholar','Mentor belajar','Susun latihan bertahap untuk target belajar yang jelas.','Rencana belajar','Ukur kemampuan awal|Pilih latihan dan durasi|Jadwalkan evaluasi dengan kriteria terukur','#bca5f7'],
-    ['Sentinel','Peninjau','Uji hasil secara independen dan catat risiko yang tersisa.','Tinjauan hasil','Bandingkan hasil dengan tujuan|Cari bukti yang hilang dan risiko|Beri keputusan dengan alasan dan perbaikan','#ff969a']
-  ].map(([name,role,desc,skill,steps,color])=>({id:name.toLowerCase(),name,role,desc,skill,steps:steps.replace('nama | jumlah | harga satuan','nama / jumlah / harga satuan').split('|'),color}));
+  let language='id';
+  const setLanguage=lang=>{language=lang==='en'?'en':'id'};
+  const tr=(id,en)=>language==='en'?en:id;
+  const locale=()=>tr('id-ID','en-US');
+  const fmt=n=>n.toLocaleString(locale());
+  const profiles = [
+    ['Nova','#b6a2ff',
+      ['Koordinator','Pecah tujuan menjadi tugas, tentukan pemilik dan urutan kerja.','Rencana kerja','Tetapkan hasil dan batas lingkup|Urutkan dependensi|Tetapkan kriteria penerimaan'],
+      ['Coordinator','Break a goal into tasks, assign owners and put the work in order.','Work plan','Define the outcome and scope|List dependencies in order|Set acceptance criteria']],
+    ['Atlas','#6ddedb',
+      ['Peneliti','Pisahkan fakta, hipotesis, dan pertanyaan yang belum terjawab.','Matriks riset','Rumuskan klaim yang bisa diuji|Catat sumber primer, tanggal dan kutipan|Cari bukti pembanding dan batasnya'],
+      ['Researcher','Separate facts, hypotheses and unanswered questions.','Research matrix','State a testable claim|Record primary sources, dates and quotes|Compare the evidence and note its limits']],
+    ['Forge','#f5a874',
+      ['Pengembang','Rancang perubahan kode kecil yang dapat diuji dan dibatalkan.','Rencana implementasi','Reproduksi masalah dan catat kondisi awal|Identifikasi modul dan perubahan minimal|Uji regresi dan dokumentasikan cara mengembalikan perubahan'],
+      ['Developer','Plan small, testable code changes that you can reverse.','Implementation plan','Reproduce the issue and record the baseline|Identify affected modules and the smallest change|Run regression tests and document the rollback']],
+    ['Newton','#89b6ff',
+      ['Insinyur','Periksa model fisik, satuan SI dan kondisi batas.','Validasi teknik','Catat input, satuan dan toleransi|Turunkan persamaan dan cek dimensi|Uji kasus batas dan faktor keamanan'],
+      ['Engineer','Check physical models, SI units and boundary conditions.','Engineering validation','Record inputs, units and tolerances|Derive the equations and check dimensions|Test boundary cases and safety factors']],
+    ['Muse','#f39bc4',
+      ['Desainer','Susun hierarki visual dan interaksi yang mudah digunakan.','Audit antarmuka','Tentukan aksi utama|Periksa kontras, fokus dan ukuran sentuh|Uji layar kecil, kosong dan gagal'],
+      ['Designer','Organize the visual hierarchy and simplify interactions.','Interface audit','Identify the primary action|Check contrast, focus and touch target sizes|Test small screens, empty states and errors']],
+    ['Mercury','#ffe08b',
+      ['Pemasaran','Ubah manfaat produk menjadi eksperimen pemasaran terukur.','Eksperimen pasar','Pilih segmen dan masalah spesifik|Susun penawaran serta ajakan bertindak|Tentukan kanal, metrik dan batas biaya'],
+      ['Marketer','Turn product benefits into measurable marketing experiments.','Market experiment','Choose a specific audience and problem|Write the offer and call to action|Pick a channel, metrics and spending limit']],
+    ['Ledger','#83e2b8',
+      ['Analis keuangan','Hitung anggaran dalam rupiah dan periksa asumsi biaya.','Anggaran','Masukkan setiap biaya sebagai nama / jumlah / harga satuan|Periksa pembulatan dan pajak|Uji skenario biaya naik 10%'],
+      ['Financial analyst','Calculate a budget in Indonesian rupiah and check cost assumptions.','Budget','List each item, quantity and unit price|Check rounding and taxes|Test a 10% cost increase']],
+    ['Scholar','#bca5f7',
+      ['Mentor belajar','Susun latihan bertahap untuk target belajar yang jelas.','Rencana belajar','Ukur kemampuan awal|Pilih latihan dan durasi|Jadwalkan evaluasi dengan kriteria terukur'],
+      ['Study coach','Plan progressive exercises for a specific learning goal.','Study plan','Assess current skills|Choose exercises and practice time|Schedule a review with measurable criteria']],
+    ['Sentinel','#ff969a',
+      ['Peninjau','Uji hasil secara independen dan catat risiko yang tersisa.','Tinjauan hasil','Bandingkan hasil dengan tujuan|Cari bukti yang hilang dan risiko|Beri keputusan dengan alasan dan perbaikan'],
+      ['Reviewer','Check the result independently and record remaining risks.','Results review','Compare the result with the goal|Identify missing evidence and risks|Explain the decision and recommend fixes']]
+  ];
+  const people=profiles.map(([name,color,id,en])=>({
+    id:name.toLowerCase(),name,color,
+    get role(){return tr(id,en)[0]},get desc(){return tr(id,en)[1]},
+    get skill(){return tr(id,en)[2]},get steps(){return tr(id,en)[3].split('|')}
+  }));
   const person=id=>people.find(a=>a.id===id);
   function route(s){
     if(/\|\s*\d+\s*\|/.test(s))return person('ledger');
-    const patterns=[/riset|research|sumber|bandingkan/i,/kode|bug|implement|\bapi\b|software|github/i,/mesin|tegangan|beban|mekanik/i,/desain|design|layout|\bui\b|\bux\b/i,/marketing|promosi|kampanye|campaign/i,/anggaran|biaya|budget|\|\s*\d+\s*\|/i,/ielts|belajar|gre\b|jerman/i,/audit|review|tinjau/i];
+    const patterns=[/riset|research|sumber|bandingkan|sources?|compare|evidence/i,/kode|\bcode\b|bug|implement|\bapi\b|software|github|develop|programming/i,/mesin|tegangan|beban|mekanik|engineering|mechanic|machine|stress|\bloads?\b/i,/desain|design|layout|\bui\b|\bux\b/i,/marketing|promosi|promotion|kampanye|campaign/i,/anggaran|biaya|budget|cost|expenses?|finance/i,/ielts|belajar|\bgre\b|jerman|german|learn|study/i,/audit|review|tinjau/i];
     return people[patterns.findIndex(p=>p.test(s))+1];
   }
-  const money=n=>'Rp'+n.toLocaleString('id-ID');
+  const money=n=>'Rp'+fmt(n);
   function budget(text){
     let total=0;
-    let rows=text.trim().split(/\r?\n/).map((line,i)=>{
+    const rows=text.trim().split(/\r?\n/).map((line,i)=>{
       const [label,q,v,...rest]=line.split('|').map(x=>x.trim());
       const sum=Number(q)*Number(v);
-      if(!label||rest.length||!/^\d+$/.test(q)||!/^\d+$/.test(v)||+q<1||!Number.isSafeInteger(+q)||!Number.isSafeInteger(total+sum))throw Error('Baris '+(i+1)+' harus berupa nama | jumlah | harga rupiah tanpa pemisah ribuan.');
-      total+=sum;return label+' · '+q+' × '+money(+v)+' = '+money(sum);
+      if(!label||rest.length||!/^\d+$/.test(q)||!/^\d+$/.test(v)||+q<1||!Number.isSafeInteger(+q)||!Number.isSafeInteger(total+sum))
+        throw Error(tr('Baris '+(i+1)+' harus berupa nama | jumlah | harga rupiah tanpa pemisah ribuan.','Row '+(i+1)+' must use item | quantity | price in whole rupiah without thousands separators.'));
+      total+=sum;return label+' · '+fmt(+q)+' × '+money(+v)+' = '+money(sum);
     });
-    return rows.join('\n')+'\n\nTotal '+money(total)+'\nJika biaya naik 10% ≈ '+money(Math.round(total*1.1));
+    const increased=BigInt(total)+(BigInt(total)+5n)/10n;
+    return rows.join('\n')+'\n\nTotal '+money(total)+'\n'+tr('Jika biaya naik 10%','With a 10% cost increase')+' · '+money(increased);
   }
   function context(p,t){
     if(!t.dep)return '';
     const d=p.tasks.find(k=>k.id===t.dep);
-    if(!d||d.state!=='done')throw Error('Setujui hasil tugas sebelumnya terlebih dahulu.');
+    if(!d||d.state!=='done')throw Error(tr('Setujui hasil tugas sebelumnya terlebih dahulu.','Approve the previous task first.'));
     return d.output;
   }
   function prompt(p,t){
@@ -183,41 +228,49 @@ const HQ = (() => {
   function local(p,t){
     const a=person(t.agent),prev=context(p,t);
     if(a.id==='ledger'&&t.brief.includes('|'))return budget(t.brief);
-    const items=a.id==='nova'?t.brief.split(/\n|;/).filter(x=>x.trim()).map((x,i)=>(i+1)+'. '+route(x).name+' — '+x.trim()).join('\n'):'';
-    return [a.skill+' · Draf lokal',t.brief,items&&'Pembagian kerja yang disarankan\n'+items,p.memory&&'Catatan proyek\n'+p.memory,prev&&'Hasil sebelumnya\n'+prev,
-      a.steps.map(x=>'- [ ] '+x).join('\n'), 'Kriteria penerimaan\n'+(t.check||'Hasil dapat diulang dan bukti dilampirkan.'),t.format&&'Format yang diminta\n'+t.format].filter(Boolean).join('\n\n');
+    const items=a.id==='nova'?t.brief.split(/\n|;/).filter(x=>x.trim()).map((x,i)=>(i+1)+'. '+route(x).name+' - '+x.trim()).join('\n'):'';
+    return [a.skill+' · '+tr('Draf lokal','Local draft'),t.brief,
+      items&&tr('Pembagian kerja yang disarankan','Suggested assignments')+'\n'+items,
+      p.memory&&tr('Catatan proyek','Project notes')+'\n'+p.memory,
+      prev&&tr('Hasil sebelumnya','Previous result')+'\n'+prev,
+      a.steps.map(x=>'- [ ] '+x).join('\n'),
+      tr('Kriteria penerimaan','Acceptance criteria')+'\n'+(t.check||tr('Hasil dapat diulang dan bukti dilampirkan.','The result is reproducible and includes supporting evidence.')),
+      t.format&&tr('Format yang diminta','Requested format')+'\n'+t.format].filter(Boolean).join('\n\n');
   }
   function status(p,id){
     return ['running','review','queued','done'].find(s=>p.tasks.some(t=>t.agent===id&&t.state===s))||'idle';
   }
+  const validId=id=>typeof id==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
   function recover(raw){
-    const p=JSON.parse(raw);
     const str=(v,max)=>typeof v==='string'&&v.length<=max;
-    const invalid=()=>{throw Error('Berkas proyek tidak valid atau terlalu besar.')};
+    const date=v=>str(v,64)&&Number.isFinite(Date.parse(v));
+    const invalid=()=>{throw Error(tr('Berkas proyek tidak valid atau terlalu besar.','Invalid or oversized project file.'))};
+    let p;
+    try{p=JSON.parse(raw)}catch{invalid()}
     if(!p||!str(p.name,60)||!p.name.trim()||!str(p.memory,1800)||!Array.isArray(p.tasks)||!Array.isArray(p.logs))invalid();
-    const ids=new Set();
+    const tasks=new Map();
     for(const t of p.tasks){
-      if(!t||!str(t.id,50)||!/^[a-f0-9-]{36}$/.test(t.id)||ids.has(t.id)||!person(t.agent)||!str(t.title,90)||!str(t.brief,3000)||!['queued','running','review','done'].includes(t.state)||!Number.isFinite(Date.parse(t.at)))invalid();
+      if(!t||!validId(t.id)||tasks.has(t.id)||!person(t.agent)||!str(t.title,90)||!t.title.trim()||!str(t.brief,3000)||!t.brief.trim()||!['queued','running','review','done'].includes(t.state)||!date(t.at))invalid();
       for(const k of ['format','check','output','source','previous','prompt','dep'])if(t[k]!=null&&!str(t[k],200000))invalid();
       if(t.state==='running')t.state='queued';
-      if(t.state!=='queued'&&!t.output)invalid();
-      ids.add(t.id);
+      if(t.state!=='queued'&&!t.output?.trim())invalid();
+      tasks.set(t.id,t);
     }
-    for(const t of p.tasks)if(t.dep&&!p.tasks.some(x=>x.id===t.dep&&x.state==='done'&&x!==t))invalid();
-    for(const l of p.logs)if(!l||!str(l.text,2000)||!Number.isFinite(Date.parse(l.at))||(l.usage&&![l.usage.input_tokens,l.usage.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0)))invalid();
+    for(const t of p.tasks)if(t.dep&&(t.dep===t.id||tasks.get(t.dep)?.state!=='done'))invalid();
+    for(const l of p.logs)if(!l||!str(l.text,2000)||!date(l.at)||(l.usage&&![l.usage.input_tokens,l.usage.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0)))invalid();
     return p;
   }
   function plan(text){
     const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    if(!lines.length||lines.length>12)throw Error('Masukkan 1–12 pekerjaan, satu per baris.');
+    if(!lines.length||lines.length>12)throw Error(tr('Masukkan 1–12 pekerjaan, satu per baris.','Enter 1–12 tasks, one per line.'));
     return lines.map(brief=>({agent:route(brief).id,brief,title:brief.slice(0,80),format:'',check:'',dep:''}));
   }
-  return {recover,plan,people,person,route,budget,prompt,local,context,status};
+  return {recover,validId,plan,people,person,route,budget,prompt,local,context,status,setLanguage,get language(){return language},tr,locale,fmt};
 })();
 if(typeof module!=='undefined')module.exports=HQ;
 
 'use strict';
-// All coordinates below are internal to one workstation.
+// Pixel World • orthographic islands. Local 3D coordinates are x, depth, elevation.
 const Studio = (() => {
  const symbols=[
  'M-9 0h18M0-9v18M-6-6 6 6M6-6-6 6',
@@ -230,62 +283,247 @@ const Studio = (() => {
  'M-11-4 0-9 11-4 0 1zM-7 0v6l7 3 7-3V0M11-4v9',
  'M0-10 9-7v7q0 6-9 11-9-5-9-11v-7zM-4 0l3 3 6-7'];
  const glyph=i=>'<path d="'+symbols[i]+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>';
- const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <linearGradient id="stone" x2=".18" y2="1"><stop stop-color="#555e81"/><stop offset=".45" stop-color="#343e5c"/><stop offset="1" stop-color="#202841"/></linearGradient>
- <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#a4aece"/><stop offset=".1" stop-color="#48506a"/><stop offset=".7" stop-color="#202638"/><stop offset="1" stop-color="#0c1021"/></linearGradient>
- <linearGradient id="visor" x2=".2" y2="1"><stop stop-color="#394365"/><stop offset=".55" stop-color="#111629"/><stop offset="1" stop-color="#192341"/></linearGradient>
- <radialGradient id="porcelain" cx=".27" cy=".1" r=".98"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e3ebff"/><stop offset=".85" stop-color="#929cc6"/><stop offset="1" stop-color="#586581"/></radialGradient>
- <radialGradient id="earth" cx=".31" cy=".18" r=".88"><stop stop-color="#efe5ff"/><stop offset=".25" stop-color="#a8b5ff"/><stop offset=".61" stop-color="#785df6"/><stop offset=".9" stop-color="#4125bb"/><stop offset="1" stop-color="#b494ff"/></radialGradient>
- <radialGradient id="pool"><stop stop-color="#9682ff" stop-opacity=".75"/><stop offset="1" stop-color="#8356ff" stop-opacity="0"/></radialGradient>
- <pattern id="grid" width="50" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 25 0 50 13 25 26Z" fill="none" stroke="#98aaff" stroke-opacity=".085" stroke-width=".8"/></pattern>
- </defs></svg>`;
- function bot(){return `<g transform="translate(51 70)">
- <ellipse cy="42" rx="24" ry="6" fill="#080d1b" opacity=".7"/>
- <rect x="-14" y="15" width="28" height="26" rx="12" fill="url(#porcelain)"/>
- <ellipse cy="27" rx="8" ry="6" fill="#23283d"/><path d="M-4 27h8" stroke="currentColor" stroke-width="3"/>
- <rect x="-21" y="21" width="8" height="14" rx="4" fill="url(#porcelain)" transform="rotate(12 -17 28)"/>
- <rect x="13" y="20" width="8" height="14" rx="4" fill="url(#porcelain)" transform="rotate(-18 17 28)"/>
- <g class="head"><path d="M0-12v-9" stroke="#9caac3" stroke-width="2"/><circle cy="-21" r="3" fill="currentColor"/>
- <rect x="-25" y="-7" width="50" height="18" rx="7" fill="currentColor"/>
- <rect x="-21" y="-15" width="42" height="34" rx="15" fill="url(#porcelain)"/>
- <rect x="-16" y="-10" width="34" height="23" rx="10" fill="url(#visor)" stroke="#fff9"/>
- <path d="M-5 0v4M8 0v4" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
- <path d="M-11-5q3-3 9-2" stroke="#bccff9" fill="none" opacity=".55"/></g></g>`}
- function desk(i){
- const flip=[3,5,8].includes(i),sign=flip?-1:1;
- return `<svg viewBox="0 0 210 128" aria-hidden="true"><g transform="translate(${flip?210:0} 0) scale(${sign} 1)">
- <ellipse cx="107" cy="100" rx="99" ry="25" fill="#070b17" opacity=".55"/>
- <path d="M18 88 53 71H168L200 89V98L166 117H53L18 99Z" fill="url(#steel)" stroke="#0b1022" stroke-width="2"/>
- <path d="M18 89 53 70H168L200 89 166 109H53Z" fill="url(#stone)" stroke="#7484a8"/>
- <path d="M64 114H151" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
- <path d="M68 58H157V96H68Z" fill="url(#steel)"/><path d="M50 61H177V68L159 78H62L45 68Z" fill="#161d30" stroke="#8192b9"/>
- <path d="M44 60 64 48H158L178 60 158 70H62Z" fill="url(#stone)" stroke="#9fa8c9"/>
- <path d="M76 74H149" stroke="currentColor" opacity=".85"/>
- <path d="M106 42v12h-9l-4 3h33l-5-3h-8V42" fill="url(#steel)"/>
- <g transform="translate(109 28)"><rect x="-41" y="-24" width="82" height="47" rx="6" fill="#101322" stroke="#929cbe" stroke-width="1.6"/>
- <rect x="-37" y="-20" width="74" height="38" rx="3" fill="url(#visor)"/><rect x="-37" y="-20" width="74" height="38" rx="3" fill="currentColor" opacity=".11"/>
- <g transform="translate(-13 -1) scale(${sign} 1)">${glyph(i)}</g>
- <path d="M6-10H28M6-4H20M6 2H26M6 8H16" stroke="currentColor" stroke-width="2.3" opacity=".72"/><circle cy="20.5" r="1" fill="currentColor"/></g>
- <path d="M89 61H128L131 66H85Z" fill="#11162a" stroke="#808db7"/><path d="M90 63h36" stroke="#c4ceea" stroke-width="2" stroke-dasharray="2 1"/>
- <ellipse cx="141" cy="63" rx="5" ry="3" fill="url(#porcelain)"/>
- <g transform="translate(161 50)"><path d="M-6 0H6L4 10H-4Z" fill="url(#porcelain)"/><path d="M0 0Q-15-5-10-12Q-4-10 0 0M0 0Q3-16 10-11Q10-6 0 0" fill="#32b6a4"/><path d="M0 0Q-7-16 0-20Q6-10 0 0" fill="#8eddbc"/></g>
- ${bot()}<path d="M163 81h17m-17 4h10" stroke="#8390aa" stroke-width="2" opacity=".55"/></g></svg>`;
+
+ const PI=Math.PI,T=PI*2,cos=Math.cos,sin=Math.sin;
+ let ctx;const angle=.51,ca=cos(angle),sa=sin(angle);
+ const point=(x,z,h=0)=>[x*ca-z*sa,(x*sa+z*ca)*.48-h*.877];
+ const tint=(col,f)=>'#'+col.slice(1).match(/../g).map(c=>Math.min(255,Math.round(parseInt(c,16)*f)).toString(16).padStart(2,'0')).join('');
+ function poly(coords,color){
+   ctx.beginPath();coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+   ctx.fillStyle=color;ctx.fill();if(color.length===7){ctx.lineWidth=.48;ctx.strokeStyle=color;ctx.stroke()}
  }
- function hub(){return `<svg viewBox="0 0 260 172" aria-hidden="true">
- <ellipse cx="130" cy="125" rx="126" ry="45" fill="url(#pool)"/>
- <g transform="translate(130 120)"><ellipse rx="102" ry="36" cy="7" fill="#101426" stroke="#767398"/><ellipse rx="98" ry="35" fill="url(#stone)" stroke="#e2b270" stroke-width="2"/>
- <ellipse rx="86" ry="29" fill="#151634" stroke="#101124" stroke-width="4"/><ellipse rx="78" ry="25" fill="none" stroke="#efa36e" stroke-width="3" stroke-dasharray="1 6"/>
- <ellipse rx="63" ry="21" fill="#7062b7" stroke="#b9adff"/><ellipse rx="62" ry="21" cy="-6" fill="url(#visor)" stroke="#e8dcff" stroke-width="2"/><ellipse rx="54" ry="16" cy="-6" fill="url(#pool)"/></g>
- <g class="globe"><g transform="translate(130 60)"><circle r="67" fill="url(#pool)"/><circle r="46" fill="url(#earth)" stroke="#d5c4ff" stroke-width="1.6"/>
- <g fill="none" stroke="#e3dcff" opacity=".5" transform="rotate(-18)"><ellipse rx="20" ry="46"/><ellipse rx="36" ry="46"/><ellipse rx="46" ry="11"/><path d="M-41-21Q0-4 41-21M-40 22Q0 38 40 22M0-46V46"/></g>
- <path fill="#dedbff" opacity=".93" d="M-42-12-30-26-15-31-4-25-14-19-8-14-16-6-12 5-23 2-30-9ZM-11 8 3 6 9 13 2 23 0 38-8 31-7 20-15 16ZM7-34 19-33 37-21 40-14 30-10 25-1 16-3 11 4 4-5 10-12 2-15 13-20ZM26 20 34 15 38 22 29 27Z"/>
- <path d="M-43-17C-116-7-42 39 37 13Q110-13 45-17" fill="none" stroke="#ffcf80" stroke-width="2" transform="rotate(-12)"/><circle cx="-50" cy="20" r="4" fill="#fff4c5"/></g></g></svg>`}
- function map(){
-  let roads=['M-20 320H122Q164 320 164 278V152Q164 94 225 94H975Q1036 94 1036 152V278Q1036 320 1080 320H1220','M-20 320H122Q164 320 164 362V488Q164 546 225 546H975Q1036 546 1036 488V362Q1036 320 1080 320H1220','M600-10V660','M164 320H1036','M348 94V185Q348 232 401 232H799Q852 232 852 185V94','M348 546V455Q348 408 401 408H799Q852 408 852 455V546'];
-  return `<svg class="floor" viewBox="0 0 1200 640" preserveAspectRatio="none" aria-hidden="true"><rect width="1200" height="640" fill="url(#grid)"/><g fill="none">${['#575369','#13172b','#d6ab71','#20263c'].map((c,i)=>'<path d="'+roads.join(' ')+'" stroke="'+c+'" stroke-width="'+[20,18,13,10][i]+'"/>').join('')}<path d="${roads.join(' ')}" stroke="#e8c696" stroke-width="1" stroke-dasharray="4 13" opacity=".55"/></g>
-  ${[[348,94],[852,94],[348,546],[852,546],[600,232],[600,408],[164,320],[1036,320]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><circle r="11" fill="#202338" stroke="#e4b384" stroke-width="2"/><circle r="4" fill="#ffd58c"/></g>').join('')}</svg>`
+ function line(x,y,X,Y,c,w=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+ function oval(x,y,w,h,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,T);ctx.fill()}
+ function ring(x,z,y,w,h,c,v=1){ctx.beginPath();ctx.ellipse(x,z,y,w,0,0,T);ctx.lineWidth=v;ctx.strokeStyle=c;ctx.stroke()}
+ function bar(a,b,c,w){line(...point(...a),...point(...b),c,w)}
+ function block(x,z,h,w,d,t,c){
+   const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2,H=h+t;
+   const u=point(l,a,H),v=point(r,a,H),m=point(r,b,H),n=point(l,b,H);
+   poly([point(l,b,h),point(r,b,h),m,n],tint(c,.88));
+   poly([point(r,b,h),point(r,a,h),v,m],tint(c,.64));
+   poly([u,v,m,n],tint(c,1.09));
  }
- return {glyph,defs,desk,hub,map};
+ function drum(x,z,h,r,top,t,col,n=10){
+   const rim=[],base=[];
+   for(let k=0;k<n;k++){
+     const a=T*k/n;
+     rim.push(point(x+top*cos(a),z+top*sin(a),h+t));base.push(point(x+r*cos(a),z+r*sin(a),h))
+   }
+   for(let k=0;k<n;k++){
+     const j=(k+1)%n;
+     if(base[k][0]>base[j][0])poly([base[k],base[j],rim[j],rim[k]],tint(col,.73-.25*cos(T*(k+.5)/n)))
+   }
+   if(top)poly(rim,tint(col,1.1))
+ }
+ function pine(x,z,size=1){
+   const [a,b]=point(x,z);oval(a+3,b,9*size,4*size,'#164d4755');
+   block(x,z,0,3,3,10*size,'#78493f');
+   for(let i=0;i<3;i++)drum(x,z,(5+i*6)*size,(9-i*1.7)*size,0,(14-i)*size,['#178067','#2ea766','#78c963'][i],7);
+ }
+ function shrub(x,z,k){
+   const [a,b]=point(x,z);oval(a,b,7,3,'#17465d45');
+   for(let i=0;i<3;i++)drum(x+i*3-3,z,0,3,2,3+(i%2)*3,k%2?'#4ec875':'#b1d95a',6)
+ }
+ const white='#fff1ca',ink='#253752',wood='#985442',gold='#ffb633',red='#f5553d',blue='#347cbc';
+ function windowPane(x,z,y,w=5,h=7){
+   block(x,z,y,w+2,.8,h+2,wood);block(x,z+.55,y+1,w,.6,h,ink);
+   block(x,z+1,y+2,w-1,.4,h-2,'#69e1f8');block(x,z+1.3,y+1,.7,.3,h,white);
+ }
+ function roof(x,z,h,w,d,c){
+   const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2;
+   poly([point(b,l,h),point(b,r,h),point(b,z,h+15)],wood);
+   poly([point(a,r,h),point(b,r,h),point(b,z,h+15),point(a,z,h+15)],c);
+   for(let j=0;j<5;j++){
+     let y=h+j*3-1,Z=r-j*d/10;
+     bar([a,Z,y],[b,Z,y],tint(c,.72),1.5);
+     for(let k=0;k<5;k++)bar([a+w*k/5,Z,y],[a+w*k/5,Z-d/10,y+3],tint(c,.88),.65)
+   }
+   bar([a,z,h+15],[b,z,h+15],tint(c,1.23),2.7);
+   bar([b,r,h],[b,z,h+15],tint(c,.72),2);
+ }
+ function house(x,z,w,d,h,c,wall=white){
+   block(x,z,0,w+3,d+3,4,'#8590ab');block(x,z,4,w,d,h-4,wall);
+   const Z=z+d/2;
+   for(const dx of [-1,1]){
+     block(x+dx*(w/2-1),Z,4,2.5,2,h-4,wood);
+     windowPane(x+dx*w*.31,Z,7,5,8)
+   }
+   block(x,Z+.4,4,10,1,14,wood);block(x,Z+1,4,7,1,12,ink);
+   block(x,Z+3,0,12,6,2,'#c8bdab');block(x,Z+1,2,11,3,2,white);
+   roof(x,z,h,w+6,d+6,c);
+ }
+ function tower(x,z,h,c){
+   block(x,z,0,19,18,h,'#d5d4ce');block(x,z,h-4,22,21,4,ink);windowPane(x,z+9,h-17,3,8);
+   drum(x,z,h,17,0,20,c,4);drum(x,z,h+19,2,1,5,gold,6)
+ }
+ function structure(i){
+   const [a,b]=point(2,0);oval(a+6,b+1,31,13,'#36655b46');
+   if(i===0){
+     drum(0,0,0,21,18,5,ink);drum(0,0,5,16,14,11,white);
+     drum(0,0,16,14,12,11,red);drum(0,0,27,12,11,10,white);
+     drum(0,0,37,11,10,8,red);drum(0,0,45,16,16,4,ink);
+     drum(0,0,49,10,10,11,'#ffe880');drum(0,0,60,14,2,10,red);drum(0,0,70,2,1,6,gold);
+     for(let j=0;j<4;j++){const x=10*cos(j*PI/3),z=10*sin(j*PI/3);bar([x,z,49],[x,z,60],ink,1.6)}
+     block(0,15,4,7,1,9,ink);windowPane(0,12,29,3,4);
+     house(-21,4,21,16,14,red);
+   }else if(i===1){
+     drum(0,0,0,25,25,6,ink);drum(0,0,6,22,22,15,white);drum(0,0,21,25,25,3,gold);
+     for(let j=0;j<6;j++)drum(0,0,24+j*3,22*cos(j*PI/12),22*cos((j+1)*PI/12),3,'#568aff',14);
+     bar([0,0,36],[21,-4,53],ink,10);bar([16,-3,49],[20,-4,53],gold,12);bar([20,-4,53],[22,-4,55],'#c5faff',9);
+     windowPane(0,22,7,6,8);block(16,13,5,6,4,11,ink)
+   }else if(i===2){
+     house(0,0,42,30,21,'#3f637f','#e98551');
+     for(let j=0;j<2;j++){let x=11+j*11,h=50-j*12;block(x,-6,17,8,8,h-17,'#ad5d51');block(x,-6,h,10,10,4,ink);block(x,-6,h-3,9,9,2,white)}
+     block(0,17,4,9,2,8,'#ff652e');block(0,18,4,5,2,5,'#ffdf44')
+   }else if(i===3){
+     drum(0,0,0,19,13,38,'#ffedc5',8);drum(0,0,38,19,0,18,red,8);block(0,18,1,8,2,13,wood);
+     drum(0,0,5,19,19,3,wood);windowPane(-9,13,13,3,5)
+   }else if(i===4){
+     for(let j=0;j<4;j++)block(j%2?12:-12,j<2?-8:8,0,4,4,15,wood);
+     block(0,0,13,41,32,3,wood);block(0,0,16,29,23,13,white);
+     windowPane(-6,12,17,6,8);windowPane(6,12,17,6,8);roof(0,0,29,38,30,'#db5094');
+     for(let j=0;j<6;j++)block(11,18+j*1.7,13-2.3*j,9,2.5,2,wood);
+     drum(0,0,46,6,6,2,gold)
+   }else if(i===5){
+     house(0,-4,41,25,23,'#138d98');
+     for(let j=0;j<7;j++){let x=j*6-18;block(x,16,17,6,14,3,j%2?white:red);block(x,23,14,6,1,4,j%2?white:red)}
+     block(0,20,0,40,7,7,wood);
+     for(let j=0;j<9;j++)drum(j*4-16,20,7,2.4,1.7,4,[gold,'#aada3e',red][j%3],6)
+   }else if(i===6){
+     block(0,0,0,48,32,4,ink);block(0,-3,4,40,20,21,'#bfc3c9');
+     for(let x=-18;x<=18;x+=9){block(x,12,4,5,5,21,white);block(x,12,22,7,7,3,gold)}
+     block(0,0,25,46,34,4,white);roof(0,0,29,49,36,'#e49126');block(0,19,0,27,7,2,'#c5bcae');
+   }else if(i===7){
+     house(-4,0,43,27,25,'#3978cb');tower(16,-2,34,'#3374b3');
+     block(-6,15,13,13,1,8,white);block(-6,16,13,1,1,8,wood)
+   }else{
+     house(0,-4,38,25,25,'#874aca','#b8c6dc');tower(-17,7,30,'#824eb4');tower(17,7,30,'#824eb4');
+     block(0,11,0,12,3,16,ink);for(let j=0;j<4;j++)block(-4+j*3,13,6,1,1,10,gold)
+   }
+ }
+ function island(i){
+   oval(0,20,82,33,'#89e8dc66');oval(4,23,73,25,'#063e6666');
+   ring(0,19,75,28,'#cbfff2aa',1.4);
+   // Exposed bands of rock, sand and grass.
+   for(const [h,r,u,y,c] of [[-17,49,54,5,'#ebc58a'],[-12,50,50,8,'#8c6b64'],[-4,51,51,4,'#78b744'],[-1,50,50,2,'#9dda57']])drum(0,0,h,r,u,y,c,12);
+   for(let j=0;j<15;j++){
+    const t=j*.93+i,x=cos(t)*42,z=sin(t)*42;
+    if(j%3===0)shrub(x,z,i+j);
+    else {let [a,b]=point(x,z,2);oval(a,b,2.2,1.2,j%3===1?'#ffffbe':'#ff9062')}
+   }
+   for(let j=0;j<6;j++)block(0,20+j*5,1,10,4.5,.45,'#eaca8d');
+   pine(-30,-16,.85+.18*(i%3));if(i%3!==0)pine(-37,-6,.8);pine(24,-25,.90+.16*((i+1)%3));if(i!==2&&i!==6)pine(34,-17,.75);
+   structure(i);
+   if(i===5||i===1||i===6){shrub(-29,23,i);shrub(-27,29,i+1)}else pine(-28,24,.76);shrub(34,13,i);shrub(-20,33,i+1);
+   for(let k=0;k<3;k++)block(21+k*4,29-k*3,1,4,5,3+k*1.2,'#9fa8a2');
+   // A little flag at the end of the pier.
+   bar([12,34,2],[12,34,19],ink,1.7);
+   let [x,y]=point(12,34,19);poly([[x,y],[x+12,y+2],[x,y+7]],i%2?'#ff7849':'#f9545e')
+ }
+ function bridge(x,y,u,v,s){
+   const dist=Math.hypot(u-x,v-y),nx=(u-x)/dist,ny=(v-y)/dist;
+   if(dist<=100*s)return;
+   ctx.save();ctx.translate(x,y+8*s);ctx.scale(1,.52);ctx.rotate(Math.atan2(ny/.52,nx));
+   let n=Math.hypot(u-x,(v-y)/.52),a=42*s,b=n-a;
+   line(a,5*s,b,5*s,'#053e5366',17*s);line(a,0,b,0,'#81543d',16*s);
+   let steps=Math.ceil((b-a)/(6*s));for(let j=0;j<steps;j++){
+     let X=a+(j+.5)*(b-a)/steps;
+     line(X,-7*s,X,7*s,j%3===1?'#dba164':'#f2c485',(b-a)/steps*.83)
+     if(j%5===0)for(let k of [-1,1])oval(X,k*7*s,2*s,3*s,'#75452e');
+   }ctx.restore()
+ }
+ function createMap(canvas,surface){
+   const display=canvas.getContext('2d',{alpha:false}),layer=document.createElement('canvas'),nodes=[...surface.querySelectorAll('.seat')];
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   let raf,last=0,W,H,S,R,points,selected=0,was=0,start=0,paused=reduced.matches,disposed=false;
+   const time=()=>performance.now()/1000;
+   const paintBase=()=>{
+     ctx=layer.getContext('2d');ctx.setTransform(R,0,0,R,0,0);
+     const grad=ctx.createLinearGradient(0,0,0,H);
+     grad.addColorStop(0,'#49cecd');grad.addColorStop(.42,'#239eb7');grad.addColorStop(1,'#196998');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+     let seed=221;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+     for(let i=0;i<W*H/1200;i++){
+       let x=rand()*W,y=rand()*H;
+       line(x,y,x+3+rand()*19,y,rand()>.52?'#b6fff642':'#0455802d',.6+rand()*1.5);
+     }
+     for(const [px,py,k] of [[.045,.08,1],[.966,.28,.68],[.025,.71,.52],[.972,.87,1.1]]){
+       ctx.save();ctx.translate(W*px,H*py);ctx.scale(S*k,S*k);
+       oval(0,8,30,14,'#abfff645');
+       drum(0,0,-6,19,13,8,'#7798a4',7);drum(0,0,2,13,13,3,'#89bd4d',7);
+       pine(0,0,.76);drum(20,5,-5,7,3,6,'#8ca8aa',6);ctx.restore()
+     }
+     const pairs=surface.parentElement.clientWidth<650?[[0,1],[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,8],[3,4],[7,8]]:[[1,2],[2,3],[1,4],[4,6],[3,5],[5,8],[2,0],[4,0],[0,7],[5,0],[6,7],[7,8]];
+     for(let [i,j] of pairs)bridge(...points[i],...points[j],S);
+     for(let i=0;i<9;i++){
+       let [x,y]=points[i],s=i===0?S*1.08:S;
+       ctx.save();ctx.translate(x,y);ctx.scale(s,s);island(i);ctx.restore()
+     }
+   };
+   function draw(t){
+     if(disposed||!points)return;
+     ctx=display;ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(layer,0,0);ctx.setTransform(R,0,0,R,0,0);
+     for(let i=0;i<72;i++){
+       const x=((i*.61803)%1)*W+sin(t+i)*4,y=((i*.77923)%1)*H;
+       if(points.some(([a,b])=>Math.abs(a-x)<78*S&&Math.abs(b-y)<65*S))continue;
+       const f=Math.max(0,sin(t*1.8+i*99))**5;
+       if(f>.05){line(x-4*f,y,x+4*f,y,'#e4fffd',1.5);line(x,y-2*f,x,y+2*f,'#efffff',1)}
+     }
+     // Windmill rotor, forge smoke and lighthouse lamp are anchored in world space.
+     let [x,y]=points[3], [dx,dy]=point(0,19,34);
+     ctx.save();ctx.translate(x+dx*S,y+dy*S);ctx.scale(S,S);
+     ctx.rotate(-.12);ctx.scale(.9,1);ctx.rotate(t*.8);
+     for(let j=0;j<4;j++){ctx.rotate(PI/2);line(0,0,0,-25,wood,2.6);poly([[1,-7],[6,-12],[6,-25],[1,-25]],'#fff2ce');line(1,-25,6,-25,red,2)}
+     oval(0,0,4,4,gold);ctx.restore();
+     [x,y]=points[2];[dx,dy]=point(11,-6,54);
+     for(let j=0;j<4;j++){
+       const u=(t*.52+j*.25)%1;ctx.globalAlpha=.75*(1-u);
+       oval(x+(dx+u*16)*S,y+(dy-22*u)*S,(3+u*5)*S,(3+u*4)*S,'#fffaee')
+     }ctx.globalAlpha=1;
+     [x,y]=points[0];oval(x,y-51*S,10*S,7*S,'#fff7ad77');oval(x+cos(t*2)*6*S,y-51*S,3*S,3*S,'#fffcd9');
+     // Tiny sailboat follows the coast; wing joints animate independently.
+     const compact=surface.parentElement.clientWidth<650;const bx=W*(compact?.50+.025*sin(t*.16):.32+.037*sin(t*.16)),by=H*(compact?.38:.33+.025*cos(t*.27));
+     ctx.save();ctx.translate(bx,by);ctx.scale(S*.76,S*.76);
+     oval(0,3,19,4,'#b7fff1aa');poly([[-16,-3],[15,-3],[9,3],[-9,3]],'#804232');line(-13,-2,13,-2,gold,2);
+     line(0,0,0,-26,wood,1.5);poly([[-2,-25],[-2,-5],[-14,-5]],'#fff2ca');poly([[2,-21],[12,-6],[2,-6]],'#ff7744');ctx.restore();
+     for(let i=0;i<3;i++){
+       let xx=(W*((compact?.46:.56)+i*.022)+sin(t*.2)*W*(compact?.025:.075)),yy=H*(compact?.63:.665)+sin(i*3+t*.74)*8+6*i;
+       let wing=3+sin(t*5+i)*3;
+       for(let d of [-1,1])line(xx,yy,xx+d*6*S,yy-wing*S,'#f8ffff',1.8*S)
+     }
+     const u=paused||!start?1:Math.min(1,Math.max(0,(t-start)/.52)),f=u*u*(3-2*u);
+     x=points[was][0]*(1-f)+points[selected][0]*f+30*S;y=points[was][1]*(1-f)+points[selected][1]*f+13*S;
+     ctx.save();ctx.translate(x,y);ctx.scale(S,S);oval(0,2,9,3,'#17364866');ctx.translate(0,-Math.sin(u*PI)*27-Math.abs(sin(t*1.9))*1.7);
+     block(0,0,0,9,7,8,'#ff6c3d');block(0,0,7,13,11,11,'#ffcc43');
+     block(0,6,9,11,1,7,ink);block(-2.6,7,11,1.7,1,3,white);block(2.6,7,11,1.7,1,3,white);
+     block(0,0,18,4,4,2,red);ctx.restore()
+   }
+   function frame(ms){if(disposed||paused||document.hidden)return;if(ms-last>=40){draw(ms/1000);last=ms}raf=requestAnimationFrame(frame)}
+   function resume(){cancelAnimationFrame(raf);if(!paused&&!document.hidden)raf=requestAnimationFrame(frame)}
+   function resize(){
+     W=surface.clientWidth;H=surface.clientHeight;if(!W||!H)return;
+     R=Math.min(Math.max(devicePixelRatio||1.0,1.4),2,Math.sqrt(4200000/(W*H)));canvas.width=layer.width=Math.round(W*R);canvas.height=layer.height=Math.round(H*R);
+     const narrow=surface.parentElement.clientWidth<650;
+     const positions=narrow?[[50,10],[25,30],[75,30],[25,50],[75,50],[25,70],[75,70],[25,90],[75,90]]:[[50,50],[22,18],[50,16],[78,18],[15,50],[85,50],[22,82],[50,83],[78,82]];
+     S=narrow?Math.min(W/335,H/782):Math.min(W/810,H/468);
+     points=positions.map(([xp,yp],i)=>{
+        let x=W*xp/100,y=H*yp/100;
+        const n=nodes[i];n.style.left=x+'px';n.style.top=y+'px';n.style.width=134*S+'px';n.style.height=124*S+'px';
+        n.style.setProperty('--label',Math.min(S*34,(narrow?.091:.15)*H-18)+'px');
+        return [x,y]
+     });
+     paintBase();draw(paused?0:time());
+   }
+   const observer=new ResizeObserver(()=>{if(surface.clientWidth!==W||surface.clientHeight!==H)resize()});observer.observe(surface);resize();resume();
+   const pauseButton=document.querySelector('[data-cmd="motion"]');
+   function sync(){if(!pauseButton)return;pauseButton.innerHTML=paused?'▶':'Ⅱ';pauseButton.setAttribute('aria-label',paused?tr('Gerakkan dunia','Play motion'):tr('Jeda gerakan','Pause motion'));pauseButton.title=pauseButton.getAttribute('aria-label')}
+   function pause(on){paused=on;sync();resume();draw(paused?0:time())}
+   const pref=e=>pause(e.matches);
+   pause(reduced.matches||surface.dataset.paused==='true');
+   reduced.addEventListener('change',pref);document.addEventListener('visibilitychange',resume);
+   const listeners=nodes.map((n,i)=>{const fn=()=>{if(i===selected)return;was=selected;selected=i;start=time();if(paused)draw(0)};n.addEventListener('focus',fn);n.addEventListener('pointerenter',fn);return fn});
+   return {resize,toggle(){pause(!paused);return paused},stop(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();reduced.removeEventListener('change',pref);document.removeEventListener('visibilitychange',resume);nodes.forEach((n,i)=>{n.removeEventListener('focus',listeners[i]);n.removeEventListener('pointerenter',listeners[i])})}}
+ }
+ return {glyph,createMap};
 })();
 
 'use strict';
@@ -294,95 +532,190 @@ const paths={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1
 const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
 const btn=(cmd,label,ico='',cls='',title='')=>'<button type="button" data-cmd="'+cmd+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+(ico?icon(ico):'')+label+'</button>';
 const mini=(cmd,ico,title)=>btn(cmd,'',ico,'mini',title);
-const tags={idle:'Siap',queued:'Antre',running:'Bekerja',review:'Perlu ditinjau',done:'Selesai'};
-const dot=s=>'<i class="dot '+s+'"></i>',stamp=()=>new Date().toISOString(),date=s=>new Date(s).toLocaleString('id-ID',{timeZone:'Asia/Makassar',dateStyle:'medium',timeStyle:'short'});
+const {tr,fmt}=HQ, langKey=key+'.language';
+const validLang=s=>s==='en'||s==='id';
+function preferredLanguage(){
+ const requested=new URL(location.href).searchParams.get('lang');
+ if(validLang(requested))return requested;
+ try{const saved=localStorage.getItem(langKey);if(validLang(saved))return saved}catch{}
+ return /^en(?:-|$)/i.test(navigator.language)?'en':'id';
+}
+HQ.setLanguage(preferredLanguage());
+document.documentElement.lang=HQ.language;
+const languageButton=(cmd='language')=>btn(cmd,tr('EN','ID'),'','mini',tr('EN · Switch to English','ID · Ganti ke bahasa Indonesia'));
+const tags={get idle(){return tr('Siap','Ready')},get queued(){return tr('Antre','Queued')},get running(){return tr('Bekerja','Working')},get review(){return tr('Perlu ditinjau','In review')},get done(){return tr('Selesai','Done')}};
+const dot=s=>'<i class="dot '+s+'"></i>',stamp=()=>new Date().toISOString(),date=s=>new Date(s).toLocaleString(HQ.locale(),{timeZone:'Asia/Makassar',dateStyle:'medium',timeStyle:'short'});
 const project=name=>({name,id:uid(),memory:'',tasks:[],logs:[]});
 let db,locked=false;
 try{
- db=JSON.parse(localStorage.getItem(key));
- if(db){
-  if(!Array.isArray(db.projects)||!db.projects.some(p=>p.id===db.active))throw Error();
-  for(const p of db.projects){if(!/^[a-f0-9-]{36}$/.test(p.id))throw Error();HQ.recover(JSON.stringify(p))}
+ const raw=localStorage.getItem(key);
+ if(raw!==null){
+  db=JSON.parse(raw);
+  if(!Array.isArray(db.projects)||!db.projects.some(p=>p.id===db.active)||new Set(db.projects.map(p=>p.id)).size!==db.projects.length)throw Error();
+  for(const p of db.projects){if(!HQ.validId(p.id))throw Error();HQ.recover(JSON.stringify(p))}
  }
 }catch{db=null;locked=true}
-if(!db){let first=project('Studio Utama');db={projects:[first],active:first.id}}
+if(!db){let first=project(tr('Studio Utama','Main Studio'));first.defaultName=true;db={projects:[first],active:first.id}}
+const projectName=p=>p.defaultName===true&&['Studio Utama','Main Studio'].includes(p.name)?tr('Studio Utama','Main Studio'):p.name;
 const current=()=>db.projects.find(p=>p.id===db.active);
 let page='office',selected='nova',zoom=100,filter='all',timer,expanded=false;
 function toast(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4200)}
-function save(){try{if(locked)throw Error();localStorage.setItem(key,JSON.stringify(db))}catch{locked=true;toast('Penyimpanan tidak tersedia. Ekspor data sebelum menutup tab.')}}
-function log(p,text){p.logs.unshift({text,at:stamp()});save()}
-for(const p of db.projects)for(const t of p.tasks)if(t.state==='running'){t.state='queued';log(p,'Eksekusi terputus • cek penggunaan sebelum mengulang '+t.title)}
+function save(){try{if(locked)throw Error();localStorage.setItem(key,JSON.stringify(db))}catch{locked=true;toast(tr('Penyimpanan tidak tersedia. Ekspor data sebelum menutup tab.','Storage unavailable. Export your data before closing this tab.'))}}
+function log(p,id,en){p.logs.unshift({text:tr(id,en),id,en,at:stamp()});save()}
+for(const p of db.projects)for(const t of p.tasks)if(t.state==='running'){t.state='queued';log(p,'Eksekusi terputus • cek penggunaan sebelum mengulang '+t.title,'Interrupted • check usage before retrying '+t.title)}
 function portrait(a){
  return '<span class="portrait" style="--c:'+a.color+'"><svg viewBox="-18 -18 36 36" aria-hidden="true">'+Studio.glyph(HQ.people.indexOf(a))+'</svg></span>'
 }
-const projectSelect=()=>'<select id="project" aria-label="Pilih proyek">'+db.projects.map(p=>'<option value="'+p.id+'" '+(p===current()?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>';
+const projectSelect=()=>'<select id="project" aria-label="'+tr('Pilih proyek','Select project')+'">'+db.projects.map(p=>'<option value="'+p.id+'" '+(p===current()?'selected':'')+'>'+esc(projectName(p))+'</option>').join('')+'</select>';
 function office(){
  const p=current(),stats=['queued','review','done'];
  const seats=HQ.people.map((a,i)=>{
  const state=HQ.status(p,a.id);
- return '<button class="seat s'+i+'" style="--c:'+a.color+'" data-cmd="pick:'+a.id+'" aria-label="'+a.name+', '+a.role+', '+tags[state]+'">'+(i?Studio.desk(i):Studio.hub())+'<span class="nameplate">'+dot(state)+a.name+'</span><span class="role">'+a.role+'</span></button>';
+ return '<button class="seat s'+i+'" style="--c:'+a.color+'" data-cmd="pick:'+a.id+'" aria-label="'+a.name+', '+a.role+', '+tags[state]+'">' + '<span class="nameplate">'+dot(state)+a.name+'</span><span class="role">'+a.role+'</span></button>';
  }).join('');
- return '<section id="stage">'+Studio.defs+'<div class="deck"><div class="row">'+icon('folder')+projectSelect()+mini('projectNew','plus','Proyek baru')+'</div><div class="counts">'+stats.map(s=>btn('board:'+s,dot(s)+p.tasks.filter(t=>t.state===s).length+' '+tags[s],'','plain')).join('')+'</div><div class="tools">'+mini('out','minus','Perkecil')+btn('reset','100%','','plain','Atur ulang zoom')+mini('in','plus','Perbesar')+mini('expand','expand','Layar penuh')+'</div></div><div id="view"><div id="surface">'+Studio.map()+seats+'</div></div><div class="dock">'+btn('team','Tim','office','plain')+btn('batch','Bagi tugas','tasks','primary')+btn('help','Panduan','help','plain')+'</div></section>';
+ return '<section id="stage"><div class="deck"><div class="row">'+icon('folder')+projectSelect()+mini('projectNew','plus',tr('Proyek baru','New project'))+'</div><div class="counts">'+stats.map(s=>btn('board:'+s,dot(s)+fmt(p.tasks.filter(t=>t.state===s).length)+' '+tags[s],'','plain')).join('')+'</div><div class="tools">'+btn('motion','Ⅱ','','mini')+mini('out','minus',tr('Perkecil','Zoom out'))+btn('reset','100%','','plain',tr('Atur ulang zoom','Reset zoom'))+mini('in','plus',tr('Perbesar','Zoom in'))+mini('expand','expand',tr('Layar penuh','Full screen'))+'</div></div><div id="view"><div id="surface"><canvas id="ocean" aria-hidden="true"></canvas>'+seats+'</div></div><div class="dock">'+btn('team',tr('Tim','Team'),'office','plain')+btn('batch',tr('Bagi tugas','Split tasks'),'tasks','primary')+btn('help',tr('Panduan','Guide'),'help','plain')+'</div></section>';
 }
 function pick(id){
  selected=id;const a=HQ.person(id),work=current().tasks.filter(t=>t.agent===id);
- dialog(a.name,'<div class="row">'+portrait(a)+'<div><h3>'+a.role+'</h3><small>'+a.skill+'</small></div></div><p>'+a.desc+'</p>'+btn('assign','Tugaskan ke '+a.name,'arrow','primary')+'<h3>Tugas terkait</h3>'+(work.map(t=>btn((t.state==='queued'?'run:':'result:')+t.id,esc(t.title)+' · '+tags[t.state])).join('')||'<small>Belum ada tugas untuk '+a.name+'.</small>'));
+ dialog(a.name,'<div class="row">'+portrait(a)+'<div><h3>'+a.role+'</h3><small>'+a.skill+'</small></div></div><p>'+a.desc+'</p>'+btn('assign',tr('Tugaskan ke ','Assign to ')+a.name,'arrow','primary')+'<h3>'+tr('Tugas terkait','Related tasks')+'</h3>'+(work.map(t=>btn((t.state==='queued'?'run:':'result:')+t.id,esc(t.title)+' · '+tags[t.state])).join('')||'<small>'+tr('Belum ada tugas untuk ','No tasks yet for ')+a.name+'.</small>'));
+}
+const calc=t=>t.agent==='ledger'&&t.brief.includes('|');
+function source(t){
+ switch(t.source){
+ case 'Kalkulasi lokal':case 'Local calculation':return tr('Kalkulasi lokal','Local calculation');
+ case 'Templat lokal':case 'Local template':return tr('Templat lokal','Local template');
+ case 'Perlu revisi':case 'Needs revision':return tr('Perlu revisi','Needs revision');
+ default:return t.source||HQ.person(t.agent).skill;
+ }
 }
 function tasks(){
  const p=current(),ts=p.tasks.filter(t=>filter==='all'||t.state===filter);
- return '<div class="wrap" style="margin-bottom:16px">'+btn('batch','Bagi tugas dengan Nova','plus')+'<small>Setiap baris menjadi satu tugas.</small></div><div class="tabs">'+['all','queued','review','done'].map(s=>btn('filter:'+s,(s==='all'?'Semua':tags[s])+' · '+p.tasks.filter(t=>s==='all'||t.state===s).length,'',filter===s?'active':'plain')).join('')+'</div><div class="stack">'+(ts.map(t=>{
+ return '<div class="wrap" style="margin-bottom:16px">'+btn('batch',tr('Bagi tugas dengan Nova','Split tasks with Nova'),'plus')+'<small>'+tr('Setiap baris menjadi satu tugas.','Each line becomes a task.')+'</small></div><div class="tabs">'+['all','queued','review','done'].map(s=>btn('filter:'+s,(s==='all'?tr('Semua','All'):tags[s])+' · '+fmt(p.tasks.filter(t=>s==='all'||t.state===s).length),'',filter===s?'active':'plain')).join('')+'</div><div class="stack">'+(ts.map(t=>{
  const a=HQ.person(t.agent),dep=p.tasks.find(k=>k.id===t.dep);
- return '<article class="task panel stack"><div class="row">'+portrait(a)+'<div class="grow"><h3>'+esc(t.title)+'</h3><small>'+a.name+' · '+esc(t.source||a.skill)+' · '+date(t.at)+'</small></div><span class="badge">'+dot(t.state)+tags[t.state]+'</span></div><p class="soft">'+esc(t.brief.slice(0,220))+'</p>'+(dep?'<small>Masukan dari '+esc(dep.title)+' · '+tags[dep.state]+'</small>':'')+'<div class="row">'+(t.state==='running'?'<small>Diproses</small>':t.state==='queued'?btn('run:'+t.id,'Jalankan','arrow','primary')+btn('edit:'+t.id,'Edit'):btn('result:'+t.id,t.state==='done'?'Lihat hasil':'Tinjau hasil','','primary'))+btn('prompt:'+t.id,'Brief','', 'plain')+(t.state==='done'?btn('next:'+t.id,'Teruskan','arrow')+btn('repeat:'+t.id,'Ulangi'):'')+'</div></article>'
- }).join('')||'<div class="panel empty stack">'+icon('tasks')+'<h2>Belum ada tugas di sini</h2><p class="soft">Buat tugas atau pilih status lain.</p>'+btn('new','Tugas baru','plus','primary')+'</div>')+'</div>';
+ const controls=t.state==='running'?'<small>'+tr('Diproses','Processing')+'</small>':t.state==='queued'?btn('run:'+t.id,tr('Jalankan','Run'),'arrow','primary')+btn('edit:'+t.id,'Edit'):btn('result:'+t.id,t.state==='done'?tr('Lihat hasil','View result'):tr('Tinjau hasil','Review result'),'','primary');
+ return '<article class="task panel stack"><div class="row">'+portrait(a)+'<div class="grow"><h3>'+esc(t.title)+'</h3><small>'+a.name+' · '+esc(source(t))+' · '+date(t.at)+'</small></div><span class="badge">'+dot(t.state)+tags[t.state]+'</span></div><p class="soft">'+esc(t.brief.slice(0,220))+'</p>'+(dep?'<small>'+tr('Masukan dari ','Input from ')+esc(dep.title)+' · '+tags[dep.state]+'</small>':'')+'<div class="row">'+controls+btn('prompt:'+t.id,'Brief','', 'plain')+(t.state==='done'?btn('next:'+t.id,tr('Teruskan','Pass on'),'arrow')+btn('repeat:'+t.id,tr('Ulangi','Repeat')):'')+'</div></article>'
+ }).join('')||'<div class="panel empty stack">'+icon('tasks')+'<h2>'+tr('Belum ada tugas di sini','No tasks here yet')+'</h2><p class="soft">'+tr('Buat tugas atau pilih status lain.','Create a task or choose another status.')+'</p>'+btn('new',tr('Tugas baru','New task'),'plus','primary')+'</div>')+'</div>';
 }
 function historyView(){
  const p=current();
- return '<section class="panel task"><h2>Riwayat proyek · WITA</h2>'+(p.logs.map(l=>'<div class="log"><time>'+date(l.at)+'</time><span>'+esc(l.text)+'</span></div>').join('')||'<p class="soft">Aktivitas pertama akan muncul di sini.</p>')+'</section>'
+ return '<section class="panel task"><h2>'+tr('Riwayat proyek','Project history')+' · WITA</h2>'+(p.logs.map(l=>'<div class="log"><time>'+date(l.at)+'</time><span>'+esc(typeof l[HQ.language]==='string'?l[HQ.language]:l.text)+'</span></div>').join('')||'<p class="soft">'+tr('Aktivitas pertama akan muncul di sini.','Your first activity will appear here.')+'</p>')+'</section>'
 }
-function clock(){if($('time'))$('time').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'})+' WITA'}
+function clock(){if($('time'))$('time').textContent=new Date().toLocaleTimeString(HQ.locale(),{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' WITA'}
+let world,motionPaused=false;
 function render(){
+ world?.stop(); world=null;
+ document.title=tr('Pixel World · Kepulauan','Pixel World · Islands');
  expanded=false;zoom=100;document.body.classList.remove('expanded');document.body.classList.toggle('home',page==='office');
- $('top').innerHTML='<div class="brand">'+icon('logo')+'<div>Pixel <span>World</span></div></div><nav>'+[['office','Kantor'],['tasks','Tugas'],['log','Aktivitas']].map(([id,label])=>btn('page:'+id,label,id,page===id?'active':'')).join('')+'</nav><div class="tools"><time class="clock" id="time"></time>'+mini('settings','gear','Pengaturan proyek')+btn('new','Tugas baru','plus','primary')+'</div>';clock();
- $('main').innerHTML=(locked?'<p id="warning">Penyimpanan bermasalah. Ekspor data di Pengaturan.</p>':'')+(page==='office'?office():'<div class="title"><h1>'+(page==='tasks'?'Papan tugas':'Aktivitas')+'</h1>'+projectSelect()+'</div>'+(page==='tasks'?tasks():historyView()));
+ $('top').innerHTML='<div class="brand">'+icon('logo')+'<div>Pixel <span>World</span></div></div><nav>'+[['office',tr('Peta','Map')],['tasks',tr('Tugas','Tasks')],['log',tr('Aktivitas','Activity')]].map(([id,label])=>btn('page:'+id,label,id,page===id?'active':'')).join('')+'</nav><div class="tools"><time class="clock" id="time"></time>'+languageButton()+mini('settings','gear',tr('Pengaturan proyek','Project settings'))+btn('new',tr('Tugas baru','New task'),'plus','primary')+'</div>';clock();
+ $('main').innerHTML=(locked?'<p id="warning">'+tr('Penyimpanan bermasalah. Ekspor data di Pengaturan.','Storage unavailable. Export data from project settings.')+'</p>':'')+(page==='office'?office():'<div class="title"><h1>'+(page==='tasks'?tr('Papan tugas','Task board'):tr('Aktivitas','Activity'))+'</h1>'+projectSelect()+'</div>'+(page==='tasks'?tasks():historyView()));
+ if(page==='office'){
+  $('surface').dataset.paused=String(motionPaused);
+  world=Studio.createMap($('ocean'),$('surface'));
+ }
  window.scrollTo(0,0);
 }
 const modal=$('modal'),close=()=>modal.close();
-function dialog(title,html,submit,submitText='Simpan'){
- modal.returnValue='';
- modal.innerHTML='<div class="title"><h2 id="heading">'+esc(title)+'</h2>'+mini('close','close','Tutup')+'</div><form id="form" class="stack">'+html+'<div id="err" role="alert"></div>'+(submit?'<button class="primary">'+submitText+'</button>':'')+'</form>';
+let refreshDialog,lastField;
+function dialog(title,html,submit,submitText=tr('Simpan','Save')){
+ lastField=null;modal.returnValue='';
+ modal.innerHTML='<div class="title"><h2 id="heading" class="grow">'+esc(title)+'</h2>'+languageButton('languageDialog')+mini('close','close',tr('Tutup','Close'))+'</div><form id="form" class="stack" novalidate>'+html+'<div id="err" role="alert"></div>'+(submit?'<button class="primary">'+submitText+'</button>':'')+'</form>';
  modal.setAttribute('aria-labelledby','heading');
- $('form').onsubmit=e=>{e.preventDefault();if(submit)try{submit(Object.fromEntries(new FormData(e.target)))}catch(err){error(err)}};
+ $('form').onsubmit=e=>{
+  e.preventDefault();if(!submit)return;
+  try{
+   for(const el of e.target.querySelectorAll('[required]'))if(!el.value.trim()){el.focus();throw Error(tr('Lengkapi kolom wajib.','Fill in the required field.'))}
+   submit(Object.fromEntries(new FormData(e.target)));
+  }catch(err){error(err)}
+ };
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.querySelector("input,textarea,select,button.primary")?.focus({preventScroll:true});
+}
+modal.addEventListener('focusin',e=>{if(e.target.name)lastField=e.target});
+function changeLanguage(){
+ const active=modal.open,field=lastField,details=active?[...modal.querySelectorAll('details')].map(d=>d.open):[];
+ const oldForm=active&&$('form'),oldFile=active&&$('restore'),scroll=modal.scrollTop;
+ const view=$('view'),surface=$('surface'),scale=zoom,full=expanded,position=[scrollX,scrollY];
+ HQ.setLanguage(tr('en','id'));document.documentElement.lang=HQ.language;
+ try{localStorage.setItem(langKey,HQ.language)}catch{toast(tr('Bahasa hanya berlaku di tab ini.','Language applies to this tab only.'))}
+ try{const url=new URL(location.href);url.searchParams.set('lang',HQ.language);history.replaceState(history.state,'',url)}catch{}
+ render();
+ if(full)action('expand');
+ if(view&&surface&&$('surface')){
+  zoom=scale;$('surface').style.cssText=surface.style.cssText;
+  document.querySelector('[data-cmd="reset"]').textContent=zoom+'%';
+  $('view').scrollTo(view.scrollLeft,view.scrollTop);
+ }
+ if(active){
+  refreshDialog();
+  for(const el of oldForm.elements){
+   const next=el.name&&$('form').elements.namedItem(el.name);
+   if(next&&(el.name!=='output'||el.value!==el.defaultValue))next.value=el.value;
+  }
+  if(oldFile&&$('restore'))$('restore').replaceWith(oldFile);
+  modal.querySelectorAll('details').forEach((d,i)=>d.open=details[i]);
+  $('agent')?.onchange();
+  const items=$('form').elements.items;if(items?.value)items.dispatchEvent(new Event('input'));
+  const target=field&&$('form').elements.namedItem(field.name);
+  if(target){
+   target.focus({preventScroll:true});
+   if(field.selectionStart!=null)target.setSelectionRange(field.selectionStart,field.selectionEnd,field.selectionDirection);
+   target.scrollTop=field.scrollTop;
+  }else modal.querySelector('[data-cmd="languageDialog"]').focus({preventScroll:true});
+  modal.scrollTop=scroll;
+ }else document.querySelector('[data-cmd="language"]').focus({preventScroll:true});
+ window.scrollTo(...position);
 }
 function error(err){if(modal.open)$('err').textContent=err.message;else toast(err.message)}
 const field=(label,name,value='',max=90,required=true)=>'<label>'+label+(max>150?'<textarea rows="4" ':'<input type="text" value="'+esc(value)+'" ')+'name="'+name+'" maxlength="'+max+'" '+(required?'required':'')+'>'+(max>150?esc(value)+'</textarea>':'')+'</label>';
 function download(name,text){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function edit(t,agent,dep,revision){
- const repeat=t&&t.id===null;
- const p=current();
- dialog(repeat?'Ulangi tugas':t?'Edit tugas':'Tugas baru',field('Judul','title',t?.title)+
- '<label>Penanggung jawab<select name="agent" id="agent"><option value="auto">Nova memilih sesuai brief</option>'+HQ.people.map(a=>'<option value="'+a.id+'" '+(a.id===(t?.agent||agent)?'selected':'')+'>'+a.name+' · '+a.role+'</option>').join('')+'</select></label><small id="hint"></small>'+
- field('Brief','brief',t?.brief,3000)+((revision||t?.previous)?'<details><summary>Draf sebelumnya</summary><pre>'+esc(revision||t.previous)+'</pre></details>':'')+'<label>Masukan dari tugas sebelumnya<select name="dep"><option value="">Tanpa dependensi</option>'+p.tasks.filter(k=>k.state==='done').map(k=>'<option value="'+k.id+'" '+(k.id===(t?.dep||dep)?'selected':'')+'>'+esc(k.title)+'</option>').join('')+'</select></label>'+
- '<details '+(t?.format||t?.check?'open':'')+'><summary>Format dan kriteria penerimaan</summary><div class="stack">'+field('Bentuk keluaran','format',t?.format,140,false)+field('Cara memeriksa hasil','check',t?.check,450,false)+'</div></details>',
- d=>{if(!d.title.trim()||!d.brief.trim())throw Error('Judul dan brief wajib diisi.');if(d.agent==='auto')d.agent=HQ.route(d.brief).id;
- const task=(!repeat&&t)||{id:uid(),at:stamp(),state:'queued'};Object.assign(task,d);if(revision!==undefined){task.state='queued';task.previous=revision;task.source='Perlu revisi'}if(!t||repeat)p.tasks.unshift(task);
- log(p,(!repeat&&t?'Diedit':'Ditugaskan')+' • '+HQ.person(task.agent).name+' · '+task.title);
- selected=task.agent;page='tasks';filter='all';close();render()},!repeat&&t?'Simpan perubahan':'Masukkan ke antrean');
- const hint=()=>{$('hint').textContent=$('agent').value==='ledger'?'Untuk hitungan lokal, satu baris per item. Contoh: Kopi | 3 | 25000':HQ.person($('agent').value)?.desc||'Nova menyarankan agen berdasarkan kata kunci. Pilihan dapat diedit sebelum dijalankan.'};$('agent').onchange=hint;hint();
+ refreshDialog=()=>edit(t,agent,dep,revision);
+ const repeat=t&&t.id===null,p=current();
+ dialog(repeat?tr('Ulangi tugas','Repeat task'):t?tr('Edit tugas','Edit task'):tr('Tugas baru','New task'),field(tr('Judul','Title'),'title',t?.title)+
+ '<label>'+tr('Penanggung jawab','Assignee')+'<select name="agent" id="agent"><option value="auto">'+tr('Nova memilih sesuai brief','Let Nova choose based on the brief')+'</option>'+HQ.people.map(a=>'<option value="'+a.id+'" '+(a.id===(t?.agent||agent)?'selected':'')+'>'+a.name+' · '+a.role+'</option>').join('')+'</select></label><small id="hint"></small>'+
+ field('Brief','brief',t?.brief,3000)+((revision||t?.previous)?'<details><summary>'+tr('Draf sebelumnya','Previous draft')+'</summary><pre>'+esc(revision||t.previous)+'</pre></details>':'')+'<label>'+tr('Masukan dari tugas sebelumnya','Input from a previous task')+'<select name="dep"><option value="">'+tr('Tanpa dependensi','No dependency')+'</option>'+p.tasks.filter(k=>k.state==='done').map(k=>'<option value="'+k.id+'" '+(k.id===(t?.dep||dep)?'selected':'')+'>'+esc(k.title)+'</option>').join('')+'</select></label>'+
+ '<details '+(t?.format||t?.check?'open':'')+'><summary>'+tr('Format dan kriteria penerimaan','Format and acceptance criteria')+'</summary><div class="stack">'+field(tr('Bentuk keluaran','Output format'),'format',t?.format,140,false)+field(tr('Cara memeriksa hasil','How to check the result'),'check',t?.check,450,false)+'</div></details>',
+ d=>{if(d.agent==='auto')d.agent=HQ.route(d.brief).id;
+ const task=(!repeat&&t)||{id:uid(),at:stamp(),state:'queued'};Object.assign(task,d);
+ if(revision!==undefined){task.state='queued';task.previous=revision;task.source=tr('Perlu revisi','Needs revision');delete task.output;delete task.prompt}
+ if(!t||repeat)p.tasks.unshift(task);
+ const suffix=' • '+HQ.person(task.agent).name+' · '+task.title;
+ log(p,(!repeat&&t?'Diedit':'Ditugaskan')+suffix,(!repeat&&t?'Edited':'Assigned')+suffix);
+ selected=task.agent;page='tasks';filter='all';close();render()},!repeat&&t?tr('Simpan perubahan','Save changes'):tr('Masukkan ke antrean','Add to queue'));
+ const hint=()=>{$('hint').textContent=$('agent').value==='ledger'?tr('Untuk hitungan lokal, satu baris per item. Contoh Kopi | 3 | 25000','For local calculations, enter one item per line. Try Coffee | 3 | 25000'):HQ.person($('agent').value)?.desc||tr('Nova menyarankan agen berdasarkan kata kunci. Pilihan dapat diedit sebelum dijalankan.','Nova suggests an agent by keyword. You can change the assignment before running the task.')};$('agent').onchange=hint;hint();
+}
+function checkSize(text){
+ if(text.length>200000)throw Error(tr('Batas hasil 200.000 karakter. Persingkat masukan.','The result exceeds 200,000 characters. Shorten the input.'));
+ return text;
 }
 function execute(p,t){
- if(t.state!=='queued')throw Error('Selesaikan proses yang sedang berjalan dahulu.');
- const prompt=HQ.prompt(p,t);
- const draft=HQ.local(p,t);Object.assign(t,{output:draft,state:'review',source:t.agent==='ledger'&&t.brief.includes('|')?'Kalkulasi lokal':'Templat lokal',prompt});log(p,t.source+' siap ditinjau • '+t.title);close();filter='all';render();result(t);
+ if(t.state!=='queued')throw Error(tr('Selesaikan proses yang sedang berjalan dahulu.','Finish the current run first.'));
+ const prompt=checkSize(HQ.prompt(p,t)),draft=checkSize(HQ.local(p,t));
+ Object.assign(t,{output:draft,state:'review',source:calc(t)?tr('Kalkulasi lokal','Local calculation'):tr('Templat lokal','Local template'),prompt,language:HQ.language});
+ log(p,(calc(t)?'Kalkulasi lokal':'Templat lokal')+' siap ditinjau • '+t.title,(calc(t)?'Local calculation':'Local template')+' ready for review • '+t.title);
+ close();filter='all';render();result(t);
+}
+// Only re-render unedited generated drafts when the stored inputs still match.
+function draftText(p,t){
+ if(t.state!=='review'||!validLang(t.language)||t.language===HQ.language)return t.output;
+ const lang=HQ.language;
+ try{
+  HQ.setLanguage(t.language);
+  if(HQ.local(p,t)!==t.output)return t.output;
+  HQ.setLanguage(lang);
+  return checkSize(HQ.local(p,t));
+ }catch{return t.output}finally{HQ.setLanguage(lang)}
 }
 function result(t){
+ refreshDialog=()=>result(t);
  const done=t.state==='done',p=current();
- dialog(t.title,'<small>'+esc(t.source)+' · '+tags[t.state]+'</small>'+(done?'<pre>'+esc(t.output)+'</pre>': '<label>Periksa dan sunting draf<textarea name="output" rows="11" required>'+esc(t.output)+'</textarea></label><small>Persetujuan hanya menandai tugas selesai di proyek ini.</small>')+
- '<div class="wrap">'+(done?btn('next:'+t.id,'Teruskan','arrow'):btn('revise:'+t.id,'Revisi brief'))+btn('download:'+t.id,'Unduh .md')+'</div>',done?null:d=>{if(!d.output.trim())throw Error('Hasil kosong.');t.output=d.output;t.state='done';log(p,'Disetujui • '+t.title);close();render()},'Setujui hasil');
+ dialog(t.title,'<small>'+esc(source(t))+' · '+tags[t.state]+'</small>'+(done?'<pre>'+esc(t.output)+'</pre>': '<label>'+tr('Periksa dan sunting draf','Review and edit draft')+'<textarea name="output" maxlength="200000" rows="11" required>'+esc(draftText(p,t))+'</textarea></label><small>'+tr('Persetujuan hanya menandai tugas selesai di proyek ini.','Approval only marks this task as done in this project.')+'</small>')+
+ '<div class="wrap">'+(done?btn('next:'+t.id,tr('Teruskan','Pass on'),'arrow'):btn('revise:'+t.id,tr('Revisi brief','Revise brief')))+btn('download:'+t.id,tr('Unduh .md','Download .md'))+'</div>',done?null:d=>{t.output=checkSize(d.output);t.state='done';log(p,'Disetujui • '+t.title,'Approved • '+t.title);close();render()},tr('Setujui hasil','Approve result'));
 }
 function action(cmd){
  const [op,id]=cmd.split(':'),p=current(),t=p.tasks.find(k=>k.id===id);
+ if(['pick','prompt','run','batch','projectNew','settings','team','help'].includes(op))refreshDialog=()=>action(cmd);
  switch(op){
+ case 'language':case 'languageDialog':changeLanguage();break;
  case 'close':close();break;
  case 'page':page=id;filter='all';render();break;
  case 'filter':filter=id;render();break;
@@ -393,32 +726,51 @@ function action(cmd){
  case 'next':edit(null,t.agent==='sentinel'?'nova':'sentinel',id);break;
  case 'edit':edit(t);break;
  case 'result':result(t);break;
- case 'revise':edit(t,null,null,$('form').elements.output.value);break;
- case 'download':download('Pixel-World-'+id.slice(0,8)+'.md','# '+t.title+'\n\n'+t.source+' · '+tags[t.state]+'\n\n'+($('form').elements.output?.value??t.output));break;
- case 'prompt':dialog('Brief tugas','<pre>'+esc(t.state==='queued'?HQ.prompt(p,t):t.prompt||HQ.prompt(p,t))+'</pre>');break;
- case 'run':dialog('Jalankan tugas','<h3>'+esc(t.title)+'</h3><p class="soft">Mode lokal membuat kerangka kerja atau menghitung anggaran. Tidak memakai model AI.</p>'+btn('local:'+id,'Jalankan lokal','arrow','primary')+'<details><summary>Brief terstruktur</summary><pre>'+esc(HQ.prompt(p,t))+'</pre></details>');break;
+ case 'revise':edit(t,null,null,checkSize($('form').elements.output.value));break;
+ case 'download':download('Pixel-World-'+id.slice(0,8)+'.md','# '+t.title+'\n\n'+source(t)+' · '+tags[t.state]+'\n\n'+($('form').elements.output?.value??t.output));break;
+ case 'prompt':dialog(tr('Brief tugas','Task brief'),'<pre>'+esc(t.state==='queued'?HQ.prompt(p,t):t.prompt||HQ.prompt(p,t))+'</pre>');break;
+ case 'run':dialog(tr('Jalankan tugas','Run task'),'<h3>'+esc(t.title)+'</h3><p class="soft">'+tr('Mode lokal membuat kerangka kerja atau menghitung anggaran. Tidak memakai model AI.','Local mode creates a template or calculates a budget. It does not use an AI model.')+'</p>'+btn('local:'+id,tr('Jalankan lokal','Run locally'),'arrow','primary')+'<details><summary>'+tr('Brief terstruktur','Structured brief')+'</summary><pre>'+esc(HQ.prompt(p,t))+'</pre></details>');break;
  case 'local':execute(p,t);break;
- case 'batch':dialog('Bagi tugas dengan Nova','<p class="soft">Tulis satu pekerjaan per baris. Nova mencocokkan kata kunci dengan peran agen. Setiap tugas masuk antrean tanpa dijalankan.</p>'+field('Daftar pekerjaan','items','',3000)+'<div id="suggestions" class="stack"></div>',d=>{const rows=HQ.plan(d.items);p.tasks.unshift(...rows.map(r=>({...r,id:uid(),at:stamp(),state:'queued'})));log(p,'Nova membagi '+rows.length+' tugas');close();page='tasks';filter='all';render()},'Buat antrean');
- $('form').elements.items.oninput=e=>{try{$('suggestions').innerHTML=HQ.plan(e.target.value).map(r=>'<small>'+HQ.person(r.agent).name+' · '+esc(r.title)+'</small>').join('')}catch{$('suggestions').textContent='Gunakan 1–12 baris.'}};break;
- case 'projectNew':dialog('Proyek baru',field('Nama proyek','name','',45),d=>{if(!d.name.trim()||db.projects.some(k=>k.name.toLowerCase()===d.name.trim().toLowerCase()))throw Error('Gunakan nama unik.');const k=project(d.name.trim());db.projects.push(k);db.active=k.id;log(k,'Proyek dibuat');close();render()},'Buat proyek');break;
- case 'settings':dialog('Pengaturan proyek','<h3>'+esc(p.name)+'</h3>'+field('Catatan bersama untuk agen proyek ini','memory',p.memory,1800,false)+'<small>Disimpan di browser ini. Jangan masukkan data rahasia.</small>'+btn('export','Ekspor proyek ini (.json)')+'<label>Impor sebagai proyek terpisah<input type="file" id="restore" accept=".json"></label>',d=>{p.memory=d.memory;log(p,'Catatan proyek diperbarui');close();render()});break;
- case 'export':download('Pixel-World-'+p.id.slice(0,8)+'.json',JSON.stringify({...p,memory:$('form').elements.memory.value},null,2));break;
- case 'team':dialog('Tim studio',HQ.people.map(a=>btn('pick:'+a.id,portrait(a)+a.name+' · '+a.role,'','member')).join(''));break;
- case 'help':dialog('Panduan Pixel World','<p>Pilih meja untuk melihat peran dan tugas. Gunakan <b>Bagi tugas</b> untuk membagi daftar berdasarkan kata kunci.</p><p>Setelah masuk antrean, pilih <b>Jalankan</b>, periksa draf, lalu setujui atau revisi. Hasil yang disetujui bisa diteruskan ke rekan lain.</p><p>Semua dikerjakan di browser dengan templat dan kalkulasi lokal. Ekspor cadangan lewat pengaturan proyek.</p>'+btn('example','Coba contoh anggaran','arrow','primary'));break;
- case 'example':edit(null,'ledger');$('form').elements.title.value='Biaya studio';$('form').elements.brief.value='Meja | 2 | 150000\nKursi | 3 | 80000';break;
+ case 'batch':dialog(tr('Bagi tugas dengan Nova','Split tasks with Nova'),'<p class="soft">'+tr('Tulis satu pekerjaan per baris. Nova mencocokkan kata kunci dengan peran agen. Setiap tugas masuk antrean tanpa dijalankan.','Enter one task per line. Nova matches keywords to agent roles and queues the tasks for you to run later.')+'</p>'+field(tr('Daftar pekerjaan','Task list'),'items','',3000)+'<div id="suggestions" class="stack"></div>',d=>{const rows=HQ.plan(d.items);p.tasks.unshift(...rows.map(r=>({...r,id:uid(),at:stamp(),state:'queued'})));log(p,'Nova membagi '+rows.length+' tugas','Nova split the work into '+rows.length+(rows.length===1?' task':' tasks'));close();page='tasks';filter='all';render()},tr('Buat antrean','Create queue'));
+ $('form').elements.items.oninput=e=>{try{$('suggestions').innerHTML=HQ.plan(e.target.value).map(r=>'<small>'+HQ.person(r.agent).name+' · '+esc(r.title)+'</small>').join('')}catch{$('suggestions').textContent=tr('Gunakan 1–12 baris.','Use 1–12 lines.')}};break;
+ case 'projectNew':dialog(tr('Proyek baru','New project'),field(tr('Nama proyek','Project name'),'name','',45),d=>{if(!d.name.trim()||db.projects.some(k=>[k.name,projectName(k)].some(n=>n.toLowerCase()===d.name.trim().toLowerCase())))throw Error(tr('Gunakan nama unik.','Choose a unique project name.'));const k=project(d.name.trim());db.projects.push(k);db.active=k.id;log(k,'Proyek dibuat','Project created');close();render()},tr('Buat proyek','Create project'));break;
+ case 'settings':dialog(tr('Pengaturan proyek','Project settings'),'<h3>'+esc(projectName(p))+'</h3>'+field(tr('Catatan bersama untuk agen proyek ini','Shared notes for this project’s agents'),'memory',p.memory,1800,false)+'<small>'+tr('Disimpan di browser ini. Jangan masukkan data rahasia.','Saved in this browser. Keep confidential information out.')+'</small>'+btn('export',tr('Ekspor proyek ini (.json)','Export this project (.json)'))+'<label>'+tr('Impor sebagai proyek terpisah','Import as a separate project')+'<input type="file" id="restore" accept=".json"></label>',d=>{p.memory=d.memory;log(p,'Catatan proyek diperbarui','Project notes updated');close();render()});break;
+ case 'export':download('Pixel-World-'+p.id.slice(0,8)+'.json',JSON.stringify({...p,name:projectName(p),memory:$('form').elements.memory.value,logs:p.logs.map(l=>({...l,text:typeof l[HQ.language]==='string'?l[HQ.language]:l.text}))}));break;
+ case 'team':dialog(tr('Tim studio','Studio team'),HQ.people.map(a=>btn('pick:'+a.id,portrait(a)+a.name+' · '+a.role,'','member')).join(''));break;
+ case 'help':dialog(tr('Panduan Pixel World','Pixel World guide'),tr('<p>Pilih pulau untuk melihat peran dan tugas. Gunakan tombol panah untuk berpindah, Enter untuk membuka, dan Ⅱ untuk menjeda gerakan. Gunakan <b>Bagi tugas</b> untuk membagi daftar berdasarkan kata kunci.</p><p>Setelah masuk antrean, pilih <b>Jalankan</b>, periksa draf, lalu setujui atau revisi. Hasil yang disetujui bisa diteruskan ke rekan lain.</p><p>Semua dikerjakan di browser dengan templat dan kalkulasi lokal. Ekspor cadangan lewat pengaturan proyek.</p>','<p>Choose an island to view roles and tasks. Navigate with the arrow keys, press Enter to open, and use Ⅱ to pause motion. Use <b>Split tasks</b> to assign a list by keyword.</p><p>Choose <b>Run</b> on a queued task, review the draft, then approve or revise it. You can pass approved results to a teammate.</p><p>Templates and calculations run in your browser. Export a backup in project settings.</p>')+btn('example',tr('Coba contoh anggaran','Try a sample budget'),'arrow','primary'));break;
+ case 'example':edit(null,'ledger');$('form').elements.title.value=tr('Biaya studio','Studio costs');$('form').elements.brief.value=tr('Meja | 2 | 150000\nKursi | 3 | 80000','Desk | 2 | 150000\nChair | 3 | 80000');break;
  case 'board':page='tasks';filter=id;render();break;
- case 'expand':expanded=!expanded;document.body.classList.toggle('expanded',expanded);const toggle=$('stage').querySelector('[data-cmd="expand"]');toggle.title=expanded?'Keluar layar penuh':'Layar penuh';toggle.setAttribute('aria-label',toggle.title);break;
+ case 'motion':motionPaused=world.toggle();break;
+ case 'expand':expanded=!expanded;document.body.classList.toggle('expanded',expanded);const toggle=$('stage').querySelector('[data-cmd="expand"]');toggle.title=expanded?tr('Keluar layar penuh','Exit full screen'):tr('Layar penuh','Full screen');toggle.setAttribute('aria-label',toggle.title);break;
  case 'in':case 'out':case 'reset':{
  const v=$('view'),z=$('surface');zoom=op==='reset'?100:Math.max(80,Math.min(180,zoom+(op==='in'?20:-20)));
- z.style.maxWidth=innerWidth>960?'calc('+(184*zoom/100)+'dvh - '+(350*zoom/100)+'px)':'none';z.style.width=zoom+'%';z.style.height=zoom+'%';z.style.minHeight=(innerWidth<=640?Math.max(680,740*zoom/100):Math.max(450,460*zoom/100))+'px';
+ z.style.width=zoom+'%';z.style.height=zoom+'%';z.style.minHeight=(innerWidth<650?Math.max(710,795*zoom/100):Math.max(445,480*zoom/100))+'px';world.resize();
  document.querySelector('[data-cmd="reset"]').textContent=zoom+'%';
  v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2;break}
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)try{action(b.dataset.cmd)}catch(err){error(err)}});
 document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0]){
- const file=e.target.files[0];if(file.size>2000000)return error(Error('Batas impor 2 MB.'));
- file.text().then(raw=>{const copy=HQ.recover(raw);copy.id=uid();copy.name=copy.name.slice(0,42)+' · '+copy.id.slice(0,5);db.projects.push(copy);db.active=copy.id;log(copy,'Salinan diimpor');close();filter='all';render()}).catch(error);
+ const file=e.target.files[0],input=e.target;
+ if(file.size>2000000)return error(Error(tr('Batas impor 2 MB.','Import limit is 2 MB.')));
+ file.text().then(raw=>{
+  if(!modal.open||input!==$('restore')||file!==input.files[0])return;
+  const copy=HQ.recover(raw);copy.id=uid();copy.name=copy.name.slice(0,42)+' · '+copy.id.slice(0,5);
+  db.projects.push(copy);db.active=copy.id;log(copy,'Salinan diimpor','Project copy imported');close();filter='all';render()
+ }).catch(error);
  }if(e.target.id==='project'){db.active=e.target.value;save();filter='all';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!modal.open)action('expand')});
+document.addEventListener('keydown',e=>{
+ if(page!=='office'||modal.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
+ const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ const dir=moves[e.key];if(!dir)return;
+ const active=document.activeElement.closest('.seat')||document.querySelector('.s0');
+ let best,cost=Infinity;
+ for(const n of document.querySelectorAll('.seat')){
+   const x=n.offsetLeft-active.offsetLeft,y=n.offsetTop-active.offsetTop;
+   const f=x*dir[0]+y*dir[1],d=Math.abs(x*dir[1]-y*dir[0]);
+   if(f>3&&d<f*1.55&&f+d*2<cost){best=n;cost=f+d*2}
+ }
+ if(best){e.preventDefault();best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'})}
+});
 render();setInterval(clock,15000);
 </script></body></html>
